@@ -7,6 +7,7 @@ import {
   Terminal,
 } from 'lucide-react';
 import { AcademyLogo } from '@/components/brand/AcademyLogo';
+import { AIBrainParticleBackground } from '@/components/hero/AIBrainParticleBackground';
 import { getPublishedCourses } from '@/data/courses';
 import { getAuthenticatedUser } from '@/lib/firebase/admin';
 import { isFirebaseAdminConfigured } from '@/lib/firebase/config';
@@ -22,9 +23,9 @@ export default async function LandingPage() {
   const publishedCourses = getPublishedCourses();
 
   return (
-    <div className="min-h-screen bg-transparent text-text-primary">
+    <div className="min-h-screen bg-[#061A12] text-text-primary">
       {/* Top Navbar */}
-      <header className="sticky top-0 z-30 border-b border-border-subtle bg-bg-primary/65 backdrop-blur-md">
+      <header className="sticky top-0 z-30 border-b border-emerald-500/15 bg-[#061A12]/80 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
           <Link href="/">
             <AcademyLogo size={36} />
@@ -58,9 +59,29 @@ export default async function LandingPage() {
         </div>
       </header>
 
-      {/* Hero Section */}
-      <section className="mx-auto max-w-7xl px-4 pb-16 pt-12 sm:px-6 lg:pt-20">
-        <div className="grid items-center gap-10 lg:grid-cols-12">
+      {/* Hero Section with Real-Time 3D WebGL AI Brain Particle Background */}
+      <section className="relative min-h-[calc(100vh-4.1rem)] overflow-hidden bg-gradient-to-br from-[#061A12] via-[#071D14] to-[#0A2118]">
+        {/* Atmospheric emerald volumetric backdrop */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-0"
+          style={{
+            background:
+              'radial-gradient(circle at 72% 45%, rgba(16, 185, 129, 0.16) 0%, rgba(34, 197, 94, 0.06) 35%, rgba(6, 26, 18, 0) 70%)',
+          }}
+        />
+
+        {/* Real-Time Three.js WebGL AI Brain Sculpture */}
+        <AIBrainParticleBackground />
+
+        {/* Left readability scrim so headline & buttons stay crystal sharp */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-r from-[#061A12]/90 via-[#061A12]/48 to-transparent"
+        />
+
+        <div className="relative z-10 mx-auto max-w-7xl px-4 pb-16 pt-12 sm:px-6 lg:pt-20">
+          <div className="grid items-center gap-10 lg:grid-cols-12">
           <div className="lg:col-span-7">
             <div className="inline-flex items-center gap-2 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-3.5 py-1 text-xs font-semibold text-indigo-300">
               <Sparkles className="h-3.5 w-3.5" />
@@ -122,8 +143,8 @@ export default async function LandingPage() {
           </div>
 
           {/* Interactive Academy Preview Card */}
-          <div className="lg:col-span-5">
-            <div className="overflow-hidden rounded-2xl border border-border-strong bg-bg-secondary shadow-card">
+          <div className="lg:col-span-5 lg:mt-40">
+            <div className="overflow-hidden rounded-2xl border border-emerald-400/25 bg-[#0A2118]/75 shadow-card backdrop-blur-md">
               <div className="flex items-center justify-between border-b border-border-subtle bg-bg-elevated px-4 py-3">
                 <div className="flex items-center gap-2">
                   <span className="h-2.5 w-2.5 rounded-full bg-rose-400" />
@@ -156,6 +177,7 @@ print("Match:", cosine_similarity([1, 2], [2, 4]))`}</code>
               </div>
             </div>
           </div>
+        </div>
         </div>
       </section>
 

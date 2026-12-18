@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef } from 'react';
+import { usePathname } from 'next/navigation';
 import { useTheme } from '@/components/theme/ThemeProvider';
 
 const PARTICLE_COUNT = 2400;
@@ -44,12 +45,15 @@ function createParticleBuffers(): ParticleBuffers {
 }
 
 export function DotWaveBackground() {
+  const pathname = usePathname();
+  const isHome = pathname === '/';
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const { theme } = useTheme();
   const themeRef = useRef<'dark' | 'light'>(theme);
   themeRef.current = theme;
 
   useEffect(() => {
+    if (isHome) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d', { alpha: true });
@@ -304,7 +308,11 @@ export function DotWaveBackground() {
       window.removeEventListener('pointerleave', onPointerLeave);
       document.removeEventListener('visibilitychange', onVisibility);
     };
-  }, []);
+  }, [isHome]);
+
+  if (isHome) {
+    return null;
+  }
 
   return (
     <div

@@ -4,10 +4,10 @@
 
 :root,
 [data-theme='dark'] {
-  --bg-primary: #030a06;
-  --bg-secondary: rgba(7, 19, 13, 0.78);
-  --bg-elevated: rgba(11, 29, 21, 0.88);
-  --bg-subtle: rgba(18, 46, 34, 0.72);
+  --bg-primary: #061a12;
+  --bg-secondary: rgba(10, 33, 24, 0.78);
+  --bg-elevated: rgba(12, 41, 30, 0.88);
+  --bg-subtle: rgba(18, 54, 39, 0.72);
   --text-primary: #f8fafc;
   --text-secondary: #c5d2d0;
   --text-muted: #94a3b8;

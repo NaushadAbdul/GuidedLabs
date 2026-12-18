@@ -9,6 +9,7 @@ import { calculateLevelFromXp } from '@/lib/constants/academy';
 import { checkRateLimit } from '@/lib/security/rate-limit';
 import { generateCertificatePdf } from '@/lib/certificates/pdf';
 import { analyzeCodeForVisualization } from '@/lib/visualizer/codeAnalyzer';
+import { generateAIBrainPointCloud } from '@/lib/webgl/brainGeometry';
 import { ALL_COURSES, getCourseBySlug } from '@/data/courses';
 import { getProjectBySlug } from '@/data/projects';
 import { BEGINNER_PROJECT_ENRICHMENTS } from '@/data/projects-beginner';
@@ -254,5 +255,31 @@ describe('Code Execution Evaluator, Gamification & PDF Certificates', () => {
       expect(flowchart?.length ?? 0).toBeGreaterThanOrEqual(4);
       expect(sampleIo?.output).toBeTruthy();
     }
+  });
+
+  it('generates a two-hemisphere 3D human brain point cloud with folds and neural filaments', () => {
+    const cloud = generateAIBrainPointCloud(2000);
+    expect(cloud.count).toBe(2000);
+    expect(cloud.startPositions.length).toBe(6000);
+    expect(cloud.targetPositions.length).toBe(6000);
+    expect(cloud.linePositions.length).toBeGreaterThanOrEqual(120);
+
+    let leftCount = 0;
+    let rightCount = 0;
+    let detacherCount = 0;
+    for (let i = 0; i < cloud.count; i++) {
+      const x = cloud.targetPositions[i * 3];
+      const y = cloud.targetPositions[i * 3 + 1];
+      const z = cloud.targetPositions[i * 3 + 2];
+      expect(Number.isFinite(x)).toBe(true);
+      expect(Number.isFinite(y)).toBe(true);
+      expect(Number.isFinite(z)).toBe(true);
+      if (x < -0.15) leftCount++;
+      if (x > 0.15) rightCount++;
+      if (cloud.detachers[i] > 0) detacherCount++;
+    }
+    expect(leftCount).toBeGreaterThan(500);
+    expect(rightCount).toBeGreaterThan(500);
+    expect(detacherCount).toBeGreaterThan(150);
   });
 });
