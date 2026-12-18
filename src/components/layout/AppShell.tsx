@@ -22,6 +22,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { AcademyLogo, StudentPixelAvatar } from '@/components/brand/AcademyLogo';
+import { AIBrainParticleBackground } from '@/components/hero/AIBrainParticleBackground';
 import { useTheme } from '@/components/theme/ThemeProvider';
 import { MAIN_NAV_ITEMS } from '@/lib/constants/academy';
 import { getFirebaseAuth } from '@/lib/firebase/client';
@@ -81,7 +82,16 @@ export function AppShell({
   };
 
   return (
-    <div className="min-h-screen bg-transparent text-text-primary">
+    <div
+      className={`relative min-h-screen text-text-primary ${
+        theme === 'dark'
+          ? 'bg-gradient-to-br from-[#05091E] via-[#061518] to-[#061A12]'
+          : 'bg-slate-50'
+      }`}
+    >
+      {theme === 'dark' && <AIBrainParticleBackground fixed subtle />}
+
+      <div className="relative z-10 min-h-screen">
       {!backendConfigured && (
         <div
           role="status"
@@ -93,7 +103,7 @@ export function AppShell({
       )}
 
       {/* Top Header */}
-      <header className="sticky top-0 z-40 border-b border-border-subtle bg-bg-secondary/90 backdrop-blur-md">
+      <header className="sticky top-0 z-40 border-b border-white/10 bg-[#05091E]/90 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
           <div className="flex items-center gap-3">
             <button
@@ -143,7 +153,7 @@ export function AppShell({
 
                 <Link
                   href={userSummary.continueHref}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-brand-indigo to-brand-violet px-3.5 py-2 font-sans text-[15px] font-semibold text-white shadow-glow transition hover:opacity-95"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#6C5CE7] px-3.5 py-2 font-sans text-[15px] font-semibold text-white shadow-glow transition hover:bg-[#5B4BD5]"
                 >
                   <Play className="h-3.5 w-3.5 fill-current" />
                   <span className="hidden sm:inline">{userSummary.continueLabel}</span>
@@ -154,25 +164,25 @@ export function AppShell({
               <div className="flex items-center gap-2">
                 <Link
                   href="/courses"
-                  className="hidden rounded-xl px-3 py-2 font-sans text-[15px] font-medium text-text-nav hover:text-text-primary sm:inline-flex"
+                  className="hidden rounded-xl px-3 py-2 font-sans text-[15px] font-medium text-text-nav hover:text-white sm:inline-flex"
                 >
                   Explore Courses
                 </Link>
                 <Link
                   href="/playground"
-                  className="hidden rounded-xl px-3 py-2 font-sans text-[15px] font-medium text-text-nav hover:text-text-primary sm:inline-flex"
+                  className="hidden rounded-xl px-3 py-2 font-sans text-[15px] font-medium text-text-nav hover:text-white sm:inline-flex"
                 >
                   Playground
                 </Link>
                 <Link
                   href="/login"
-                  className="rounded-xl border border-border-subtle bg-bg-elevated px-3.5 py-2 font-sans text-[15px] font-semibold text-white hover:border-border-strong"
+                  className="rounded-xl border border-white/15 bg-white/5 px-3.5 py-2 font-sans text-[15px] font-semibold text-white hover:border-white/35"
                 >
                   Log in
                 </Link>
                 <Link
                   href="/register"
-                  className="rounded-xl bg-gradient-to-r from-brand-indigo to-brand-violet px-3.5 py-2 font-sans text-[15px] font-semibold text-white shadow-glow hover:opacity-95"
+                  className="rounded-xl bg-[#6C5CE7] px-3.5 py-2 font-sans text-[15px] font-semibold text-white shadow-glow hover:bg-[#5B4BD5]"
                 >
                   Join Free
                 </Link>
@@ -194,7 +204,7 @@ export function AppShell({
 
       <div className="mx-auto flex max-w-7xl">
         {/* Desktop Sidebar (when logged in or browsing app) */}
-        <aside className="hidden w-64 shrink-0 border-r border-border-subtle bg-bg-secondary/50 px-3 py-6 lg:block">
+        <aside className="hidden w-64 shrink-0 border-r border-white/10 bg-[#05091E]/75 px-3 py-6 backdrop-blur-md lg:block">
           {userSummary && (
             <div className="mb-5 rounded-2xl border border-border-subtle bg-bg-elevated p-3.5">
               <div className="flex items-center gap-3">
@@ -231,8 +241,8 @@ export function AppShell({
                   href={item.href}
                   className={`flex items-center gap-3 rounded-xl px-3 py-2.5 font-sans text-[15px] font-medium transition ${
                     active
-                      ? 'bg-indigo-500/15 text-indigo-400 ring-1 ring-indigo-500/30'
-                      : 'text-text-nav hover:bg-bg-elevated hover:text-text-primary'
+                      ? 'bg-[#6C5CE7] text-white shadow-glow'
+                      : 'text-text-nav hover:bg-white/10 hover:text-white'
                   }`}
                 >
                   <Icon className="h-4 w-4 shrink-0" />
@@ -313,6 +323,7 @@ export function AppShell({
 
         {/* Main Content */}
         <main className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8">{children}</main>
+      </div>
       </div>
     </div>
   );

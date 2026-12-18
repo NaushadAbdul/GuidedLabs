@@ -174,7 +174,13 @@ const LINE_FRAGMENT_SHADER = /* glsl */ `
   }
 `;
 
-export function AIBrainParticleBackground() {
+export function AIBrainParticleBackground({
+  fixed = false,
+  subtle = false,
+}: {
+  fixed?: boolean;
+  subtle?: boolean;
+} = {}) {
   const containerRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -423,7 +429,8 @@ export function AIBrainParticleBackground() {
     <div
       ref={containerRef}
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
+      className={`pointer-events-none ${fixed ? 'fixed' : 'absolute'} inset-0 z-0 overflow-hidden`}
+      style={subtle ? { opacity: 0.58 } : undefined}
     />
   );
 }

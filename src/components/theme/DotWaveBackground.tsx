@@ -46,7 +46,17 @@ function createParticleBuffers(): ParticleBuffers {
 
 export function DotWaveBackground() {
   const pathname = usePathname();
-  const isHome = pathname === '/';
+  const isHome =
+    pathname === '/' ||
+    pathname.startsWith('/dashboard') ||
+    pathname.startsWith('/paths') ||
+    pathname.startsWith('/courses') ||
+    pathname.startsWith('/playground') ||
+    pathname.startsWith('/ai-lab') ||
+    pathname.startsWith('/projects') ||
+    pathname.startsWith('/achievements') ||
+    pathname.startsWith('/profile') ||
+    pathname.startsWith('/assessment');
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const { theme } = useTheme();
   const themeRef = useRef<'dark' | 'light'>(theme);
