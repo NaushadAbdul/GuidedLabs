@@ -4,7 +4,7 @@ import React, { Suspense, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { signInWithEmailAndPassword } from 'firebase/auth';
-import { AlertCircle, CheckCircle2, Loader2, LogIn } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Eye, EyeOff, Loader2 } from 'lucide-react';
 import { AuthSplitShell } from '@/components/auth/AuthSplitShell';
 import { GoogleAuthButton } from '@/components/auth/GoogleAuthButton';
 import { getFirebaseAuth } from '@/lib/firebase/client';
@@ -17,6 +17,8 @@ function LoginForm() {
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [rememberMe, setRememberMe] = useState(true);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -80,104 +82,127 @@ function LoginForm() {
 
   return (
     <AuthSplitShell
-      maxWidthClass="max-w-4xl"
-      topRightAction={
-        <Link href="/register" className="text-sm font-medium text-indigo-400 hover:underline">
-          New student? Register
-        </Link>
-      }
+      headline="Code Smarter. Build Faster. Learn Anywhere."
+      subheadline="From coding fundamentals to interactive AI engineering labs, practice real code across desktop and mobile."
     >
-      <h1 className="font-display text-2xl font-bold">Sign In</h1>
-      <p className="mt-1 text-sm text-text-secondary">
-        Continue with Google or sign in with your verified personal email.
-      </p>
+      <div className="mx-auto w-full max-w-sm">
+        <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900">
+          Welcome Back!
+        </h1>
+        <p className="mt-1 text-xs text-slate-500 sm:text-sm">
+          Log in to continue your coding journey at Amrita Sai CodeQuest.
+        </p>
 
-      {justVerified && (
-        <div className="mt-4 flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs text-emerald-300">
-          <CheckCircle2 className="h-4 w-4 shrink-0" />
-          <span>Email verified! Sign in below to enter the academy.</span>
-        </div>
-      )}
+        {justVerified && (
+          <div className="mt-4 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs font-medium text-emerald-800">
+            <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+            <span>Email verified! Sign in below to enter the academy.</span>
+          </div>
+        )}
 
-      {error && (
-        <div
-          role="alert"
-          className="mt-4 flex items-start gap-2.5 rounded-xl border border-rose-500/30 bg-rose-500/10 p-3.5 text-sm text-rose-300"
-        >
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-          <span>{error}</span>
-        </div>
-      )}
-
-      <form onSubmit={handleLogin} className="mt-6 space-y-4">
-        <div>
-          <label
-            htmlFor="loginEmail"
-            className="block text-xs font-semibold uppercase tracking-wide text-text-muted"
+        {error && (
+          <div
+            role="alert"
+            className="mt-4 flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs font-medium text-rose-700"
           >
-            Email Address
-          </label>
-          <input
-            id="loginEmail"
-            type="email"
-            required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="student@gmail.com"
-            className="mt-1.5 w-full rounded-xl border border-border-subtle bg-bg-primary px-3.5 py-2.5 text-sm text-text-primary focus:border-brand-indigo focus:outline-none"
-          />
-        </div>
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
+            <span>{error}</span>
+          </div>
+        )}
 
-        <div>
-          <div className="flex items-center justify-between">
-            <label
-              htmlFor="loginPassword"
-              className="block text-xs font-semibold uppercase tracking-wide text-text-muted"
-            >
+        <form onSubmit={handleLogin} className="mt-6 space-y-4">
+          <div>
+            <label htmlFor="loginEmail" className="block text-xs font-medium text-slate-700">
+              Email
+            </label>
+            <input
+              id="loginEmail"
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="Input your email"
+              className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900"
+            />
+          </div>
+
+          <div>
+            <label htmlFor="loginPassword" className="block text-xs font-medium text-slate-700">
               Password
             </label>
-            <Link href="/forgot-password" className="text-xs text-indigo-400 hover:underline">
-              Forgot password?
+            <div className="relative mt-1.5">
+              <input
+                id="loginPassword"
+                type={showPassword ? 'text' : 'password'}
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Input your password"
+                className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 pr-10 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((v) => !v)}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                className="absolute right-3 top-2.5 text-slate-400 hover:text-slate-700"
+              >
+                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
+            </div>
+          </div>
+
+          <div className="flex items-center justify-between text-xs">
+            <label className="inline-flex cursor-pointer items-center gap-2 text-slate-500">
+              <input
+                type="checkbox"
+                checked={rememberMe}
+                onChange={(e) => setRememberMe(e.target.checked)}
+                className="h-3.5 w-3.5 rounded border-slate-300 text-slate-900 focus:ring-slate-900"
+              />
+              Remember Me
+            </label>
+            <Link href="/forgot-password" className="font-medium text-slate-500 hover:text-slate-900">
+              Forgot Password?
             </Link>
           </div>
-          <input
-            id="loginPassword"
-            type="password"
-            required
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            className="mt-1.5 w-full rounded-xl border border-border-subtle bg-bg-primary px-3.5 py-2.5 text-sm text-text-primary focus:border-brand-indigo focus:outline-none"
-          />
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="flex w-full items-center justify-center gap-2 rounded-full bg-[#111827] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#1f2937] disabled:opacity-60"
+          >
+            {loading && <Loader2 className="h-4 w-4 animate-spin" />}
+            {loading ? 'Signing in...' : 'Login'}
+          </button>
+        </form>
+
+        <div className="my-5 flex items-center gap-3 text-[11px] text-slate-400">
+          <span className="h-px flex-1 bg-slate-200" />
+          <span>Or continue with</span>
+          <span className="h-px flex-1 bg-slate-200" />
         </div>
 
-        <button
-          type="submit"
-          disabled={loading}
-          className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-brand-indigo to-brand-violet px-4 py-3 text-sm font-semibold text-white shadow-glow hover:opacity-95 disabled:opacity-60"
-        >
-          {loading ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
-          ) : (
-            <LogIn className="h-4 w-4" />
-          )}
-          {loading ? 'Signing in...' : 'Log In'}
-        </button>
-      </form>
+        <GoogleAuthButton
+          nextPath={nextPath}
+          label="Continue with Google"
+          variant="light-pill"
+          onError={setError}
+        />
 
-      <div className="my-5 flex items-center gap-3 text-xs text-text-muted">
-        <span className="h-px flex-1 bg-border-subtle" />
-        <span>or continue with</span>
-        <span className="h-px flex-1 bg-border-subtle" />
+        <p className="mt-6 text-center text-xs text-slate-500">
+          Don&apos;t have an account?{' '}
+          <Link href="/register" className="font-semibold text-slate-900 hover:underline">
+            Sign up here
+          </Link>
+        </p>
       </div>
-
-      <GoogleAuthButton nextPath={nextPath} label="Continue with Google" onError={setError} />
     </AuthSplitShell>
   );
 }
 
 export default function LoginPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-bg-primary" />}>
+    <Suspense fallback={<div className="min-h-screen bg-[#ebeff5]" />}>
       <LoginForm />
     </Suspense>
   );

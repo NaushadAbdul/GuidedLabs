@@ -38,10 +38,12 @@ function GoogleLogoSvg() {
 export function GoogleAuthButton({
   nextPath = '/dashboard',
   label = 'Continue with Google',
+  variant = 'default',
   onError,
 }: {
   nextPath?: string;
   label?: string;
+  variant?: 'default' | 'light-pill';
   onError: (message: string | null) => void;
 }) {
   const router = useRouter();
@@ -148,12 +150,17 @@ export function GoogleAuthButton({
     }
   };
 
+  const btnClass =
+    variant === 'light-pill'
+      ? 'flex w-full items-center justify-center gap-2.5 rounded-full border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-800 shadow-sm transition hover:bg-slate-50 disabled:opacity-60'
+      : 'flex w-full items-center justify-center gap-2.5 rounded-xl border border-border-subtle bg-bg-primary px-4 py-2.5 text-sm font-semibold text-text-primary transition hover:border-indigo-400/60 hover:bg-bg-elevated disabled:opacity-60';
+
   return (
     <button
       type="button"
       onClick={handleGoogleSignIn}
       disabled={loading}
-      className="flex w-full items-center justify-center gap-2.5 rounded-xl border border-border-subtle bg-bg-primary px-4 py-2.5 text-sm font-semibold text-text-primary transition hover:border-indigo-400/60 hover:bg-bg-elevated disabled:opacity-60"
+      className={btnClass}
     >
       {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <GoogleLogoSvg />}
       {loading ? 'Connecting with Google...' : label}

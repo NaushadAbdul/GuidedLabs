@@ -60,7 +60,6 @@ export default function RegisterPage() {
 
     setLoading(true);
     try {
-      // 1. Pre-check roll number availability
       const checkRes = await fetch('/api/auth/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -77,7 +76,6 @@ export default function RegisterPage() {
         return;
       }
 
-      // 2. Create Firebase Authentication user
       const cred = await createUserWithEmailAndPassword(
         auth,
         parsed.data.email,
@@ -87,7 +85,6 @@ export default function RegisterPage() {
 
       const idToken = await cred.user.getIdToken();
 
-      // 3. Persist student profile & lock roll number atomically in Firestore
       const finalizeRes = await fetch('/api/auth/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -110,7 +107,6 @@ export default function RegisterPage() {
         return;
       }
 
-      // 4. Send Firebase email verification (localhost & local IP now in authorizedDomains)
       await sendEmailVerification(cred.user, {
         url: `${window.location.origin}/login?verified=1`,
       });
@@ -137,207 +133,225 @@ export default function RegisterPage() {
   return (
     <AuthSplitShell
       maxWidthClass="max-w-5xl"
-      leftFooterSubtitle="Register with Google or your personal email and Amrita Sai roll number"
-      topRightAction={
-        <Link href="/login" className="text-sm font-medium text-indigo-400 hover:underline">
-          Already registered? Log in
-        </Link>
-      }
+      headline="Join the Academy. Write Real Code. Level Up."
+      subheadline="Register free with your personal email or Google and start interactive Python, Web, SQL, and AI lessons."
     >
-      <h1 className="font-display text-2xl font-bold">Sign Up</h1>
-      <p className="mt-1.5 text-sm text-text-secondary">
-        Create your free Amrita Sai CodeQuest account with Google or your personal email and college roll number.
-      </p>
+      <div className="mx-auto w-full max-w-md">
+        <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900">
+          Create Account
+        </h1>
+        <p className="mt-1 text-xs text-slate-500 sm:text-sm">
+          Sign up with Google or register using your Amrita Sai roll number.
+        </p>
 
-      <div className="mt-4 flex gap-2.5 rounded-xl border border-indigo-500/25 bg-indigo-500/10 p-3 text-xs text-indigo-200">
-        <Info className="mt-0.5 h-4 w-4 shrink-0 text-indigo-400" />
-        <span>
-          <strong>Verification Scope:</strong> Personal-email verification confirms email
-          ownership only and does not independently verify Amrita Sai College enrollment.
-        </span>
-      </div>
-
-      <div className="mt-5">
-        <GoogleAuthButton
-          nextPath="/dashboard"
-          label="Sign up fast with Google"
-          onError={setError}
-        />
-      </div>
-
-      <div className="my-5 flex items-center gap-3 text-xs text-text-muted">
-        <span className="h-px flex-1 bg-border-subtle" />
-        <span>or register with email &amp; password</span>
-        <span className="h-px flex-1 bg-border-subtle" />
-      </div>
-
-      {error && (
-        <div
-          role="alert"
-          className="mt-4 flex items-start gap-2.5 rounded-xl border border-rose-500/30 bg-rose-500/10 p-3.5 text-sm text-rose-300"
-        >
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-          <span>{error}</span>
+        <div className="mt-3.5 flex gap-2 rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-[11px] leading-relaxed text-slate-600">
+          <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-500" />
+          <span>
+            <strong className="text-slate-800">Verification Scope:</strong> Personal-email
+            verification confirms email ownership only and does not prove Amrita Sai enrollment.
+          </span>
         </div>
-      )}
 
-      {successMsg ? (
-        <div className="mt-6 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-5">
-          <div className="flex items-start gap-3">
-            <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-400" />
-            <div>
-              <h2 className="font-display text-base font-semibold text-emerald-300">
-                Verify Your Email Address
-              </h2>
-              <p className="mt-1 text-sm text-text-secondary">{successMsg}</p>
-              <div className="mt-4 flex flex-wrap gap-3">
-                <Link
-                  href={`/verify-email?email=${encodeURIComponent(email)}`}
-                  className="rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-500"
-                >
-                  Verification Instructions
-                </Link>
-                <Link
-                  href="/login"
-                  className="rounded-xl border border-border-subtle bg-bg-elevated px-4 py-2 text-xs font-semibold text-text-primary"
-                >
-                  Go to Login
-                </Link>
+        <div className="mt-4">
+          <GoogleAuthButton
+            nextPath="/dashboard"
+            label="Continue with Google"
+            variant="light-pill"
+            onError={setError}
+          />
+        </div>
+
+        <div className="my-4 flex items-center gap-3 text-[11px] text-slate-400">
+          <span className="h-px flex-1 bg-slate-200" />
+          <span>Or register with email</span>
+          <span className="h-px flex-1 bg-slate-200" />
+        </div>
+
+        {error && (
+          <div
+            role="alert"
+            className="mb-4 flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs font-medium text-rose-700"
+          >
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
+            <span>{error}</span>
+          </div>
+        )}
+
+        {successMsg ? (
+          <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5">
+            <div className="flex items-start gap-3">
+              <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" />
+              <div>
+                <h2 className="font-display text-base font-semibold text-emerald-900">
+                  Verify Your Email Address
+                </h2>
+                <p className="mt-1 text-xs leading-relaxed text-emerald-800">{successMsg}</p>
+                <div className="mt-4 flex flex-wrap gap-2.5">
+                  <Link
+                    href={`/verify-email?email=${encodeURIComponent(email)}`}
+                    className="rounded-full bg-[#111827] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1f2937]"
+                  >
+                    Verification Guide
+                  </Link>
+                  <Link
+                    href="/login"
+                    className="rounded-full border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50"
+                  >
+                    Go to Login
+                  </Link>
+                </div>
               </div>
             </div>
           </div>
-        </div>
-      ) : (
-        <form onSubmit={handleSubmit} className="mt-2 space-y-4">
-          <div>
-            <label htmlFor="fullName" className="block text-xs font-semibold uppercase tracking-wide text-text-muted">
-              1. Full Student Name *
-            </label>
-            <input
-              id="fullName"
-              type="text"
-              required
-              value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
-              placeholder="e.g., Sai Charan Reddy"
-              className="mt-1.5 w-full rounded-xl border border-border-subtle bg-bg-primary px-3.5 py-2.5 text-sm text-text-primary placeholder:text-text-muted focus:border-brand-indigo focus:outline-none"
-            />
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-2">
+        ) : (
+          <form onSubmit={handleSubmit} className="space-y-3">
             <div>
-              <label htmlFor="rollNumber" className="block text-xs font-semibold uppercase tracking-wide text-text-muted">
-                2. College Roll Number *
+              <label htmlFor="fullName" className="block text-xs font-medium text-slate-700">
+                Full Student Name *
               </label>
               <input
-                id="rollNumber"
+                id="fullName"
                 type="text"
                 required
-                value={rollNumber}
-                onChange={(e) => setRollNumber(e.target.value.toUpperCase())}
-                placeholder="e.g., 23AS1A0501"
-                className="mt-1.5 w-full rounded-xl border border-border-subtle bg-bg-primary px-3.5 py-2.5 font-mono text-sm uppercase text-text-primary placeholder:text-text-muted focus:border-brand-indigo focus:outline-none"
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                placeholder="e.g., Sai Charan Reddy"
+                className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900"
               />
             </div>
 
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div>
+                <label htmlFor="rollNumber" className="block text-xs font-medium text-slate-700">
+                  Roll Number *
+                </label>
+                <input
+                  id="rollNumber"
+                  type="text"
+                  required
+                  value={rollNumber}
+                  onChange={(e) => setRollNumber(e.target.value.toUpperCase())}
+                  placeholder="e.g., 23AS1A0501"
+                  className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 font-mono text-sm uppercase text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="yearOfStudy" className="block text-xs font-medium text-slate-700">
+                  Year of Study *
+                </label>
+                <select
+                  id="yearOfStudy"
+                  value={yearOfStudy}
+                  onChange={(e) => setYearOfStudy(Number(e.target.value))}
+                  className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900"
+                >
+                  {STUDY_YEARS.map((y) => (
+                    <option key={y.value} value={y.value}>
+                      {y.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
             <div>
-              <label htmlFor="yearOfStudy" className="block text-xs font-semibold uppercase tracking-wide text-text-muted">
-                4. Year of Study *
+              <label htmlFor="branch" className="block text-xs font-medium text-slate-700">
+                Branch / Department *
               </label>
               <select
-                id="yearOfStudy"
-                value={yearOfStudy}
-                onChange={(e) => setYearOfStudy(Number(e.target.value))}
-                className="mt-1.5 w-full rounded-xl border border-border-subtle bg-bg-primary px-3.5 py-2.5 text-sm text-text-primary focus:border-brand-indigo focus:outline-none"
+                id="branch"
+                value={branch}
+                onChange={(e) => setBranch(e.target.value)}
+                className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900"
               >
-                {STUDY_YEARS.map((y) => (
-                  <option key={y.value} value={y.value}>
-                    {y.label}
+                {COLLEGE_BRANCHES.map((b) => (
+                  <option key={b} value={b}>
+                    {b}
                   </option>
                 ))}
               </select>
             </div>
-          </div>
 
-          <div>
-            <label htmlFor="branch" className="block text-xs font-semibold uppercase tracking-wide text-text-muted">
-              3. Branch / Department *
-            </label>
-            <select
-              id="branch"
-              value={branch}
-              onChange={(e) => setBranch(e.target.value)}
-              className="mt-1.5 w-full rounded-xl border border-border-subtle bg-bg-primary px-3.5 py-2.5 text-sm text-text-primary focus:border-brand-indigo focus:outline-none"
-            >
-              {COLLEGE_BRANCHES.map((b) => (
-                <option key={b} value={b}>
-                  {b}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            <label htmlFor="email" className="block text-xs font-semibold uppercase tracking-wide text-text-muted">
-              5. Personal Email Address *
-            </label>
-            <input
-              id="email"
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="student@gmail.com or name@outlook.com"
-              className="mt-1.5 w-full rounded-xl border border-border-subtle bg-bg-primary px-3.5 py-2.5 text-sm text-text-primary placeholder:text-text-muted focus:border-brand-indigo focus:outline-none"
-            />
-          </div>
-
-          <div>
-            <label htmlFor="password" className="block text-xs font-semibold uppercase tracking-wide text-text-muted">
-              6. Password *
-            </label>
-            <div className="relative mt-1.5">
+            <div>
+              <label htmlFor="email" className="block text-xs font-medium text-slate-700">
+                Personal Email *
+              </label>
               <input
-                id="password"
-                type={showPassword ? 'text' : 'password'}
+                id="email"
+                type="email"
                 required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Minimum 8 chars with A-Z, a-z, 0-9, symbol"
-                className="w-full rounded-xl border border-border-subtle bg-bg-primary px-3.5 py-2.5 pr-10 text-sm text-text-primary placeholder:text-text-muted focus:border-brand-indigo focus:outline-none"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="student@gmail.com"
+                className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900"
               />
-              <button
-                type="button"
-                onClick={() => setShowPassword((v) => !v)}
-                className="absolute right-3 top-2.5 text-text-muted hover:text-text-primary"
-                aria-label={showPassword ? 'Hide password' : 'Show password'}
-              >
-                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-              </button>
+            </div>
+
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div>
+                <label htmlFor="password" className="block text-xs font-medium text-slate-700">
+                  Password *
+                </label>
+                <div className="relative mt-1">
+                  <input
+                    id="password"
+                    type={showPassword ? 'text' : 'password'}
+                    required
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="8+ mixed chars"
+                    className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 pr-9 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((v) => !v)}
+                    className="absolute right-2.5 top-2.5 text-slate-400 hover:text-slate-700"
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  >
+                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <label htmlFor="confirmPassword" className="block text-xs font-medium text-slate-700">
+                  Confirm Password *
+                </label>
+                <input
+                  id="confirmPassword"
+                  type="password"
+                  required
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  placeholder="Re-enter password"
+                  className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900"
+                />
+              </div>
             </div>
 
             {password.length > 0 && (
-              <div className="mt-2 rounded-xl border border-border-subtle bg-bg-primary/60 p-3">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-text-muted">Password strength</span>
+              <div className="rounded-xl border border-slate-200 bg-slate-50 p-2.5">
+                <div className="flex items-center justify-between text-[11px]">
+                  <span className="text-slate-500">Password strength</span>
                   <span
                     className={`font-semibold ${
                       strength.score >= 4
-                        ? 'text-emerald-400'
+                        ? 'text-emerald-600'
                         : strength.score === 3
-                          ? 'text-amber-400'
-                          : 'text-rose-400'
+                          ? 'text-amber-600'
+                          : 'text-rose-600'
                     }`}
                   >
                     {strength.label}
                   </span>
                 </div>
-                <div className="mt-2 grid grid-cols-2 gap-1 text-[11px]">
+                <div className="mt-1.5 grid grid-cols-2 gap-1 text-[11px]">
                   {strength.checks.map((c) => (
                     <div
                       key={c.label}
                       className={`flex items-center gap-1 ${
-                        c.met ? 'text-emerald-400' : 'text-text-muted'
+                        c.met ? 'text-emerald-600' : 'text-slate-400'
                       }`}
                     >
                       <ShieldAlert className="h-3 w-3 shrink-0" />
@@ -347,33 +361,25 @@ export default function RegisterPage() {
                 </div>
               </div>
             )}
-          </div>
 
-          <div>
-            <label htmlFor="confirmPassword" className="block text-xs font-semibold uppercase tracking-wide text-text-muted">
-              7. Confirm Password *
-            </label>
-            <input
-              id="confirmPassword"
-              type="password"
-              required
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              placeholder="Re-enter your password"
-              className="mt-1.5 w-full rounded-xl border border-border-subtle bg-bg-primary px-3.5 py-2.5 text-sm text-text-primary placeholder:text-text-muted focus:border-brand-indigo focus:outline-none"
-            />
-          </div>
+            <button
+              type="submit"
+              disabled={loading}
+              className="mt-1 flex w-full items-center justify-center gap-2 rounded-full bg-[#111827] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#1f2937] disabled:opacity-60"
+            >
+              {loading && <Loader2 className="h-4 w-4 animate-spin" />}
+              {loading ? 'Creating Student Account...' : 'Create Account'}
+            </button>
+          </form>
+        )}
 
-          <button
-            type="submit"
-            disabled={loading}
-            className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-brand-indigo to-brand-violet px-4 py-3 text-sm font-semibold text-white shadow-glow transition hover:opacity-95 disabled:opacity-60"
-          >
-            {loading && <Loader2 className="h-4 w-4 animate-spin" />}
-            {loading ? 'Creating Student Account...' : 'Create Account'}
-          </button>
-        </form>
-      )}
+        <p className="mt-5 text-center text-xs text-slate-500">
+          Already have an account?{' '}
+          <Link href="/login" className="font-semibold text-slate-900 hover:underline">
+            Log in here
+          </Link>
+        </p>
+      </div>
     </AuthSplitShell>
   );
 }
