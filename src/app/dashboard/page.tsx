@@ -69,7 +69,7 @@ export default async function DashboardPage() {
     <AcademyPageFrame>
       <div className="space-y-6">
         {/* Student Identity Banner */}
-        <section className="rounded-2xl border border-border-subtle bg-gradient-to-br from-bg-secondary via-bg-secondary to-emerald-950/35 p-6 backdrop-blur-md">
+        <section className="rounded-2xl border border-white/10 bg-gradient-to-br from-[#070B24] via-[#071520] to-[#061A12] p-6 text-white shadow-xl backdrop-blur-md">
           <div className="flex flex-col justify-between gap-5 md:flex-row md:items-center">
             <div className="flex items-center gap-4">
               <StudentPixelAvatar
@@ -79,20 +79,20 @@ export default async function DashboardPage() {
               />
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <h1 className="font-sans text-2xl font-bold text-text-primary sm:text-[32px] sm:leading-tight">
+                  <h1 className="font-sans text-2xl font-bold text-[#F8FAFC] sm:text-[32px] sm:leading-tight">
                     Welcome back,{' '}
-                    <span className="bg-gradient-to-r from-[#A855F7] via-[#8B5CF6] to-[#06B6D4] bg-clip-text text-transparent">
+                    <span className="bg-gradient-to-r from-[#A855F7] via-[#7C5CFF] to-[#06B6D4] bg-clip-text text-transparent">
                       {profile.full_name}
                     </span>
                   </h1>
-                  <span className="rounded-lg bg-cyan-500/15 px-2.5 py-0.5 font-mono text-xs font-semibold text-cyan-300">
+                  <span className="rounded-lg bg-[#6C5CE7]/25 px-2.5 py-0.5 font-mono text-xs font-semibold text-indigo-200">
                     {profile.roll_number}
                   </span>
                 </div>
-                <p className="mt-1.5 font-sans text-base font-normal text-text-secondary sm:text-[17px]">
+                <p className="mt-1.5 font-sans text-base font-normal text-[#C5D2D0] sm:text-[17px]">
                   {profile.branch} • Year {profile.year_of_study}
                 </p>
-                <p className="mt-1 text-[13px] font-medium text-text-muted">
+                <p className="mt-1 text-[13px] font-medium text-[#94A3B8]">
                   Level {data.levelInfo.level} — {data.levelInfo.title}
                 </p>
               </div>
@@ -102,7 +102,7 @@ export default async function DashboardPage() {
               {!data.hasCompletedAssessment ? (
                 <Link
                   href="/assessment"
-                  className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-brand-indigo to-brand-violet px-5 py-3 text-sm font-semibold text-white shadow-glow hover:opacity-95"
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#6C5CE7] px-5 py-3 text-sm font-semibold text-white shadow-glow hover:bg-[#5B4BD5]"
                 >
                   <Compass className="h-4 w-4" />
                   Take Initial Skill Assessment
@@ -111,7 +111,7 @@ export default async function DashboardPage() {
                 data.recommendedNextLesson && (
                   <Link
                     href={`/courses/${data.recommendedNextLesson.courseSlug}/lessons/${data.recommendedNextLesson.lessonSlug}`}
-                    className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-brand-indigo to-brand-violet px-5 py-3 text-sm font-semibold text-white shadow-glow hover:opacity-95"
+                    className="inline-flex items-center gap-2 rounded-xl bg-[#6C5CE7] px-5 py-3 text-sm font-semibold text-white shadow-glow hover:bg-[#5B4BD5]"
                   >
                     <Play className="h-4 w-4 fill-current" />
                     Continue: {data.recommendedNextLesson.lessonTitle}
@@ -123,14 +123,14 @@ export default async function DashboardPage() {
 
           {/* Onboarding Alert for New Students */}
           {!data.hasCompletedAssessment && (
-            <div className="mt-5 flex flex-col justify-between gap-4 rounded-xl border border-indigo-500/35 bg-indigo-500/10 p-4 sm:flex-row sm:items-center">
+            <div className="mt-5 flex flex-col justify-between gap-4 rounded-xl border border-indigo-400/35 bg-[#6C5CE7]/15 p-4 sm:flex-row sm:items-center">
               <div className="flex items-start gap-3">
-                <Sparkles className="mt-0.5 h-5 w-5 shrink-0 text-indigo-400" />
+                <Sparkles className="mt-0.5 h-5 w-5 shrink-0 text-indigo-300" />
                 <div>
-                  <h2 className="text-sm font-semibold text-text-primary">
+                  <h2 className="text-sm font-semibold text-white">
                     Welcome to ASIST Guided labs! Start with your diagnostic assessment.
                   </h2>
-                  <p className="mt-0.5 text-xs text-text-secondary">
+                  <p className="mt-0.5 text-xs text-[#C5D2D0]">
                     It takes ~5 minutes, works even if you have zero prior coding experience, and
                     generates your personalized roadmap.
                   </p>
@@ -138,7 +138,7 @@ export default async function DashboardPage() {
               </div>
               <Link
                 href="/assessment"
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-indigo-500"
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-[#6C5CE7] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#5B4BD5]"
               >
                 Begin Onboarding <ArrowRight className="h-3.5 w-3.5" />
               </Link>
@@ -148,15 +148,17 @@ export default async function DashboardPage() {
 
         {/* Core KPI Grid (All computed from real DB records) */}
         <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="rounded-2xl border border-border-subtle bg-bg-secondary p-4">
+          <div className="rounded-2xl border border-border-subtle bg-bg-secondary p-4 shadow-sm backdrop-blur-md">
             <div className="flex items-center justify-between text-xs text-text-muted">
               <span>Total XP & Level</span>
-              <Zap className="h-4 w-4 text-indigo-400" />
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#6C5CE7]/20 text-indigo-300">
+                <Zap className="h-4 w-4" />
+              </span>
             </div>
-            <p className="mt-2 font-display text-2xl font-bold">{data.totalXp} XP</p>
+            <p className="mt-2 font-display text-2xl font-bold text-text-primary">{data.totalXp} XP</p>
             <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-bg-subtle">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-brand-indigo to-brand-violet"
+                className="h-full rounded-full bg-gradient-to-r from-[#6C5CE7] to-[#06B6D4]"
                 style={{ width: `${data.levelInfo.progressPercent}%` }}
               />
             </div>
@@ -165,34 +167,40 @@ export default async function DashboardPage() {
             </p>
           </div>
 
-          <div className="rounded-2xl border border-border-subtle bg-bg-secondary p-4">
+          <div className="rounded-2xl border border-border-subtle bg-bg-secondary p-4 shadow-sm backdrop-blur-md">
             <div className="flex items-center justify-between text-xs text-text-muted">
               <span>Learning Streak</span>
-              <Flame className="h-4 w-4 text-amber-400" />
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-500/20 text-amber-400">
+                <Flame className="h-4 w-4" />
+              </span>
             </div>
-            <p className="mt-2 font-display text-2xl font-bold">{data.currentStreak} days</p>
+            <p className="mt-2 font-display text-2xl font-bold text-text-primary">{data.currentStreak} days</p>
             <p className="mt-3 text-xs text-text-muted">
               Longest streak: <strong className="text-text-secondary">{data.longestStreak} days</strong>
             </p>
           </div>
 
-          <div className="rounded-2xl border border-border-subtle bg-bg-secondary p-4">
+          <div className="rounded-2xl border border-border-subtle bg-bg-secondary p-4 shadow-sm backdrop-blur-md">
             <div className="flex items-center justify-between text-xs text-text-muted">
               <span>Overall Curriculum Progress</span>
-              <BookOpen className="h-4 w-4 text-emerald-400" />
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/20 text-emerald-400">
+                <BookOpen className="h-4 w-4" />
+              </span>
             </div>
-            <p className="mt-2 font-display text-2xl font-bold">{data.overallProgressPercent}%</p>
+            <p className="mt-2 font-display text-2xl font-bold text-text-primary">{data.overallProgressPercent}%</p>
             <p className="mt-3 text-xs text-text-muted">
               {data.completedLessonsCount} of {data.totalPublishedLessons} published lessons passed
             </p>
           </div>
 
-          <div className="rounded-2xl border border-border-subtle bg-bg-secondary p-4">
+          <div className="rounded-2xl border border-border-subtle bg-bg-secondary p-4 shadow-sm backdrop-blur-md">
             <div className="flex items-center justify-between text-xs text-text-muted">
               <span>Recorded Learning Time</span>
-              <Clock className="h-4 w-4 text-cyan-400" />
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-cyan-500/20 text-cyan-400">
+                <Clock className="h-4 w-4" />
+              </span>
             </div>
-            <p className="mt-2 font-display text-2xl font-bold">
+            <p className="mt-2 font-display text-2xl font-bold text-text-primary">
               {data.estimatedMinutesLearned} min
             </p>
             <p className="mt-3 text-xs text-text-muted">
