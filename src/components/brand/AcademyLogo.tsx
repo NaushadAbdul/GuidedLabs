@@ -1,9 +1,9 @@
 import React from 'react';
+import Image from 'next/image';
 import { AVATAR_SEEDS } from '@/lib/constants/academy';
 
 /**
- * Original geometric Amrita Sai Coding & Technology Learning emblem.
- * Avoids unverified institutional seals while preserving clear academic identity.
+ * Amrita Sai Guided Labs brand header & emblem mark.
  */
 export function AcademyLogo({
   size = 36,
@@ -16,54 +16,13 @@ export function AcademyLogo({
 }) {
   return (
     <div className="inline-flex items-center gap-3 select-none">
-      <svg
+      <Image
+        src="/images/asist-crest.png"
+        alt="Amrita Sai logo"
         width={size}
         height={size}
-        viewBox="0 0 40 40"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-        aria-hidden="true"
-        className="shrink-0"
-      >
-        <rect
-          x="2"
-          y="2"
-          width="36"
-          height="36"
-          rx="9"
-          fill={inverted ? '#EAF2EC' : '#123B2A'}
-        />
-        <rect
-          x="4.5"
-          y="4.5"
-          width="31"
-          height="31"
-          rx="7"
-          stroke="#B68A45"
-          strokeOpacity="0.55"
-          strokeWidth="1"
-        />
-        <path
-          d="M15 15L10.5 20L15 25"
-          stroke={inverted ? '#123B2A' : '#FFFFFF'}
-          strokeWidth="2.2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <path
-          d="M25 15L29.5 20L25 25"
-          stroke={inverted ? '#123B2A' : '#FFFFFF'}
-          strokeWidth="2.2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <path
-          d="M22 13L18 27"
-          stroke="#B68A45"
-          strokeWidth="2.1"
-          strokeLinecap="round"
-        />
-      </svg>
+        className="shrink-0 object-contain"
+      />
 
       {showWordmark && (
         <div className="flex flex-col leading-tight">
@@ -75,11 +34,11 @@ export function AcademyLogo({
             Amrita Sai
           </span>
           <span
-            className={`text-[11px] font-medium tracking-wide ${
+            className={`text-[11px] font-semibold uppercase tracking-wider ${
               inverted ? 'text-[#EAF2EC]/80' : 'text-[#5D6B63]'
             }`}
           >
-            Coding &amp; Technology Learning
+            GUIDED LABS
           </span>
         </div>
       )}

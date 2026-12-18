@@ -4,6 +4,7 @@ import React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
+import { AcademyLogo } from '@/components/brand/AcademyLogo';
 
 /**
  * Clean two-column academic authentication layout using Amrita Sai's deep green (#0D2E21 / #123B2A)
@@ -28,22 +29,8 @@ export function AuthSplitShell({
         {/* Left Deep Green Academic Info Panel */}
         <div className="flex flex-col justify-between bg-[#0D2E21] px-6 py-7 text-white sm:px-8 sm:py-8 lg:col-span-5">
           <div className="flex items-center justify-between gap-3">
-            <Link href="/" className="inline-flex items-center gap-2.5 rounded-lg">
-              <Image
-                src="/images/asist-crest.png"
-                alt="Amrita Sai emblem"
-                width={34}
-                height={34}
-                className="shrink-0 object-contain"
-              />
-              <div className="flex flex-col leading-tight">
-                <span className="font-display text-sm font-bold tracking-tight text-white">
-                  Amrita Sai
-                </span>
-                <span className="text-[10px] font-medium text-[#EAF2EC]/75">
-                  Coding &amp; Technology Learning
-                </span>
-              </div>
+            <Link href="/" className="rounded-lg">
+              <AcademyLogo size={36} inverted />
             </Link>
             <Link
               href="/"
