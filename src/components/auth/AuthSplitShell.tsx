@@ -12,7 +12,7 @@ import { ArrowLeft } from 'lucide-react';
  */
 export function AuthSplitShell({
   headline = 'Code Smarter. Build Faster. Learn Anywhere.',
-  subheadline = 'From fundamentals to interactive AI projects, Amrita Sai CodeQuest helps you practice real code across devices.',
+  subheadline = 'From fundamentals to interactive AI projects, ASIST Guided labs helps you practice real code across devices.',
   maxWidthClass = 'max-w-5xl',
   children,
 }: {
@@ -70,12 +70,21 @@ export function AuthSplitShell({
           {/* Top Brand + Back to Website */}
           <div className="flex items-center justify-between gap-3">
             <Link href="/" className="inline-flex items-center gap-2.5">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white text-xs font-extrabold tracking-tight text-[#0b192e] shadow-sm">
-                AS
-              </span>
-              <span className="font-display text-sm font-bold tracking-tight text-white">
-                Amrita Sai CodeQuest
-              </span>
+              <Image
+                src="/images/asist-crest.png"
+                alt="ASIST college emblem"
+                width={32}
+                height={32}
+                className="shrink-0 object-contain"
+              />
+              <div className="flex flex-col leading-none">
+                <span className="font-display text-sm font-bold tracking-tight text-white">
+                  ASIST
+                </span>
+                <span className="text-[9px] font-medium uppercase tracking-widest text-slate-300">
+                  Guided labs
+                </span>
+              </div>
             </Link>
 
             <Link

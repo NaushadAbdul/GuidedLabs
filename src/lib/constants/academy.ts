@@ -1,5 +1,5 @@
 export const COLLEGE_NAME = 'Amrita Sai College';
-export const PLATFORM_NAME = 'Amrita Sai CodeQuest';
+export const PLATFORM_NAME = 'ASIST — Guided labs';
 export const COLLEGE_CODE = 'amrita-sai';
 
 export const COLLEGE_BRANCHES = [

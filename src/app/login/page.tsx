@@ -90,7 +90,7 @@ function LoginForm() {
           Welcome Back!
         </h1>
         <p className="mt-1 text-xs text-slate-500 sm:text-sm">
-          Log in to continue your coding journey at Amrita Sai CodeQuest.
+          Log in to continue your coding journey at ASIST Guided labs.
         </p>
 
         {justVerified && (

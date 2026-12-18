@@ -123,7 +123,7 @@ export default async function DashboardPage() {
                 <Sparkles className="mt-0.5 h-5 w-5 shrink-0 text-indigo-400" />
                 <div>
                   <h2 className="text-sm font-semibold text-text-primary">
-                    Welcome to Amrita Sai CodeQuest! Start with your diagnostic assessment.
+                    Welcome to ASIST Guided labs! Start with your diagnostic assessment.
                   </h2>
                   <p className="mt-0.5 text-xs text-text-secondary">
                     It takes ~5 minutes, works even if you have zero prior coding experience, and

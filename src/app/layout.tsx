@@ -19,9 +19,9 @@ const mono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'Amrita Sai CodeQuest — Interactive Coding & AI Learning Platform',
+  title: 'ASIST — Guided labs | Interactive Coding & AI Learning Platform',
   description:
-    'Gamified, practice-first coding academy for Amrita Sai College students. Learn Python, Web Development, SQL, Data Science, and AI Engineering through real code execution.',
+    'Gamified, practice-first guided labs for Amrita Sai Institute of Science & Technology students. Learn Python, Web Development, SQL, Data Science, and AI Engineering through real code execution.',
 };
 
 export default function RootLayout({

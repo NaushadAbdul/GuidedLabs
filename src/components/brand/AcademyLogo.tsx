@@ -1,4 +1,5 @@
 import React from 'react';
+import Image from 'next/image';
 import { AVATAR_SEEDS } from '@/lib/constants/academy';
 
 export function AcademyLogo({
@@ -10,41 +11,22 @@ export function AcademyLogo({
 }) {
   return (
     <div className="inline-flex items-center gap-2.5 select-none">
-      {/* Original pixel-crest geometric emblem */}
-      <svg
+      <Image
+        src="/images/asist-crest.png"
+        alt="ASIST college emblem"
         width={size}
         height={size}
-        viewBox="0 0 36 36"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-        aria-hidden="true"
-        className="shrink-0"
-      >
-        <rect x="2" y="2" width="32" height="32" rx="9" fill="url(#ascLogoGrad)" />
-        <rect x="3" y="3" width="30" height="30" rx="8" stroke="rgba(255,255,255,0.22)" strokeWidth="1" />
-        {/* Pixel-stepped code chevron + spark node */}
-        <rect x="9" y="15" width="4" height="4" rx="1" fill="#E0E7FF" />
-        <rect x="13" y="11" width="4" height="4" rx="1" fill="#FFFFFF" />
-        <rect x="13" y="19" width="4" height="4" rx="1" fill="#C7D2FE" />
-        <rect x="20" y="11" width="4" height="4" rx="1" fill="#38BDF8" />
-        <rect x="24" y="15" width="4" height="4" rx="1" fill="#A5F3FC" />
-        <rect x="20" y="19" width="4" height="4" rx="1" fill="#38BDF8" />
-        <rect x="16" y="24" width="5" height="3" rx="1" fill="#FDE68A" />
-        <defs>
-          <linearGradient id="ascLogoGrad" x1="2" y1="2" x2="34" y2="34" gradientUnits="userSpaceOnUse">
-            <stop stopColor="#4F46E5" />
-            <stop offset="1" stopColor="#7C3AED" />
-          </linearGradient>
-        </defs>
-      </svg>
+        className="shrink-0 object-contain"
+        priority
+      />
 
       {showWordmark && (
         <div className="flex flex-col leading-none">
           <span className="font-display text-sm font-bold tracking-tight text-text-primary sm:text-base">
-            Amrita Sai <span className="text-brand-indigo">CodeQuest</span>
+            ASIST
           </span>
           <span className="text-[10px] font-medium uppercase tracking-widest text-text-muted">
-            Digital Coding Academy
+            Guided labs
           </span>
         </div>
       )}

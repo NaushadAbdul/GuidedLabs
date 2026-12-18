@@ -161,7 +161,7 @@ print("Match:", cosine_similarity([1, 2], [2, 4]))`}</code>
 
       <footer className="border-t border-border-subtle bg-bg-secondary/50 py-8">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 text-xs text-text-muted sm:flex-row sm:px-6">
-          <p>Amrita Sai CodeQuest — Interactive Coding & AI Learning Platform</p>
+          <p>ASIST — Guided labs | Interactive Coding &amp; AI Learning Platform</p>
           <p>
             Open registration via personal email verification; email verification confirms email
             ownership only.
