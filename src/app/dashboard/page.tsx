@@ -69,7 +69,7 @@ export default async function DashboardPage() {
     <AcademyPageFrame>
       <div className="space-y-6">
         {/* Student Identity Banner */}
-        <section className="rounded-2xl border border-border-subtle bg-gradient-to-br from-bg-secondary via-bg-secondary to-indigo-950/30 p-6">
+        <section className="rounded-2xl border border-border-subtle bg-gradient-to-br from-bg-secondary via-bg-secondary to-emerald-950/35 p-6 backdrop-blur-md">
           <div className="flex flex-col justify-between gap-5 md:flex-row md:items-center">
             <div className="flex items-center gap-4">
               <StudentPixelAvatar
@@ -79,15 +79,20 @@ export default async function DashboardPage() {
               />
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <h1 className="font-display text-2xl font-bold">{profile.full_name}</h1>
-                  <span className="rounded-lg bg-indigo-500/15 px-2.5 py-0.5 font-mono text-xs font-semibold text-indigo-300">
+                  <h1 className="font-sans text-2xl font-bold text-text-primary sm:text-[32px] sm:leading-tight">
+                    Welcome back,{' '}
+                    <span className="bg-gradient-to-r from-[#A855F7] via-[#8B5CF6] to-[#06B6D4] bg-clip-text text-transparent">
+                      {profile.full_name}
+                    </span>
+                  </h1>
+                  <span className="rounded-lg bg-cyan-500/15 px-2.5 py-0.5 font-mono text-xs font-semibold text-cyan-300">
                     {profile.roll_number}
                   </span>
                 </div>
-                <p className="mt-1 text-sm text-text-secondary">
+                <p className="mt-1.5 font-sans text-base font-normal text-text-secondary sm:text-[17px]">
                   {profile.branch} • Year {profile.year_of_study}
                 </p>
-                <p className="mt-1 text-xs text-text-muted">
+                <p className="mt-1 text-[13px] font-medium text-text-muted">
                   Level {data.levelInfo.level} — {data.levelInfo.title}
                 </p>
               </div>
@@ -211,16 +216,16 @@ export default async function DashboardPage() {
                     {data.recommendedNextLesson.courseTitle}
                   </span>
                 </div>
-                <h2 className="mt-2 font-display text-xl font-bold">
+                <h2 className="mt-2 font-sans text-[20px] font-semibold leading-snug text-text-primary">
                   {data.recommendedNextLesson.lessonTitle}
                 </h2>
-                <p className="mt-1 text-sm text-text-secondary">
+                <p className="mt-1.5 font-sans text-[17px] font-normal text-text-secondary">
                   {data.recommendedNextLesson.reason}
                 </p>
                 <div className="mt-4">
                   <Link
                     href={`/courses/${data.recommendedNextLesson.courseSlug}/lessons/${data.recommendedNextLesson.lessonSlug}`}
-                    className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-500"
+                    className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-brand-indigo to-brand-violet px-4 py-2 font-sans text-[15px] font-semibold text-white hover:opacity-95"
                   >
                     Open Interactive Lesson <ArrowRight className="h-3.5 w-3.5" />
                   </Link>
@@ -231,8 +236,10 @@ export default async function DashboardPage() {
             {/* Courses in Progress */}
             <div className="rounded-2xl border border-border-subtle bg-bg-secondary p-5">
               <div className="flex items-center justify-between">
-                <h2 className="font-display text-lg font-semibold">Courses in Progress</h2>
-                <Link href="/courses" className="text-xs font-medium text-indigo-400 hover:underline">
+                <h2 className="font-sans text-[20px] font-semibold text-text-primary">
+                  Courses in Progress
+                </h2>
+                <Link href="/courses" className="text-[13px] font-medium text-cyan-400 hover:underline">
                   Explore all courses
                 </Link>
               </div>

@@ -72,10 +72,13 @@ export default async function AchievementsPage() {
               <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-amber-400">
                 <Trophy className="h-4 w-4" /> Achievements & Certificates
               </span>
-              <h1 className="mt-1 font-display text-2xl font-bold sm:text-3xl">
-                Milestones, Badges & Verified Credentials
+              <h1 className="mt-1 font-sans text-2xl font-bold text-text-primary sm:text-[32px] sm:leading-tight">
+                Milestones, Badges &amp;{' '}
+                <span className="bg-gradient-to-r from-[#A855F7] via-[#8B5CF6] to-[#06B6D4] bg-clip-text text-transparent">
+                  Verified Credentials
+                </span>
               </h1>
-              <p className="mt-1 text-sm text-text-secondary">
+              <p className="mt-1.5 font-sans text-base font-normal text-text-secondary sm:text-[17px]">
                 All XP, streaks, and certificates are server-verified against completed tests and
                 course criteria.
               </p>

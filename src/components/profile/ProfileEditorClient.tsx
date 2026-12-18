@@ -71,8 +71,10 @@ export function ProfileEditorClient({
         <div className="flex items-center gap-4">
           <StudentPixelAvatar seed={avatarSeed} name={fullName} size={58} />
           <div>
-            <h1 className="font-display text-2xl font-bold">My Student Profile</h1>
-            <p className="font-mono text-xs text-text-muted">
+            <h1 className="font-sans text-2xl font-bold text-text-primary sm:text-[32px] sm:leading-tight">
+              My Student Profile
+            </h1>
+            <p className="font-mono text-[13px] text-text-muted">
               Roll No: {profile.roll_number} • Role: {profile.role} • {email}
             </p>
           </div>

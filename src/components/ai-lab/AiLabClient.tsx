@@ -85,10 +85,13 @@ export function AiLabClient({ aiConfigured }: { aiConfigured: boolean }) {
             <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-violet-400">
               <Sparkles className="h-3.5 w-3.5" /> Interactive AI Engineering Lab
             </span>
-            <h1 className="mt-1 font-display text-2xl font-bold">
-              Explore Prompts, RAG Retrieval & Safe AI Agents
+            <h1 className="mt-1 font-sans text-2xl font-bold text-text-primary sm:text-[32px] sm:leading-tight">
+              Explore Prompts, RAG Retrieval &amp;{' '}
+              <span className="bg-gradient-to-r from-[#A855F7] via-[#8B5CF6] to-[#06B6D4] bg-clip-text text-transparent">
+                Safe AI Agents
+              </span>
             </h1>
-            <p className="mt-1 text-sm text-text-secondary">
+            <p className="mt-1.5 font-sans text-base font-normal text-text-secondary sm:text-[17px]">
               Hands-on interactive simulations built to teach core AI engineering mechanics—working
               100% deterministically even without paid API keys.
             </p>

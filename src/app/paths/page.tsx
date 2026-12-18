@@ -19,10 +19,13 @@ export default async function LearningPathsPage() {
             <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-indigo-400">
               <Route className="h-3.5 w-3.5" /> Personalized Learning Roadmap
             </span>
-            <h1 className="mt-1 font-display text-2xl font-bold">
-              Your Step-by-Step Coding Path
+            <h1 className="mt-1 font-sans text-2xl font-bold text-text-primary sm:text-[32px] sm:leading-tight">
+              Your Step-by-Step{' '}
+              <span className="bg-gradient-to-r from-[#A855F7] via-[#8B5CF6] to-[#06B6D4] bg-clip-text text-transparent">
+                Coding Path
+              </span>
             </h1>
-            <p className="mt-1 text-sm text-text-secondary">
+            <p className="mt-1.5 font-sans text-base font-normal text-text-secondary sm:text-[17px]">
               Dynamically built from your diagnostic scores, prerequisites, and career interest.
             </p>
           </div>

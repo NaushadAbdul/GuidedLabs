@@ -28,8 +28,9 @@ const config: Config = {
           strong: 'var(--border-strong)',
         },
         brand: {
-          indigo: '#6366F1',
-          violet: '#8B5CF6',
+          indigo: '#9333EA',
+          violet: '#06B6D4',
+          purple: '#A855F7',
           cyan: '#06B6D4',
           emerald: '#10B981',
           amber: '#F59E0B',
