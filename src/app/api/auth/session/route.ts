@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getAdminAuth, SESSION_COOKIE_NAME } from '@/lib/firebase/admin';
+import { getAdminAuth, getAdminDb, SESSION_COOKIE_NAME } from '@/lib/firebase/admin';
 
 const FIVE_DAYS_MS = 5 * 24 * 60 * 60 * 1000;
 
@@ -33,12 +33,16 @@ export async function POST(request: Request) {
       expiresIn: FIVE_DAYS_MS,
     });
 
+    const db = getAdminDb();
+    const profileSnap = db ? await db.collection('profiles').doc(decoded.uid).get() : null;
+    const hasProfile = Boolean(profileSnap?.exists);
+
     const forwardedProto = request.headers.get('x-forwarded-proto');
     const isHttps =
       forwardedProto === 'https' ||
       (forwardedProto == null && request.url.startsWith('https://'));
 
-    const response = NextResponse.json({ ok: true, uid: decoded.uid });
+    const response = NextResponse.json({ ok: true, uid: decoded.uid, hasProfile });
     response.cookies.set(SESSION_COOKIE_NAME, sessionCookie, {
       maxAge: FIVE_DAYS_MS / 1000,
       httpOnly: true,

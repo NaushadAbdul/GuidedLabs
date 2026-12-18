@@ -10,6 +10,7 @@ import {
   updateProfile,
 } from 'firebase/auth';
 import { AlertCircle, CheckCircle2, Eye, EyeOff, Info, Loader2, ShieldAlert } from 'lucide-react';
+import { GoogleAuthButton } from '@/components/auth/GoogleAuthButton';
 import { AcademyLogo } from '@/components/brand/AcademyLogo';
 import { COLLEGE_BRANCHES, STUDY_YEARS } from '@/lib/constants/academy';
 import { getFirebaseAuth } from '@/lib/firebase/client';
@@ -158,6 +159,20 @@ export default function RegisterPage() {
               <strong>Verification Scope:</strong> Personal-email verification confirms email
               ownership only and does not independently verify Amrita Sai College enrollment.
             </span>
+          </div>
+
+          <div className="mt-5">
+            <GoogleAuthButton
+              nextPath="/dashboard"
+              label="Sign up fast with Google"
+              onError={setError}
+            />
+          </div>
+
+          <div className="my-5 flex items-center gap-3 text-xs text-text-muted">
+            <span className="h-px flex-1 bg-border-subtle" />
+            <span>or register with email &amp; password</span>
+            <span className="h-px flex-1 bg-border-subtle" />
           </div>
 
           {error && (

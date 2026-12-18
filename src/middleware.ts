@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 
 const PROTECTED_PREFIXES = [
   '/dashboard',
+  '/complete-profile',
   '/paths',
   '/assessment',
   '/projects',

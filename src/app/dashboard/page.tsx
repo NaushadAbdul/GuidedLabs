@@ -56,8 +56,11 @@ export default async function DashboardPage() {
   }
 
   const data = await loadStudentDashboardData();
-  if (!data || !data.profile) {
+  if (!data) {
     redirect('/login');
+  }
+  if (!data.profile) {
+    redirect('/complete-profile');
   }
 
   const dailyChallenge = getTodaysDailyChallenge();

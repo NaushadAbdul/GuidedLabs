@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { signInWithEmailAndPassword } from 'firebase/auth';
 import { AlertCircle, CheckCircle2, Loader2, LogIn } from 'lucide-react';
+import { GoogleAuthButton } from '@/components/auth/GoogleAuthButton';
 import { AcademyLogo } from '@/components/brand/AcademyLogo';
 import { getFirebaseAuth } from '@/lib/firebase/client';
 
@@ -84,7 +85,7 @@ function LoginForm() {
         <div className="rounded-2xl border border-border-subtle bg-bg-secondary p-6 shadow-card sm:p-8">
           <h1 className="font-display text-2xl font-bold">Welcome Back</h1>
           <p className="mt-1 text-sm text-text-secondary">
-            Sign in with your verified personal email via Firebase Authentication.
+            Sign in with Google or your verified personal email via Firebase Authentication.
           </p>
 
           {justVerified && (
@@ -104,7 +105,21 @@ function LoginForm() {
             </div>
           )}
 
-          <form onSubmit={handleLogin} className="mt-6 space-y-4">
+          <div className="mt-6">
+            <GoogleAuthButton
+              nextPath={nextPath}
+              label="Continue with Google"
+              onError={setError}
+            />
+          </div>
+
+          <div className="my-5 flex items-center gap-3 text-xs text-text-muted">
+            <span className="h-px flex-1 bg-border-subtle" />
+            <span>or sign in with email</span>
+            <span className="h-px flex-1 bg-border-subtle" />
+          </div>
+
+          <form onSubmit={handleLogin} className="space-y-4">
             <div>
               <label htmlFor="loginEmail" className="block text-xs font-semibold uppercase tracking-wide text-text-muted">
                 Email Address
