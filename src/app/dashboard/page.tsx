@@ -8,7 +8,6 @@ import {
   Compass,
   Flame,
   FolderGit2,
-  Play,
   Sparkles,
   Trophy,
   Zap,
@@ -95,8 +94,8 @@ export default async function DashboardPage() {
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3">
-              {!data.hasCompletedAssessment ? (
+            {!data.hasCompletedAssessment && (
+              <div className="flex flex-wrap items-center gap-3">
                 <Link
                   href="/assessment"
                   className="inline-flex items-center gap-2 rounded-lg bg-[#123B2A] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#0D2E21]"
@@ -104,18 +103,8 @@ export default async function DashboardPage() {
                   <Compass className="h-4 w-4" />
                   Take Initial Skill Assessment
                 </Link>
-              ) : (
-                data.recommendedNextLesson && (
-                  <Link
-                    href={`/courses/${data.recommendedNextLesson.courseSlug}/lessons/${data.recommendedNextLesson.lessonSlug}`}
-                    className="inline-flex items-center gap-2 rounded-lg bg-[#123B2A] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#0D2E21]"
-                  >
-                    <Play className="h-4 w-4 fill-current" />
-                    Continue: {data.recommendedNextLesson.lessonTitle}
-                  </Link>
-                )
-              )}
-            </div>
+              </div>
+            )}
           </div>
 
           {/* Onboarding Alert for New Students */}

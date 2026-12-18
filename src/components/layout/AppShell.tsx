@@ -5,16 +5,13 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
   BookOpen,
-  Compass,
   Flame,
-  FolderGit2,
   LayoutDashboard,
   LogOut,
   Menu,
   Moon,
   Play,
   Route,
-  Sparkles,
   Sun,
   Terminal,
   Trophy,
@@ -22,7 +19,7 @@ import {
   X,
   Zap,
 } from 'lucide-react';
-import { AcademyLogo, StudentPixelAvatar } from '@/components/brand/AcademyLogo';
+import { AcademyLogo } from '@/components/brand/AcademyLogo';
 import { useTheme } from '@/components/theme/ThemeProvider';
 import { MAIN_NAV_ITEMS } from '@/lib/constants/academy';
 import { getFirebaseAuth } from '@/lib/firebase/client';
@@ -33,9 +30,6 @@ const ICON_MAP = {
   Route,
   BookOpen,
   Terminal,
-  Compass,
-  FolderGit2,
-  Sparkles,
   Trophy,
   User,
 } as const;
@@ -196,32 +190,6 @@ export function AppShell({
       <div className="mx-auto flex max-w-7xl">
         {/* Desktop Academic Sidebar */}
         <aside className="hidden w-64 shrink-0 border-r border-border-subtle bg-bg-secondary px-3.5 py-6 lg:block">
-          {userSummary && (
-            <div className="mb-5 rounded-xl border border-border-subtle bg-bg-primary p-3.5">
-              <div className="flex items-center gap-3">
-                <StudentPixelAvatar
-                  seed={userSummary.avatarSeed}
-                  name={userSummary.fullName}
-                  size={40}
-                />
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-semibold text-text-primary">
-                    {userSummary.fullName}
-                  </p>
-                  <p className="truncate font-mono text-[11px] text-text-muted">
-                    {userSummary.rollNumber} • Yr {userSummary.yearOfStudy}
-                  </p>
-                </div>
-              </div>
-              <div className="mt-3 flex items-center justify-between border-t border-border-subtle pt-2 text-[11px] text-text-muted">
-                <span>{userSummary.levelTitle}</span>
-                <span className="font-mono font-semibold text-[#123B2A] dark:text-emerald-300">
-                  Lv.{userSummary.level}
-                </span>
-              </div>
-            </div>
-          )}
-
           <nav aria-label="Main navigation" className="space-y-1">
             {MAIN_NAV_ITEMS.map((item) => {
               const Icon = ICON_MAP[item.icon];
