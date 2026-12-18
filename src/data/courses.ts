@@ -1,13 +1,54 @@
 import { PUBLISHED_COURSES } from './courses-published';
 import { PLANNED_COURSES } from './courses-catalog';
+import { COURSE_SYLLABI_A, type CourseSyllabusSupplement } from './course-syllabi-a';
+import { COURSE_SYLLABI_B } from './course-syllabi-b';
 import type { CourseDefinition, LessonDefinition } from '@/types/database';
+
+const ALL_SYLLABI: Record<string, CourseSyllabusSupplement> = {
+  ...COURSE_SYLLABI_A,
+  ...COURSE_SYLLABI_B,
+};
+
+function enrichCourseSyllabus(course: CourseDefinition): CourseDefinition {
+  const supplement = ALL_SYLLABI[course.slug];
+  if (!supplement) {
+    return course;
+  }
+
+  const firstModuleSlug = supplement.modules[0].slug;
+  const existingSlugs = new Set(course.lessons.map((l) => l.slug));
+
+  const baseLessons: LessonDefinition[] = course.lessons.map((lesson, idx) => ({
+    ...lesson,
+    module_slug: firstModuleSlug,
+    sort_order: idx + 1,
+  }));
+
+  const extraLessons: LessonDefinition[] = supplement.additional_lessons
+    .filter((l) => !existingSlugs.has(l.slug))
+    .map((lesson, idx) => ({
+      ...lesson,
+      sort_order: baseLessons.length + idx + 1,
+    }));
+
+  const lessons = [...baseLessons, ...extraLessons];
+
+  return {
+    ...course,
+    theory_topics: supplement.theory_topics,
+    modules: supplement.modules,
+    lessons,
+    completion_criteria: `Complete all ${lessons.length} interactive lessons across ${supplement.modules.length} modules and pass automated test cases.`,
+  };
+}
 
 export const ALL_COURSES: CourseDefinition[] = (() => {
   const publishedSlugs = new Set(PUBLISHED_COURSES.map((c) => c.slug));
-  return [
+  const raw = [
     ...PUBLISHED_COURSES,
     ...PLANNED_COURSES.filter((c) => !publishedSlugs.has(c.slug)),
   ];
+  return raw.map(enrichCourseSyllabus);
 })();
 
 export const COURSE_CATEGORIES = [

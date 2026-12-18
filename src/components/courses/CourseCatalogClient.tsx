@@ -172,7 +172,8 @@ export function CourseCatalogClient({
                   ? 'Review Course'
                   : 'Continue Course';
 
-            const theoryCount = course.theory_topics?.length ?? 0;
+            const moduleCount = course.modules.length;
+            const theoryTopics = course.theory_topics ?? [];
             const projectCount = course.included_projects?.length ?? 0;
 
             return (
@@ -209,7 +210,7 @@ export function CourseCatalogClient({
 
                   <div className="mt-3 flex flex-wrap gap-2 text-[11px] text-text-muted">
                     <span className="inline-flex items-center gap-1 rounded bg-bg-primary px-2 py-0.5">
-                      <Layers className="h-3 w-3 text-[#285640]" /> {theoryCount} Modules
+                      <Layers className="h-3 w-3 text-[#285640]" /> {moduleCount} Modules
                     </span>
                     <span className="inline-flex items-center gap-1 rounded bg-bg-primary px-2 py-0.5">
                       <BookOpen className="h-3 w-3 text-[#123B2A]" /> {totalLessons} Lessons
@@ -218,6 +219,21 @@ export function CourseCatalogClient({
                       <FolderGit2 className="h-3 w-3 text-[#9A6700]" /> {projectCount} Projects
                     </span>
                   </div>
+
+                  {theoryTopics.length > 0 && (
+                    <div className="mt-3.5 rounded-lg border border-border-subtle bg-bg-primary p-3">
+                      <p className="text-[10px] font-semibold uppercase tracking-wider text-text-heading">
+                        Syllabus Topics ({theoryTopics.length})
+                      </p>
+                      <ul className="mt-1.5 space-y-1 text-xs text-text-secondary">
+                        {theoryTopics.map((topic) => (
+                          <li key={topic.title} className="truncate">
+                            {topic.title}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
                 </div>
 
                 {/* Progress Bar & Course Actions */}

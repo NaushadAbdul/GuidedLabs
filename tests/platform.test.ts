@@ -183,12 +183,28 @@ describe('Code Execution Evaluator, Gamification & PDF Certificates', () => {
     expect(htmlModel.htmlNodes?.length).toBe(2);
   });
 
-  it('includes theory topics, interactive lessons, and valid projects across all courses', () => {
+  it('includes multi-module syllabus, 3+ theory topics, and 3+ interactive lessons across all 36 courses', () => {
     expect(ALL_COURSES.length).toBeGreaterThanOrEqual(30);
     for (const course of ALL_COURSES) {
       expect(course.status).toBe('published');
-      expect(course.theory_topics?.length ?? 0).toBeGreaterThanOrEqual(1);
-      expect(course.lessons.length).toBeGreaterThanOrEqual(1);
+      expect(course.modules.length).toBeGreaterThanOrEqual(3);
+      expect(course.theory_topics?.length ?? 0).toBeGreaterThanOrEqual(3);
+      expect(course.lessons.length).toBeGreaterThanOrEqual(3);
+
+      const lessonSlugs = course.lessons.map((l) => l.slug);
+      expect(new Set(lessonSlugs).size).toBe(lessonSlugs.length);
+
+      const moduleSlugs = new Set(course.modules.map((m) => m.slug));
+      for (const lesson of course.lessons) {
+        expect(moduleSlugs.has(lesson.module_slug)).toBe(true);
+      }
+      for (const mod of course.modules) {
+        expect(
+          course.lessons.some((l) => l.module_slug === mod.slug),
+          `Empty module ${course.slug}/${mod.slug}`
+        ).toBe(true);
+      }
+
       for (const projSlug of course.included_projects ?? []) {
         expect(getProjectBySlug(projSlug)).toBeDefined();
       }
