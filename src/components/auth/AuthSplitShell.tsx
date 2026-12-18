@@ -1,17 +1,17 @@
 'use client';
 
 import React from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowLeft, BookOpen, CheckCircle2, Code2, ShieldCheck } from 'lucide-react';
-import { AcademyLogo } from '@/components/brand/AcademyLogo';
+import { ArrowLeft } from 'lucide-react';
 
 /**
  * Clean two-column academic authentication layout using Amrita Sai's deep green (#0D2E21 / #123B2A)
- * and white card system without unverified university seals.
+ * and white card system with the Amrita Sai emblem featured on the green panel.
  */
 export function AuthSplitShell({
-  headline = 'Structured Programming & Technical Learning',
-  subheadline = 'Practise fundamentals, trace execution flows, complete assessments, and track verified progress in one unified workspace.',
+  headline = 'Code Smarter. Build Faster. Learn Anywhere.',
+  subheadline = 'Structured C, Python, SQL, and Web Development learning with real browser code execution.',
   maxWidthClass = 'max-w-5xl',
   children,
 }: {
@@ -28,8 +28,22 @@ export function AuthSplitShell({
         {/* Left Deep Green Academic Info Panel */}
         <div className="flex flex-col justify-between bg-[#0D2E21] px-6 py-7 text-white sm:px-8 sm:py-8 lg:col-span-5">
           <div className="flex items-center justify-between gap-3">
-            <Link href="/" className="rounded-lg">
-              <AcademyLogo size={34} inverted />
+            <Link href="/" className="inline-flex items-center gap-2.5 rounded-lg">
+              <Image
+                src="/images/asist-crest.png"
+                alt="Amrita Sai emblem"
+                width={34}
+                height={34}
+                className="shrink-0 object-contain"
+              />
+              <div className="flex flex-col leading-tight">
+                <span className="font-display text-sm font-bold tracking-tight text-white">
+                  Amrita Sai
+                </span>
+                <span className="text-[10px] font-medium text-[#EAF2EC]/75">
+                  Coding &amp; Technology Learning
+                </span>
+              </div>
             </Link>
             <Link
               href="/"
@@ -40,36 +54,23 @@ export function AuthSplitShell({
             </Link>
           </div>
 
-          <div className="my-8 space-y-5">
-            <span className="inline-block rounded-md border border-[#B68A45]/45 bg-[#123B2A] px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#EAF2EC]">
-              Student Learning Portal
-            </span>
-            <h2 className="font-display text-2xl font-bold leading-snug tracking-tight text-white sm:text-[26px]">
-              {headline}
-            </h2>
-            <p className="text-sm leading-relaxed text-[#EAF2EC]/80">{subheadline}</p>
-
-            <ul className="space-y-2.5 pt-2 text-xs text-[#EAF2EC]/90">
-              <li className="flex items-center gap-2.5">
-                <BookOpen className="h-4 w-4 shrink-0 text-[#B68A45]" />
-                <span>Structured C, Python, SQL &amp; Web Development curricula</span>
-              </li>
-              <li className="flex items-center gap-2.5">
-                <Code2 className="h-4 w-4 shrink-0 text-[#B68A45]" />
-                <span>Interactive browser code sandboxes with test evaluation</span>
-              </li>
-              <li className="flex items-center gap-2.5">
-                <CheckCircle2 className="h-4 w-4 shrink-0 text-[#B68A45]" />
-                <span>Personal email registration with persistent progress tracking</span>
-              </li>
-              <li className="flex items-center gap-2.5">
-                <ShieldCheck className="h-4 w-4 shrink-0 text-[#B68A45]" />
-                <span>Core student courses available free of charge</span>
-              </li>
-            </ul>
+          {/* Centered Amrita Sai Logo in place of body text */}
+          <div className="my-10 flex flex-col items-center justify-center text-center">
+            <div className="relative h-52 w-52 sm:h-60 sm:w-60">
+              <Image
+                src="/images/asist-crest.png"
+                alt="Amrita Sai Institute of Science and Technology logo"
+                fill
+                sizes="(max-width: 640px) 208px, 240px"
+                priority
+                className="object-contain drop-shadow-[0_14px_28px_rgba(0,0,0,0.35)]"
+              />
+            </div>
+            <span className="sr-only">{headline}</span>
+            <span className="sr-only">{subheadline}</span>
           </div>
 
-          <p className="border-t border-white/15 pt-4 text-[11px] text-[#EAF2EC]/70">
+          <p className="border-t border-white/15 pt-4 text-center text-[11px] text-[#EAF2EC]/75">
             Amrita Sai • Coding &amp; Technology Learning Platform
           </p>
         </div>
