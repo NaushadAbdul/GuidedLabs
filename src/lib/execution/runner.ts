@@ -62,9 +62,10 @@ export interface ExtendedExecutionResult extends ExecutionResult {
 export async function executeStudentCode(params: {
   language: SupportedLanguage;
   code: string;
+  stdin?: string;
   testCases?: ExerciseTestCase[];
 }): Promise<ExtendedExecutionResult> {
-  const { language, code, testCases = [] } = params;
+  const { language, code, stdin = '', testCases = [] } = params;
 
   if (language === 'python') {
     const assertions = testCases
@@ -72,7 +73,7 @@ export async function executeStudentCode(params: {
       .map((tc) => ({ id: tc.id, code: tc.expected_output }));
 
     // Pyodide first boot downloads WASM from CDN; allow 25s first time, 8s execution
-    const res = await runInWorker('/workers/pyodide-worker.js', { code, assertions }, 25000);
+    const res = await runInWorker('/workers/pyodide-worker.js', { code, stdin, assertions }, 25000);
     const evaluated = testCases.length
       ? evaluateTestCases({
           testCases,
@@ -172,7 +173,7 @@ export async function executeStudentCode(params: {
     const response = await fetch('/api/execute', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...authHeaders },
-      body: JSON.stringify({ language, sourceCode: code }),
+      body: JSON.stringify({ language, sourceCode: code, stdin }),
     });
     const json = await response.json();
     if (!response.ok) {

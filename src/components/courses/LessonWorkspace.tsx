@@ -3,17 +3,22 @@
 import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
+  AlertTriangle,
   ArrowLeft,
   ArrowRight,
   Award,
+  Bookmark,
   BookOpen,
   CheckCircle2,
   Code2,
   Eye,
   FlaskConical,
+  GitBranch,
   Lightbulb,
+  ListChecks,
   Loader2,
   Moon,
+  PanelLeft,
   Play,
   RotateCcw,
   RotateCw,
@@ -21,38 +26,55 @@ import {
   Sparkles,
   Sun,
   Terminal,
+  Trophy,
+  X,
   XCircle,
 } from 'lucide-react';
 import { AiMentorDrawer } from '@/components/coding/AiMentorDrawer';
 import { CodeEditor } from '@/components/coding/CodeEditor';
 import { SimpleMarkdown } from '@/components/common/SimpleMarkdown';
 import { CourseArtwork } from '@/components/courses/CourseArtwork';
+import { LessonVisualDiagrams } from '@/components/courses/LessonVisualDiagrams';
+import { QuickQuizWidget } from '@/components/courses/QuickQuizWidget';
+import { CodeVisualizerPane } from '@/components/playground/CodeVisualizerPane';
 import { useTheme } from '@/components/theme/ThemeProvider';
 import { executeStudentCode, type ExtendedExecutionResult } from '@/lib/execution/runner';
 import { getClientAuthHeaders } from '@/lib/firebase/client-headers';
 import type { CourseDefinition, LessonDefinition } from '@/types/database';
 
-type BottomTab = 'console' | 'tests';
+type BottomTab = 'console' | 'tests' | 'flowchart';
 
 export function LessonWorkspace({
   course,
   lesson,
   nextLesson,
   initiallyCompleted,
+  initialBookmarked = false,
+  initialQuizScore = null,
+  completedLessonSlugs = [],
+  remoteRunnerConfigured = false,
   experienceLevel,
 }: {
   course: CourseDefinition;
   lesson: LessonDefinition;
   nextLesson: LessonDefinition | null;
   initiallyCompleted: boolean;
+  initialBookmarked?: boolean;
+  initialQuizScore?: number | null;
+  completedLessonSlugs?: string[];
+  remoteRunnerConfigured?: boolean;
   experienceLevel: string;
 }) {
   const { theme, toggleTheme } = useTheme();
   const [code, setCode] = useState(lesson.exercise.starter_code);
+  const [stdin, setStdin] = useState('');
   const [running, setRunning] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [attempted, setAttempted] = useState(initiallyCompleted);
   const [completed, setCompleted] = useState(initiallyCompleted);
+  const [bookmarked, setBookmarked] = useState(initialBookmarked);
+  const [bookmarkBusy, setBookmarkBusy] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [isFlipped, setIsFlipped] = useState(false);
   const [bottomTab, setBottomTab] = useState<BottomTab>('console');
   const [revealedHints, setRevealedHints] = useState(() =>
@@ -66,6 +88,23 @@ export function LessonWorkspace({
   } | null>(null);
 
   const testCases = lesson.exercise.test_cases;
+  const pedagogy = lesson.pedagogy;
+  const isRemoteCompiledLanguage =
+    lesson.exercise.language === 'c' ||
+    lesson.exercise.language === 'cpp' ||
+    lesson.exercise.language === 'java';
+  const showCompilerNotice = isRemoteCompiledLanguage && !remoteRunnerConfigured;
+
+  const completedSet = useMemo(() => {
+    const set = new Set(completedLessonSlugs);
+    if (completed) set.add(lesson.slug);
+    return set;
+  }, [completedLessonSlugs, completed, lesson.slug]);
+
+  const sortedCourseLessons = useMemo(
+    () => [...course.lessons].sort((a, b) => a.sort_order - b.sort_order),
+    [course.lessons]
+  );
 
   const testSummary = useMemo(() => {
     const items = result?.testResults ?? [];
@@ -77,6 +116,34 @@ export function LessonWorkspace({
     };
   }, [result?.testResults, testCases.length]);
 
+  const handleToggleBookmark = async () => {
+    const nextState = !bookmarked;
+    setBookmarked(nextState);
+    setBookmarkBusy(true);
+    try {
+      const headers = await getClientAuthHeaders();
+      const res = await fetch('/api/lessons/meta', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...headers,
+        },
+        body: JSON.stringify({
+          courseSlug: course.slug,
+          lessonSlug: lesson.slug,
+          bookmarked: nextState,
+        }),
+      });
+      if (!res.ok) {
+        setBookmarked(!nextState);
+      }
+    } catch {
+      setBookmarked(!nextState);
+    } finally {
+      setBookmarkBusy(false);
+    }
+  };
+
   const handleRun = async () => {
     setRunning(true);
     setAttempted(true);
@@ -85,12 +152,19 @@ export function LessonWorkspace({
       const exec = await executeStudentCode({
         language: lesson.exercise.language,
         code,
+        stdin,
         testCases,
       });
       setResult(exec);
       if (exec.stderr) {
         setBottomTab('console');
-      } else if (exec.testResults && exec.testResults.length > 0 && !exec.stdout && lesson.exercise.language !== 'html' && lesson.exercise.language !== 'css') {
+      } else if (
+        exec.testResults &&
+        exec.testResults.length > 0 &&
+        !exec.stdout &&
+        lesson.exercise.language !== 'html' &&
+        lesson.exercise.language !== 'css'
+      ) {
         setBottomTab('tests');
       }
     } finally {
@@ -106,6 +180,7 @@ export function LessonWorkspace({
       const exec = await executeStudentCode({
         language: lesson.exercise.language,
         code,
+        stdin,
         testCases,
       });
       setResult(exec);
@@ -187,6 +262,25 @@ export function LessonWorkspace({
     setSubmitBanner(null);
   };
 
+  const handleLoadExample = () => {
+    setCode(lesson.example_code);
+    setResult(null);
+    setSubmitBanner({
+      type: 'info',
+      message: 'Loaded lesson example code into the editor. Click Reset anytime to return to exercise starter code.',
+    });
+  };
+
+  const handleLoadChallenge = () => {
+    if (!pedagogy?.challenge_problem) return;
+    setCode(pedagogy.challenge_problem.starter_code);
+    setResult(null);
+    setSubmitBanner({
+      type: 'info',
+      message: `Loaded challenge: ${pedagogy.challenge_problem.title}. Click Reset anytime to return to the graded exercise.`,
+    });
+  };
+
   const isHtmlPreview =
     lesson.exercise.language === 'html' || lesson.exercise.language === 'css';
   const htmlPreviewSrcDoc =
@@ -198,14 +292,26 @@ export function LessonWorkspace({
     <div className="flex min-h-screen w-full flex-col bg-bg-primary text-text-primary lg:h-screen lg:overflow-hidden">
       {/* Compact Full-Screen IDE Top Bar */}
       <header className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-border-subtle bg-bg-secondary/95 px-4 py-2.5 backdrop-blur">
-        <div className="flex min-w-0 items-center gap-3">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => setSidebarOpen((prev) => !prev)}
+            aria-expanded={sidebarOpen}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-border-subtle bg-bg-elevated px-2.5 py-1.5 text-xs font-medium text-text-secondary transition hover:border-indigo-400/50 hover:text-text-primary"
+          >
+            <PanelLeft className="h-3.5 w-3.5 text-indigo-400" />
+            <span className="hidden sm:inline">
+              Lessons ({completedSet.size}/{course.lessons.length})
+            </span>
+          </button>
+
           <Link
             href={`/courses/${course.slug}`}
             className="inline-flex items-center gap-1.5 rounded-lg border border-border-subtle bg-bg-elevated px-2.5 py-1.5 text-xs font-medium text-text-secondary transition hover:border-indigo-400/50 hover:text-text-primary"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">{course.title}</span>
-            <span className="sm:hidden">Course</span>
+            <span className="hidden md:inline">{course.title}</span>
+            <span className="md:hidden">Course</span>
           </Link>
 
           <div className="min-w-0">
@@ -224,6 +330,22 @@ export function LessonWorkspace({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            disabled={bookmarkBusy}
+            onClick={handleToggleBookmark}
+            aria-pressed={bookmarked}
+            title={bookmarked ? 'Remove lesson bookmark' : 'Bookmark lesson for quick review'}
+            className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition ${
+              bookmarked
+                ? 'border-amber-400/50 bg-amber-500/15 text-amber-300'
+                : 'border-border-subtle bg-bg-elevated text-text-secondary hover:border-indigo-400/50 hover:text-text-primary'
+            }`}
+          >
+            <Bookmark className={`h-3.5 w-3.5 ${bookmarked ? 'fill-current' : ''}`} />
+            <span className="hidden sm:inline">{bookmarked ? 'Saved' : 'Save'}</span>
+          </button>
+
           {completed ? (
             <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-2.5 py-1 text-xs font-semibold text-emerald-300">
               <CheckCircle2 className="h-3.5 w-3.5" />
@@ -253,13 +375,6 @@ export function LessonWorkspace({
             </Link>
           ) : null}
 
-          <Link
-            href="/courses"
-            className="hidden rounded-lg border border-border-subtle px-2.5 py-1.5 text-xs font-medium text-text-secondary transition hover:border-indigo-400/50 hover:text-text-primary md:inline-flex"
-          >
-            All Courses
-          </Link>
-
           <button
             type="button"
             onClick={toggleTheme}
@@ -271,12 +386,78 @@ export function LessonWorkspace({
         </div>
       </header>
 
-      {/* Main Split Workspace: Left = Concept/Task Flip Card | Right = Code Editor & Terminal */}
-      <div className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-12">
-        {/* LEFT PANE: Full-Height Concept, Example, Task + Flip Mode for Hint */}
+      {/* Main Split Workspace (+ Optional Lesson Curriculum Sidebar Drawer) */}
+      <div className="relative grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-12">
+        {sidebarOpen && (
+          <aside
+            aria-label="Course curriculum navigation"
+            className="absolute inset-y-0 left-0 z-30 flex w-72 flex-col border-r border-border-subtle bg-bg-secondary shadow-2xl"
+          >
+            <div className="flex items-center justify-between border-b border-border-subtle px-4 py-3">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-wider text-indigo-300">
+                  Syllabus Navigator
+                </p>
+                <p className="text-[11px] text-text-muted">
+                  {completedSet.size} of {course.lessons.length} completed
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSidebarOpen(false)}
+                aria-label="Close lesson sidebar"
+                className="rounded-lg p-1 text-text-muted hover:bg-bg-elevated hover:text-text-primary"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="flex-1 space-y-4 overflow-y-auto p-3">
+              {course.modules.map((mod) => {
+                const modLessons = sortedCourseLessons.filter(
+                  (l) => l.module_slug === mod.slug
+                );
+                return (
+                  <div key={mod.slug}>
+                    <p className="px-2 text-[11px] font-semibold uppercase tracking-wider text-text-muted">
+                      {mod.title}
+                    </p>
+                    <ul className="mt-1.5 space-y-1">
+                      {modLessons.map((item) => {
+                        const isCurrent = item.slug === lesson.slug;
+                        const isDone = completedSet.has(item.slug);
+                        return (
+                          <li key={item.slug}>
+                            <Link
+                              href={`/courses/${course.slug}/lessons/${item.slug}`}
+                              onClick={() => setSidebarOpen(false)}
+                              className={`flex items-center gap-2 rounded-lg px-2.5 py-2 text-xs transition ${
+                                isCurrent
+                                  ? 'border border-indigo-500/40 bg-indigo-500/15 font-semibold text-indigo-200'
+                                  : 'text-text-secondary hover:bg-bg-elevated hover:text-text-primary'
+                              }`}
+                            >
+                              {isDone ? (
+                                <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
+                              ) : (
+                                <span className="h-2 w-2 shrink-0 rounded-full bg-border-strong" />
+                              )}
+                              <span className="truncate">{item.title}</span>
+                            </Link>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
+                );
+              })}
+            </div>
+          </aside>
+        )}
+
+        {/* LEFT PANE: Full-Height 12-Part Interactive Lesson Card + Flip Mode for Hint */}
         <section
           aria-label="Concept and task workspace"
-          className="flex min-h-[460px] flex-col border-b border-border-subtle bg-bg-secondary/35 lg:col-span-5 lg:min-h-0 lg:border-b-0 lg:border-r"
+          className="flex min-h-[500px] flex-col border-b border-border-subtle bg-bg-secondary/35 lg:col-span-5 lg:min-h-0 lg:border-b-0 lg:border-r"
         >
           {/* Concept & Task Bar with Flip Mode Toggle */}
           <div className="flex shrink-0 items-center justify-between gap-2 border-b border-border-subtle bg-bg-elevated/90 px-4 py-2.5">
@@ -292,7 +473,7 @@ export function LessonWorkspace({
                 <>
                   <BookOpen className="h-4 w-4 text-indigo-400" />
                   <span className="text-xs font-semibold uppercase tracking-wide text-text-primary">
-                    Concept &amp; Task
+                    Interactive Lesson &amp; Task
                   </span>
                 </>
               )}
@@ -335,10 +516,10 @@ export function LessonWorkspace({
                 transform: isFlipped ? 'rotateY(180deg)' : 'rotateY(0deg)',
               }}
             >
-              {/* FRONT FACE: Concept Explanation, Example & Task */}
+              {/* FRONT FACE: 12-Part Rich Lesson Experience */}
               <div
                 aria-hidden={isFlipped}
-                className={`absolute inset-0 overflow-y-auto p-4 sm:p-5 space-y-4 ${
+                className={`absolute inset-0 space-y-4 overflow-y-auto p-4 sm:p-5 ${
                   isFlipped ? 'pointer-events-none' : 'pointer-events-auto'
                 }`}
                 style={{ backfaceVisibility: 'hidden' }}
@@ -350,30 +531,149 @@ export function LessonWorkspace({
                   compact
                 />
 
-                <div className="rounded-xl border border-border-subtle bg-bg-secondary p-4">
-                  <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-indigo-300">
-                    <BookOpen className="h-3.5 w-3.5" />
-                    Concept Explanation
-                  </div>
-                  <p className="mb-3 text-xs font-medium text-text-secondary">
-                    {lesson.concept_summary}
-                  </p>
-                  <SimpleMarkdown content={lesson.content_markdown} />
-                </div>
+                {pedagogy ? (
+                  <>
+                    {/* 1. Source Reference & What You Will Learn */}
+                    <div className="rounded-xl border border-indigo-500/30 bg-bg-secondary p-4">
+                      <p className="text-[11px] font-mono text-indigo-300">
+                        Syllabus: {pedagogy.source_reference}
+                      </p>
+                      <h2 className="mt-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-emerald-300">
+                        <ListChecks className="h-3.5 w-3.5" />
+                        1. What You Will Learn
+                      </h2>
+                      <ul className="mt-2 space-y-1 text-xs text-text-secondary">
+                        {pedagogy.what_you_will_learn.map((goal, idx) => (
+                          <li key={idx} className="flex items-start gap-2">
+                            <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-400" />
+                            <span>{goal}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
 
-                <div className="rounded-xl border border-border-subtle bg-bg-secondary p-4">
-                  <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-cyan-300">
-                    <Code2 className="h-3.5 w-3.5" />
-                    Worked Example
-                  </div>
-                  <pre className="overflow-x-auto rounded-lg border border-border-subtle bg-bg-primary p-3 font-mono text-xs leading-relaxed text-cyan-200">
-                    <code>{lesson.example_code}</code>
-                  </pre>
-                  <p className="mt-2.5 text-xs leading-relaxed text-text-secondary">
-                    {lesson.example_explanation}
-                  </p>
-                </div>
+                    {/* 2. Concept in Simple English + PDF Reference Notes */}
+                    <div className="rounded-xl border border-border-subtle bg-bg-secondary p-4">
+                      <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-indigo-300">
+                        <BookOpen className="h-3.5 w-3.5" />
+                        2. Concept in Simple English
+                      </div>
+                      <p className="mb-3 rounded-lg border border-indigo-500/20 bg-indigo-500/5 p-3 text-xs leading-relaxed text-text-primary">
+                        {pedagogy.simple_explanation}
+                      </p>
+                      <SimpleMarkdown content={lesson.content_markdown} />
+                    </div>
 
+                    {/* 3. Real-Life Example */}
+                    <div className="rounded-xl border border-cyan-500/30 bg-cyan-500/5 p-4">
+                      <p className="text-xs font-semibold uppercase tracking-wide text-cyan-300">
+                        3. Real-Life Example: {pedagogy.real_life_example.scenario}
+                      </p>
+                      <p className="mt-1.5 text-xs leading-relaxed text-text-secondary">
+                        {pedagogy.real_life_example.story}
+                      </p>
+                      <p className="mt-2 rounded-lg border border-border-subtle bg-bg-primary px-3 py-2 text-[11px] text-cyan-200">
+                        <strong className="text-cyan-300">Code Connection: </strong>
+                        {pedagogy.real_life_example.code_connection}
+                      </p>
+                    </div>
+
+                    {/* 4. Visual Diagrams, Variable Boxes & Tracing Table */}
+                    <LessonVisualDiagrams
+                      visualDiagram={pedagogy.visual_diagram}
+                      variableBoxes={pedagogy.variable_boxes}
+                      traceTable={pedagogy.trace_table}
+                    />
+
+                    {/* 5. Practical Example, Code Walkthrough, Expected Output & Try Modifying */}
+                    <div className="rounded-xl border border-border-subtle bg-bg-secondary p-4 space-y-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-cyan-300">
+                          <Code2 className="h-3.5 w-3.5" />
+                          5. Worked Example &amp; Line Walkthrough
+                        </span>
+                        <button
+                          type="button"
+                          onClick={handleLoadExample}
+                          className="rounded-md border border-cyan-400/35 bg-cyan-500/10 px-2.5 py-1 text-[11px] font-medium text-cyan-200 hover:bg-cyan-500/20"
+                        >
+                          Try Example in Editor
+                        </button>
+                      </div>
+
+                      <pre className="overflow-x-auto rounded-lg border border-border-subtle bg-bg-primary p-3 font-mono text-xs leading-relaxed text-cyan-200">
+                        <code>{lesson.example_code}</code>
+                      </pre>
+                      <p className="text-xs leading-relaxed text-text-secondary">
+                        {lesson.example_explanation}
+                      </p>
+
+                      {pedagogy.code_walkthrough.length > 0 && (
+                        <div className="space-y-1.5 rounded-lg border border-border-subtle bg-bg-primary p-3">
+                          <p className="text-[10px] font-semibold uppercase tracking-wider text-text-muted">
+                            Line-by-Line Walkthrough
+                          </p>
+                          {pedagogy.code_walkthrough.map((step, idx) => (
+                            <div key={idx} className="text-xs">
+                              <code className="font-mono text-indigo-300">{step.line}</code>
+                              <p className="text-[11px] text-text-secondary">→ {step.explanation}</p>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+
+                      <div>
+                        <p className="text-[10px] font-semibold uppercase tracking-wider text-emerald-300">
+                          Expected Example Output
+                        </p>
+                        <pre className="mt-1 overflow-x-auto rounded-lg border border-emerald-500/30 bg-emerald-500/5 p-2.5 font-mono text-[11px] text-emerald-200">
+                          {pedagogy.expected_output}
+                        </pre>
+                      </div>
+
+                      {pedagogy.suggested_modifications.length > 0 && (
+                        <div>
+                          <p className="text-[10px] font-semibold uppercase tracking-wider text-violet-300">
+                            Suggested Modifications to Experiment With
+                          </p>
+                          <ul className="mt-1 list-disc space-y-0.5 pl-4 text-[11px] text-text-secondary">
+                            {pedagogy.suggested_modifications.map((mod, idx) => (
+                              <li key={idx}>{mod}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <div className="rounded-xl border border-border-subtle bg-bg-secondary p-4">
+                      <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-indigo-300">
+                        <BookOpen className="h-3.5 w-3.5" />
+                        Concept Explanation
+                      </div>
+                      <p className="mb-3 text-xs font-medium text-text-secondary">
+                        {lesson.concept_summary}
+                      </p>
+                      <SimpleMarkdown content={lesson.content_markdown} />
+                    </div>
+
+                    <div className="rounded-xl border border-border-subtle bg-bg-secondary p-4">
+                      <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-cyan-300">
+                        <Code2 className="h-3.5 w-3.5" />
+                        Worked Example
+                      </div>
+                      <pre className="overflow-x-auto rounded-lg border border-border-subtle bg-bg-primary p-3 font-mono text-xs leading-relaxed text-cyan-200">
+                        <code>{lesson.example_code}</code>
+                      </pre>
+                      <p className="mt-2.5 text-xs leading-relaxed text-text-secondary">
+                        {lesson.example_explanation}
+                      </p>
+                    </div>
+                  </>
+                )}
+
+                {/* Try It Yourself: Graded Exercise Task */}
                 <div className="rounded-xl border border-indigo-500/35 bg-indigo-500/10 p-4">
                   <div className="mb-2 flex items-center justify-between gap-2">
                     <span className="text-xs font-semibold uppercase tracking-wide text-indigo-300">
@@ -390,12 +690,81 @@ export function LessonWorkspace({
                   </div>
                   <SimpleMarkdown content={lesson.exercise.prompt_markdown} />
                 </div>
+
+                {pedagogy && (
+                  <>
+                    {/* Common Mistakes */}
+                    {pedagogy.common_mistakes.length > 0 && (
+                      <div className="rounded-xl border border-amber-500/30 bg-bg-secondary p-4">
+                        <h3 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-amber-300">
+                          <AlertTriangle className="h-3.5 w-3.5" />
+                          Common Beginner Mistakes &amp; Fixes
+                        </h3>
+                        <div className="mt-2.5 space-y-2.5">
+                          {pedagogy.common_mistakes.map((mistake, idx) => (
+                            <div
+                              key={idx}
+                              className="rounded-lg border border-border-subtle bg-bg-primary p-3 text-xs"
+                            >
+                              <p className="font-mono text-rose-300">Avoid: {mistake.wrong}</p>
+                              <p className="mt-1 text-text-secondary">Why: {mistake.why}</p>
+                              <p className="mt-1 font-medium text-emerald-300">Fix: {mistake.fix}</p>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Quick Quiz */}
+                    <QuickQuizWidget
+                      courseSlug={course.slug}
+                      lessonSlug={lesson.slug}
+                      questions={pedagogy.quick_quiz}
+                      initialBestScore={initialQuizScore}
+                    />
+
+                    {/* Challenge Problem */}
+                    <div className="rounded-xl border border-violet-500/35 bg-violet-500/10 p-4">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-violet-300">
+                          <Trophy className="h-3.5 w-3.5" />
+                          Challenge: {pedagogy.challenge_problem.title}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={handleLoadChallenge}
+                          className="rounded-md border border-violet-400/45 bg-violet-500/20 px-2.5 py-1 text-[11px] font-semibold text-violet-200 hover:bg-violet-500/30"
+                        >
+                          Load Challenge in Editor
+                        </button>
+                      </div>
+                      <p className="mt-1.5 text-xs text-text-secondary">
+                        {pedagogy.challenge_problem.prompt}
+                      </p>
+                      <p className="mt-1.5 text-[11px] text-violet-200/80">
+                        Hint: {pedagogy.challenge_problem.expected_hint}
+                      </p>
+                    </div>
+
+                    {/* Lesson Summary */}
+                    <div className="rounded-xl border border-border-subtle bg-bg-secondary p-4">
+                      <h3 className="text-xs font-semibold uppercase tracking-wide text-emerald-300">
+                        Lesson Summary
+                      </h3>
+                      <ul className="mt-2 list-disc space-y-1 pl-4 text-xs text-text-secondary">
+                        {pedagogy.summary_points.map((pt, idx) => (
+                          <li key={idx}>{pt}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  </>
+                )}
               </div>
 
               {/* BACK FACE (FLIPPED): Step-by-Step Hints, Walkthrough & AI Mentor */}
               <div
                 aria-hidden={!isFlipped}
-                className={`absolute inset-0 overflow-y-auto bg-bg-secondary/60 p-4 sm:p-5 space-y-4 ${
+                className={`absolute inset-0 space-y-4 overflow-y-auto bg-bg-secondary/60 p-4 sm:p-5 ${
                   isFlipped ? 'pointer-events-auto' : 'pointer-events-none'
                 }`}
                 style={{
@@ -510,10 +879,10 @@ export function LessonWorkspace({
           </div>
         </section>
 
-        {/* RIGHT PANE: Full-Height Code Editor + Output Console & Test Cases */}
+        {/* RIGHT PANE: Code Editor + Stdin + Output Console / Test Cases / Flowchart */}
         <section
           aria-label="Code editor and execution terminal"
-          className="flex min-h-[540px] flex-col bg-bg-primary lg:col-span-7 lg:min-h-0"
+          className="flex min-h-[560px] flex-col bg-bg-primary lg:col-span-7 lg:min-h-0"
         >
           {/* Editor Action Toolbar */}
           <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-border-subtle bg-bg-secondary px-4 py-2">
@@ -566,8 +935,18 @@ export function LessonWorkspace({
             </div>
           </div>
 
+          {showCompilerNotice && (
+            <div className="shrink-0 border-b border-amber-500/30 bg-amber-500/10 px-4 py-2 text-[11px] text-amber-200">
+              <strong>Isolated C Compiler Sandbox Required:</strong> Set{' '}
+              <code>CODE_EXECUTION_API_URL</code> (e.g., self-hosted Piston endpoint) in{' '}
+              <code>.env.local</code> to compile real C code safely. We never fake C compiler
+              results—use the <strong>Flowchart</strong> visualizer, Walkthrough &amp; Quiz while
+              unconfigured.
+            </div>
+          )}
+
           {/* Interactive Code Editor (Full Remaining Height) */}
-          <div className="min-h-[240px] flex-1">
+          <div className="min-h-[220px] flex-1">
             <CodeEditor
               language={lesson.exercise.language}
               value={code}
@@ -576,6 +955,29 @@ export function LessonWorkspace({
               height="100%"
             />
           </div>
+
+          {/* Optional Custom Input (stdin) for input() / scanf() */}
+          {(lesson.exercise.language === 'python' ||
+            lesson.exercise.language === 'c' ||
+            lesson.exercise.language === 'cpp' ||
+            lesson.exercise.language === 'java') && (
+            <div className="flex shrink-0 items-center gap-2 border-t border-border-subtle bg-bg-secondary/60 px-4 py-1.5">
+              <label
+                htmlFor="lesson-stdin"
+                className="shrink-0 font-mono text-[11px] font-semibold text-text-muted"
+              >
+                stdin:
+              </label>
+              <input
+                id="lesson-stdin"
+                type="text"
+                value={stdin}
+                onChange={(e) => setStdin(e.target.value)}
+                placeholder="Optional input lines separated by commas or newlines (for input() / scanf())"
+                className="w-full rounded border border-border-subtle bg-bg-primary px-2.5 py-1 font-mono text-[11px] text-text-primary placeholder:text-text-muted focus:border-indigo-400 focus:outline-none"
+              />
+            </div>
+          )}
 
           {/* Submission Status Banner */}
           {submitBanner && (
@@ -601,10 +1003,10 @@ export function LessonWorkspace({
             </div>
           )}
 
-          {/* Bottom Output Terminal & Test Cases */}
-          <div className="flex h-[265px] shrink-0 flex-col border-t border-border-subtle bg-bg-secondary/95">
+          {/* Bottom Output Terminal, Test Cases & Live Execution Flowchart */}
+          <div className="flex h-[275px] shrink-0 flex-col border-t border-border-subtle bg-bg-secondary/95">
             <div className="flex items-center justify-between border-b border-border-subtle px-4 py-2">
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
                   onClick={() => setBottomTab('console')}
@@ -647,6 +1049,19 @@ export function LessonWorkspace({
                     <span className="text-[10px] text-text-muted">({testSummary.total})</span>
                   )}
                 </button>
+
+                <button
+                  type="button"
+                  onClick={() => setBottomTab('flowchart')}
+                  className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition ${
+                    bottomTab === 'flowchart'
+                      ? 'bg-indigo-500/20 text-indigo-200'
+                      : 'text-text-muted hover:text-text-primary'
+                  }`}
+                >
+                  <GitBranch className="h-3.5 w-3.5" />
+                  Flowchart
+                </button>
               </div>
 
               {result && (
@@ -672,14 +1087,29 @@ export function LessonWorkspace({
 
                   {!result ? (
                     <p className="font-mono text-xs text-text-muted">
-                      Click <span className="text-indigo-300">Run Code</span> to execute your solution or <span className="text-emerald-300">Submit Code</span> to evaluate test cases and record XP.
+                      Click <span className="text-indigo-300">Run Code</span> to execute your
+                      solution or <span className="text-emerald-300">Submit Code</span> to evaluate
+                      test cases and record XP.
                     </p>
                   ) : (
                     <>
                       {result.stdout && (
-                        <pre className="whitespace-pre-wrap rounded-lg border border-border-subtle bg-bg-primary p-3 font-mono text-xs text-emerald-300">
-                          {result.stdout}
-                        </pre>
+                        <div className="space-y-2">
+                          <pre className="whitespace-pre-wrap rounded-lg border border-border-subtle bg-bg-primary p-3 font-mono text-xs text-emerald-300">
+                            {result.stdout}
+                          </pre>
+                          {testCases[0]?.expected_output &&
+                            testCases[0].test_type === 'stdout_exact' && (
+                              <div className="rounded-lg border border-border-subtle bg-bg-primary px-3 py-2 text-[11px]">
+                                <span className="font-semibold text-text-muted">
+                                  Expected Exercise Output:{' '}
+                                </span>
+                                <code className="font-mono text-cyan-300">
+                                  {testCases[0].expected_output}
+                                </code>
+                              </div>
+                            )}
+                        </div>
                       )}
                       {result.stderr && (
                         <pre className="whitespace-pre-wrap rounded-lg border border-rose-500/35 bg-rose-500/10 p-3 font-mono text-xs text-rose-300">
@@ -720,7 +1150,7 @@ export function LessonWorkspace({
                     </>
                   )}
                 </div>
-              ) : (
+              ) : bottomTab === 'tests' ? (
                 <div className="space-y-2">
                   {testCases.map((tc, idx) => {
                     const tr = result?.testResults?.[idx];
@@ -769,6 +1199,13 @@ export function LessonWorkspace({
                     );
                   })}
                 </div>
+              ) : (
+                <CodeVisualizerPane
+                  language={lesson.exercise.language}
+                  code={code}
+                  execResult={result}
+                  onSelectLine={() => {}}
+                />
               )}
             </div>
           </div>

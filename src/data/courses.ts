@@ -2,7 +2,13 @@ import { PUBLISHED_COURSES } from './courses-published';
 import { PLANNED_COURSES } from './courses-catalog';
 import type { CourseDefinition, LessonDefinition } from '@/types/database';
 
-export const ALL_COURSES: CourseDefinition[] = [...PUBLISHED_COURSES, ...PLANNED_COURSES];
+export const ALL_COURSES: CourseDefinition[] = (() => {
+  const publishedSlugs = new Set(PUBLISHED_COURSES.map((c) => c.slug));
+  return [
+    ...PUBLISHED_COURSES,
+    ...PLANNED_COURSES.filter((c) => !publishedSlugs.has(c.slug)),
+  ];
+})();
 
 export const COURSE_CATEGORIES = [
   'All Tracks',

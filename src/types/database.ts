@@ -68,6 +68,79 @@ export interface LessonExercise {
   test_cases: ExerciseTestCase[];
 }
 
+export interface VisualTraceRow {
+  step: string;
+  variables: Record<string, string | number | boolean>;
+  note: string;
+}
+
+export interface VariableBoxTransition {
+  name: string;
+  type: string;
+  before: string;
+  after: string;
+  explanation?: string;
+}
+
+export interface CodeLineWalkthrough {
+  line: string;
+  explanation: string;
+}
+
+export interface LessonMistake {
+  wrong: string;
+  why: string;
+  fix: string;
+}
+
+export interface LessonQuizQuestion {
+  id: string;
+  prompt: string;
+  options: string[];
+  correctIndex: number;
+  explanation: string;
+}
+
+export interface StructuredDiagramSpec {
+  kind: 'ipo' | 'oop' | 'memory';
+  title: string;
+  caption?: string;
+  input?: string[];
+  process?: string[];
+  output?: string[];
+  className?: string;
+  attributes?: string[];
+  methods?: string[];
+  children?: { label: string; kind: 'object' | 'subclass'; details: string[] }[];
+  cells?: { address: string; label: string; value: string; highlight?: boolean }[];
+}
+
+export interface LessonPedagogy {
+  source_reference: string;
+  what_you_will_learn: string[];
+  simple_explanation: string;
+  real_life_example: {
+    scenario: string;
+    story: string;
+    code_connection: string;
+  };
+  visual_diagram?: StructuredDiagramSpec;
+  code_walkthrough: CodeLineWalkthrough[];
+  variable_boxes?: VariableBoxTransition[];
+  trace_table?: VisualTraceRow[];
+  expected_output: string;
+  suggested_modifications: string[];
+  common_mistakes: LessonMistake[];
+  quick_quiz: LessonQuizQuestion[];
+  challenge_problem: {
+    title: string;
+    prompt: string;
+    starter_code: string;
+    expected_hint: string;
+  };
+  summary_points: string[];
+}
+
 export interface LessonDefinition {
   slug: string;
   module_slug: string;
@@ -81,6 +154,7 @@ export interface LessonDefinition {
   xp_reward: number;
   sort_order: number;
   exercise: LessonExercise;
+  pedagogy?: LessonPedagogy;
 }
 
 export interface CourseModuleDefinition {
@@ -210,6 +284,13 @@ export interface ProjectDefinition {
   starter_code: string;
   testing_instructions: string;
   milestones: ProjectMilestoneDef[];
+  problem_statement?: string;
+  requirements?: string[];
+  step_plan?: string[];
+  flowchart_steps?: string[];
+  line_explanations?: CodeLineWalkthrough[];
+  sample_io?: { input: string; output: string };
+  extension_challenges?: string[];
 }
 
 export interface AchievementDefinition {

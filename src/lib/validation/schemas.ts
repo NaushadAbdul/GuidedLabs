@@ -95,6 +95,14 @@ export const lessonSubmissionSchema = z.object({
   durationMs: z.number().int().min(0).max(60000).optional().default(0),
 });
 
+export const lessonMetaSchema = z.object({
+  courseSlug: z.string().min(1).max(120),
+  lessonSlug: z.string().min(1).max(120),
+  bookmarked: z.boolean().optional(),
+  quizScore: z.number().int().min(0).max(50).optional(),
+  quizTotal: z.number().int().min(1).max(50).optional(),
+});
+
 export function evaluatePasswordStrength(password: string) {
   const checks = [
     { label: 'At least 8 characters', met: password.length >= 8 },

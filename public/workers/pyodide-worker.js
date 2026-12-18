@@ -15,7 +15,7 @@ async function getPyodide() {
 }
 
 self.onmessage = async (event) => {
-  const { id, code, assertions = [] } = event.data;
+  const { id, code, stdin = '', assertions = [] } = event.data;
   const started = performance.now();
 
   try {
@@ -33,7 +33,25 @@ self.onmessage = async (event) => {
 
     // Run inside a fresh isolated namespace per execution
     const globals = pyodide.toPy({});
+    const stdinLines = String(stdin || '').replace(/\r\n/g, '\n').split('\n');
+    globals.set('__stdin_lines__', pyodide.toPy(stdinLines));
+
     try {
+      await pyodide.runPythonAsync(
+        `
+import builtins
+_stdin_iter = iter(__stdin_lines__)
+def _custom_input(prompt=""):
+    if prompt:
+        print(prompt, end="")
+    try:
+        return next(_stdin_iter)
+    except StopIteration:
+        return ""
+builtins.input = _custom_input
+`,
+        { globals }
+      );
       await pyodide.runPythonAsync(code, { globals });
     } finally {
       // Keep globals for assertions, then destroy

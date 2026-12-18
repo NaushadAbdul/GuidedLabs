@@ -1,6 +1,11 @@
 import type { ProjectDefinition } from '@/types/database';
+import {
+  BEGINNER_MINI_PROJECTS,
+  BEGINNER_PROJECT_ENRICHMENTS,
+} from './projects-beginner';
 
 export const PROJECTS_CATALOG: ProjectDefinition[] = [
+  ...BEGINNER_MINI_PROJECTS,
   {
     slug: 'personal-portfolio-website',
     title: 'Personal Portfolio Website',
@@ -63,6 +68,7 @@ export const PROJECTS_CATALOG: ProjectDefinition[] = [
 print(calculate(15, "/", 3))
 print(calculate(15, "/", 0))`,
     testing_instructions: 'Run tests for +, -, *, /, power, modulo, and zero-division inputs.',
+    ...BEGINNER_PROJECT_ENRICHMENTS['interactive-calculator'],
     milestones: [
       { key: 'core-ops', title: 'Core Arithmetic Operations', description: 'Support +, -, *, / with clear return values.', acceptance_criterion: 'All 4 basic operations return accurate numbers.' },
       { key: 'zero-guard', title: 'Division-by-Zero & Input Guard', description: 'Prevent crashes on invalid operators or zero divisors.', acceptance_criterion: 'Zero divisor returns a friendly error message instead of raising ZeroDivisionError.' },

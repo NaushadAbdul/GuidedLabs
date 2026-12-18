@@ -1,10 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import {
-  evaluatePasswordStrength,
-  registerSchema,
-  rollNumberSchema,
-} from '@/lib/validation/schemas';
-import {
   evaluateDiagnosticAssessment,
   selectDiagnosticQuestions,
 } from '@/lib/assessment/engine';
@@ -14,8 +9,10 @@ import { calculateLevelFromXp } from '@/lib/constants/academy';
 import { checkRateLimit } from '@/lib/security/rate-limit';
 import { generateCertificatePdf } from '@/lib/certificates/pdf';
 import { analyzeCodeForVisualization } from '@/lib/visualizer/codeAnalyzer';
-import { ALL_COURSES } from '@/data/courses';
+import { ALL_COURSES, getCourseBySlug } from '@/data/courses';
 import { getProjectBySlug } from '@/data/projects';
+import { BEGINNER_PROJECT_ENRICHMENTS } from '@/data/projects-beginner';
+import { evaluatePasswordStrength, lessonMetaSchema, registerSchema, rollNumberSchema } from '@/lib/validation/schemas';
 
 describe('Validation & Auth Rules', () => {
   it('accepts valid Amrita Sai student registration with personal Gmail', () => {
@@ -194,6 +191,68 @@ describe('Code Execution Evaluator, Gamification & PDF Certificates', () => {
       for (const projSlug of course.included_projects ?? []) {
         expect(getProjectBySlug(projSlug)).toBeDefined();
       }
+    }
+  });
+
+  it('publishes complete PDF syllabuses for C and Python with 12-part lesson pedagogy and unique slugs', () => {
+    const slugs = ALL_COURSES.map((c) => c.slug);
+    expect(new Set(slugs).size).toBe(slugs.length);
+
+    const cCourse = getCourseBySlug('c-programming');
+    const pyCourse = getCourseBySlug('python-programming');
+    expect(cCourse).toBeDefined();
+    expect(pyCourse).toBeDefined();
+    expect(cCourse!.lessons.length).toBeGreaterThanOrEqual(8);
+    expect(pyCourse!.lessons.length).toBeGreaterThanOrEqual(10);
+
+    for (const course of [cCourse!, pyCourse!]) {
+      for (const lesson of course.lessons) {
+        expect(lesson.pedagogy).toBeDefined();
+        expect(lesson.pedagogy!.what_you_will_learn.length).toBeGreaterThanOrEqual(3);
+        expect(lesson.pedagogy!.code_walkthrough.length).toBeGreaterThanOrEqual(2);
+        expect(lesson.pedagogy!.common_mistakes.length).toBeGreaterThanOrEqual(1);
+        expect(lesson.pedagogy!.quick_quiz.length).toBeGreaterThanOrEqual(2);
+        for (const q of lesson.pedagogy!.quick_quiz) {
+          expect(q.correctIndex).toBeGreaterThanOrEqual(0);
+          expect(q.correctIndex).toBeLessThan(q.options.length);
+        }
+        expect(lesson.pedagogy!.summary_points.length).toBeGreaterThanOrEqual(2);
+        expect(lesson.exercise.test_cases.length).toBeGreaterThanOrEqual(1);
+      }
+    }
+
+    expect(
+      lessonMetaSchema.safeParse({
+        courseSlug: 'python-programming',
+        lessonSlug: 'oop-classes-objects-init',
+        bookmarked: true,
+        quizScore: 2,
+        quizTotal: 2,
+      }).success
+    ).toBe(true);
+  });
+
+  it('includes all 7 beginner syllabus mini-projects with structured plans and flowcharts', () => {
+    const expectedSlugs = [
+      'student-marks-grade-calculator',
+      'attendance-eligibility-checker',
+      'shopping-bill-calculator',
+      'simple-banking-application',
+      'employee-management-system',
+      'interactive-calculator',
+      'student-management-system',
+    ];
+
+    for (const slug of expectedSlugs) {
+      const proj = getProjectBySlug(slug);
+      expect(proj).toBeDefined();
+      const extra = BEGINNER_PROJECT_ENRICHMENTS[slug];
+      const stepPlan = proj!.step_plan ?? extra?.step_plan;
+      const flowchart = proj!.flowchart_steps ?? extra?.flowchart_steps;
+      const sampleIo = proj!.sample_io ?? extra?.sample_io;
+      expect(stepPlan?.length ?? 0).toBeGreaterThanOrEqual(3);
+      expect(flowchart?.length ?? 0).toBeGreaterThanOrEqual(4);
+      expect(sampleIo?.output).toBeTruthy();
     }
   });
 });
