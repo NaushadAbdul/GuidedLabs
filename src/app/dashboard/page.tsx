@@ -14,7 +14,6 @@ import {
 } from 'lucide-react';
 import { AcademyPageFrame } from '@/components/layout/AcademyPageFrame';
 import { BadgeImage } from '@/components/achievements/BadgeImage';
-import { StudentPixelAvatar } from '@/components/brand/AcademyLogo';
 import { DailyChallengeCard } from '@/components/coding/DailyChallengeCard';
 import { ACHIEVEMENTS_CATALOG, getTodaysDailyChallenge } from '@/data/achievements';
 import { getProjectBySlug } from '@/data/projects';
@@ -70,28 +69,21 @@ export default async function DashboardPage() {
         {/* Student Identity & Welcome Card */}
         <section className="rounded-xl border border-border-subtle bg-bg-secondary p-6 shadow-card">
           <div className="flex flex-col justify-between gap-5 md:flex-row md:items-center">
-            <div className="flex items-center gap-4">
-              <StudentPixelAvatar
-                seed={profile.avatar_seed}
-                name={profile.full_name}
-                size={56}
-              />
-              <div>
-                <div className="flex flex-wrap items-center gap-2.5">
-                  <h1 className="font-display text-2xl font-bold text-text-heading sm:text-[32px] sm:leading-tight">
-                    Welcome back, {profile.full_name}
-                  </h1>
-                  <span className="rounded-md border border-border-subtle bg-bg-elevated px-2.5 py-0.5 font-mono text-xs font-semibold text-text-heading">
-                    {profile.roll_number}
-                  </span>
-                </div>
-                <p className="mt-1 text-base font-normal text-text-secondary">
-                  Continue your learning journey and build your programming skills step by step.
-                </p>
-                <p className="mt-1 text-xs font-medium text-text-muted">
-                  {profile.branch} • Year {profile.year_of_study} • Level {data.levelInfo.level} ({data.levelInfo.title})
-                </p>
+            <div>
+              <div className="flex flex-wrap items-center gap-3">
+                <h1 className="font-display text-2xl font-bold text-text-heading sm:text-[32px] sm:leading-tight">
+                  Welcome back, {profile.full_name}
+                </h1>
+                <span className="inline-flex items-center rounded-lg border border-[#B68A45]/60 bg-[#123B2A] px-3 py-1 font-mono text-xs font-bold tracking-wider text-white shadow-sm">
+                  Roll No: {profile.roll_number}
+                </span>
               </div>
+              <p className="mt-1.5 text-base font-normal text-text-secondary">
+                Continue your learning journey and build your programming skills step by step.
+              </p>
+              <p className="mt-1 text-xs font-medium text-text-muted">
+                {profile.branch} • Year {profile.year_of_study} • Level {data.levelInfo.level} ({data.levelInfo.title})
+              </p>
             </div>
 
             {!data.hasCompletedAssessment && (
