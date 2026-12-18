@@ -2,17 +2,11 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import {
   ArrowRight,
-  BookOpen,
   CheckCircle2,
-  Clock,
   Code2,
-  Compass,
-  FolderGit2,
-  Layers,
   Terminal,
 } from 'lucide-react';
 import { AcademyLogo } from '@/components/brand/AcademyLogo';
-import { CourseArtwork } from '@/components/courses/CourseArtwork';
 import { getPublishedCourses } from '@/data/courses';
 import { PROJECTS_CATALOG } from '@/data/projects';
 import { getAuthenticatedUser } from '@/lib/firebase/admin';
@@ -27,15 +21,6 @@ export default async function LandingPage() {
   }
 
   const publishedCourses = getPublishedCourses();
-  const featuredSlugs = [
-    'c-programming',
-    'python-programming',
-    'sql-fundamentals',
-    'html-css-web',
-  ];
-  const featuredCourses = featuredSlugs
-    .map((slug) => publishedCourses.find((c) => c.slug === slug))
-    .filter((c): c is NonNullable<typeof c> => Boolean(c));
 
   const showcaseSlugs = [
     'interactive-calculator',
@@ -192,137 +177,6 @@ print(f"Average: {avg}% | Status: {verdict}")`}</code>
                 </div>
               </div>
             </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Learning Benefits (4 Feature Blocks) */}
-      <section className="py-14 sm:py-16">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <div className="max-w-2xl">
-            <p className="text-xs font-semibold uppercase tracking-wider text-[#285640]">
-              Academic Approach
-            </p>
-            <h2 className="mt-1.5 font-display text-2xl font-bold text-[#123B2A] sm:text-[28px]">
-              Designed for Structured Conceptual Mastery
-            </h2>
-          </div>
-
-          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {[
-              {
-                title: 'Structured Learning',
-                description:
-                  'Learn programming through organized modules and progressive lessons.',
-                icon: Layers,
-              },
-              {
-                title: 'Hands-On Practice',
-                description:
-                  'Write code, execute programs, and solve practical challenges.',
-                icon: Terminal,
-              },
-              {
-                title: 'Conceptual Understanding',
-                description:
-                  'Understand program flow through examples, diagrams, and step-by-step explanations.',
-                icon: Compass,
-              },
-              {
-                title: 'Project-Based Learning',
-                description:
-                  'Apply programming concepts by building useful projects.',
-                icon: FolderGit2,
-              },
-            ].map((benefit) => {
-              const Icon = benefit.icon;
-              return (
-                <div
-                  key={benefit.title}
-                  className="rounded-xl border border-[#DCE4DE] bg-white p-6"
-                >
-                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#EAF2EC] text-[#123B2A]">
-                    <Icon className="h-5 w-5" />
-                  </div>
-                  <h3 className="mt-4 font-display text-lg font-semibold text-[#24332C]">
-                    {benefit.title}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-[#5D6B63]">
-                    {benefit.description}
-                  </p>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* Featured Courses (Real Published Catalog Data) */}
-      <section className="border-y border-[#DCE4DE] bg-white py-14 sm:py-16">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-[#285640]">
-                Curriculum Catalog
-              </p>
-              <h2 className="mt-1.5 font-display text-2xl font-bold text-[#123B2A] sm:text-[28px]">
-                Featured Programming Courses
-              </h2>
-            </div>
-            <Link
-              href="/courses"
-              className="rounded-lg border border-[#DCE4DE] bg-white px-4 py-2 text-sm font-semibold text-[#123B2A] transition hover:bg-[#EAF2EC]"
-            >
-              View All Courses
-            </Link>
-          </div>
-
-          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {featuredCourses.map((course) => (
-              <div
-                key={course.slug}
-                className="flex flex-col justify-between rounded-xl border border-[#DCE4DE] bg-white p-4 transition hover:border-[#B8C7BD]"
-              >
-                <div>
-                  <CourseArtwork
-                    category={course.category}
-                    title={course.title}
-                    language={course.primary_language}
-                    compact
-                  />
-
-                  <div className="mt-3.5 flex items-center justify-between gap-2 text-xs">
-                    <span className="rounded-md bg-[#EAF2EC] px-2.5 py-0.5 font-medium text-[#123B2A]">
-                      {course.primary_language.toUpperCase()}
-                    </span>
-                    <span className="capitalize text-[#77847C]">{course.difficulty}</span>
-                  </div>
-
-                  <h3 className="mt-3 font-display text-[19px] font-semibold leading-snug text-[#24332C]">
-                    {course.title}
-                  </h3>
-                  <p className="mt-1.5 line-clamp-2 text-sm text-[#5D6B63]">{course.subtitle}</p>
-                </div>
-
-                <div className="mt-5 border-t border-[#DCE4DE] pt-3">
-                  <div className="flex items-center justify-between text-xs text-[#77847C]">
-                    <span className="inline-flex items-center gap-1">
-                      <BookOpen className="h-3.5 w-3.5" /> {course.lessons.length} Lessons
-                    </span>
-                    <span className="inline-flex items-center gap-1">
-                      <Clock className="h-3.5 w-3.5" /> {course.estimated_hours} hrs
-                    </span>
-                  </div>
-
-                  <Link
-                    href={`/courses/${course.slug}`}
-                    className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#123B2A] px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-[#0D2E21]"
-                  >
-                    View Course <ArrowRight className="h-3.5 w-3.5" />
-                  </Link>
-                </div>
-              </div>
-            ))}
           </div>
         </div>
       </section>
