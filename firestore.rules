@@ -1,0 +1,373 @@
+rules_version = '2';
+
+// =============================================================================
+// Amrita Sai CodeQuest — Cloud Firestore Security Rules
+// =============================================================================
+//
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// This security rules file assumes the following Firestore collections and
+// document structures:
+//
+// 1. Collection: profiles
+//    Document ID: {uid} (matches Firebase Auth UID)
+//    Access: Owner get only; no list/create/delete (created server-side via
+//            Firebase Admin SDK after roll-number uniqueness check); verified
+//            owner update restricted to editable profile fields.
+//    Fields:
+//      - uid: string (immutable, matches document ID)
+//      - college_code: string (immutable, e.g. 'amrita-sai')
+//      - roll_number: string (immutable, unique per college via roll_numbers)
+//      - role: string (immutable, e.g. 'student' | 'faculty')
+//      - email_verified: bool (immutable)
+//      - onboarding_completed: bool (immutable from client)
+//      - created_at: timestamp (immutable)
+//      - updated_at: timestamp (optional on client update)
+//      - full_name: string (required, 2..100 chars)
+//      - branch: string (required, must be in COLLEGE_BRANCHES)
+//      - year_of_study: int (required, 1..4)
+//      - avatar_seed: string (required, 2..40 chars)
+//      - bio: string (required, <= 300 chars)
+//      - career_goal: string (required, <= 60 chars)
+//      - leaderboard_opt_in: bool (required)
+//      - experience_level: string (optional, server-managed)
+//      - learning_goals: list (optional, server-managed)
+//
+// 2. Collection: roll_numbers
+//    Document ID: {rollKey}
+//    Access: Server Admin SDK only (all client read/write denied).
+//
+// 3. Collection: assessment_attempts
+//    Document ID: {attemptId}
+//    Access: Verified owner get/list (user_id == request.auth.uid); server-only writes.
+//    Fields:
+//      - user_id: string (required, owner UID)
+//      - assessment_id, experience_level, career_goal, learning_goals,
+//        overall_score, topic_scores, strengths, weaknesses,
+//        recommended_level, recommended_track, completed_at, created_at
+//
+// 4. Collection: student_skills
+//    Document ID: {uid}
+//    Access: Verified owner get only; no list; server-only writes.
+//
+// 5. Collection: learning_roadmaps
+//    Document ID: {uid}
+//    Access: Verified owner get only; no list; server-only writes.
+//
+// 6. Subcollection: lesson_progress/{uid}/lessons/{lessonKey}
+//    Access: Verified owner get/list (request.auth.uid == uid); server-only writes.
+//
+// 7. Collection: exercise_submissions
+//    Document ID: {submissionId}
+//    Access: Verified owner get/list (user_id == request.auth.uid); server-only writes.
+//
+// 8. Collection: saved_code
+//    Document ID: {snippetId}
+//    Access: Verified owner get/list/create/update/delete.
+//    Fields:
+//      - user_id: string (required, immutable, matches request.auth.uid)
+//      - title: string (required, 1..100 chars)
+//      - language: string (required, 1..30 chars)
+//      - code: string (required, <= 30000 chars)
+//      - created_at: timestamp (required, immutable)
+//      - updated_at: timestamp (required)
+//
+// 9. Subcollection: student_projects/{uid}/projects/{projectSlug}
+//    Access: Verified owner get/list (request.auth.uid == uid); server-only writes.
+//
+// 10. Collection: xp_transactions
+//     Document ID: {txId}
+//     Access: Authenticated owner get/list (user_id == request.auth.uid); server-only writes.
+//
+// 11. Collection: learning_streaks
+//     Document ID: {uid}
+//     Access: Authenticated owner get only; no list; server-only writes.
+//
+// 12. Subcollection: student_achievements/{uid}/badges/{badgeSlug}
+//     Access: Authenticated owner get/list (request.auth.uid == uid); server-only writes.
+//
+// 13. Collection: certificates
+//     Document ID: {certificateCode}
+//     Access: Public exact-code get only (certificate verification); no list; server-only writes.
+//
+// 14. Collection: leaderboard_public
+//     Document ID: {uid}
+//     Access: Authenticated get/list (non-PII opt-in public leaderboard); server-only writes.
+//
+// 15. Collection: ai_usage_logs
+//     Document ID: {logId}
+//     Access: Authenticated owner get/list (user_id == request.auth.uid); server-only writes.
+//
+// 16. Collection: code_execution_logs
+//     Document ID: {logId}
+//     Access: Authenticated owner get/list (user_id == request.auth.uid); server-only writes.
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Check if the user is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Check if the authenticated user has a verified email claim
+    function isEmailVerified() {
+      return isAuthenticated() &&
+        'email_verified' in request.auth.token &&
+        request.auth.token.email_verified == true;
+    }
+
+    // Check if the user is both authenticated and email-verified
+    function isVerifiedUser() {
+      return isAuthenticated() && isEmailVerified();
+    }
+
+    // Check if user owns the resource (for UID-keyed documents/subcollections)
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Check if user owns existing document via user_id field
+    function isResourceUserOwner() {
+      return isAuthenticated() && resource.data.user_id == request.auth.uid;
+    }
+
+    // Check if incoming document's user_id matches caller UID
+    function isRequestUserOwner() {
+      return isAuthenticated() && request.resource.data.user_id == request.auth.uid;
+    }
+
+    // Validate required fields exist in resulting document
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    // Validate that the resulting document contains only allowed fields
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    // Validate that specified protected fields have not been added, modified, or deleted
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    // Validate string length on a value
+    function isStringInRange(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    // Validate integer value within inclusive bounds
+    function isIntInRange(val, minVal, maxVal) {
+      return val is int && val >= minVal && val <= maxVal;
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+
+    // Allowed Amrita Sai College engineering branches
+    function isValidBranch(branch) {
+      return branch is string && branch in [
+        'Computer Science and Engineering (CSE)',
+        'CSE — Artificial Intelligence and Machine Learning',
+        'CSE — Data Science',
+        'Electronics and Communication Engineering',
+        'Electrical and Electronics Engineering',
+        'Other'
+      ];
+    }
+
+    // Validate student profile updates (no protected field changes, no extraneous changes)
+    function isValidProfileUpdate(data) {
+      let protectedFields = [
+        'role',
+        'college_code',
+        'roll_number',
+        'uid',
+        'email_verified',
+        'onboarding_completed',
+        'created_at'
+      ];
+      let editableFields = [
+        'full_name',
+        'branch',
+        'year_of_study',
+        'avatar_seed',
+        'bio',
+        'career_goal',
+        'leaderboard_opt_in',
+        'updated_at'
+      ];
+      let requiredEditableFields = [
+        'full_name',
+        'branch',
+        'year_of_study',
+        'avatar_seed',
+        'bio',
+        'career_goal',
+        'leaderboard_opt_in'
+      ];
+      let changedKeys = request.resource.data.diff(resource.data).affectedKeys();
+
+      return areImmutableFieldsUnchanged(protectedFields) &&
+        changedKeys.hasOnly(editableFields) &&
+        hasRequiredFields(requiredEditableFields) &&
+        isStringInRange(data.full_name, 2, 100) &&
+        isValidBranch(data.branch) &&
+        isIntInRange(data.year_of_study, 1, 4) &&
+        isStringInRange(data.avatar_seed, 2, 40) &&
+        isStringInRange(data.bio, 0, 300) &&
+        isStringInRange(data.career_goal, 0, 60) &&
+        data.leaderboard_opt_in is bool &&
+        (!changedKeys.hasAny(['updated_at']) || data.updated_at is timestamp);
+    }
+
+    // Validate saved_code snippet documents on both create and update
+    function isValidSavedCode(data) {
+      let allowedFields = [
+        'user_id',
+        'title',
+        'language',
+        'code',
+        'created_at',
+        'updated_at'
+      ];
+
+      return hasOnlyAllowedFields(allowedFields) &&
+        hasRequiredFields(allowedFields) &&
+        data.user_id is string &&
+        data.user_id == request.auth.uid &&
+        isStringInRange(data.title, 1, 100) &&
+        isStringInRange(data.language, 1, 30) &&
+        isStringInRange(data.code, 0, 30000) &&
+        data.created_at is timestamp &&
+        data.updated_at is timestamp;
+    }
+
+    // ===============================================================
+    // Default Deny Fallback
+    // ===============================================================
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // 1. Student profiles (Admin SDK creates; students read/update own profile only)
+    match /profiles/{uid} {
+      allow get: if isOwner(uid);
+      allow list, create, delete: if false;
+      allow update: if isOwner(uid) &&
+        isEmailVerified() &&
+        isValidProfileUpdate(request.resource.data);
+    }
+
+    // 2. Roll number uniqueness index (Admin SDK only)
+    match /roll_numbers/{rollKey} {
+      allow read, write: if false;
+    }
+
+    // 3. Diagnostic assessment attempts (verified owner read only)
+    match /assessment_attempts/{attemptId} {
+      allow get, list: if isVerifiedUser() && isResourceUserOwner();
+      allow write: if false;
+    }
+
+    // 4. Student skill proficiency profile (verified owner get only)
+    match /student_skills/{uid} {
+      allow get: if isVerifiedUser() && isOwner(uid);
+      allow list, write: if false;
+    }
+
+    // 5. Personalized learning roadmaps (verified owner get only)
+    match /learning_roadmaps/{uid} {
+      allow get: if isVerifiedUser() && isOwner(uid);
+      allow list, write: if false;
+    }
+
+    // 6. Lesson progress subcollection (verified owner read only)
+    match /lesson_progress/{uid}/lessons/{lessonKey} {
+      allow get, list: if isVerifiedUser() && isOwner(uid);
+      allow write: if false;
+    }
+
+    // 7. Exercise submissions (verified owner read only)
+    match /exercise_submissions/{submissionId} {
+      allow get, list: if isVerifiedUser() && isResourceUserOwner();
+      allow write: if false;
+    }
+
+    // 8. Saved playground code snippets (verified owner full CRUD with strict schema)
+    match /saved_code/{snippetId} {
+      allow get, list, delete: if isVerifiedUser() && isResourceUserOwner();
+      allow create: if isVerifiedUser() &&
+        isRequestUserOwner() &&
+        isValidSavedCode(request.resource.data);
+      allow update: if isVerifiedUser() &&
+        isResourceUserOwner() &&
+        isRequestUserOwner() &&
+        areImmutableFieldsUnchanged(['user_id', 'created_at']) &&
+        isValidSavedCode(request.resource.data);
+    }
+
+    // 9. Student project studio progress (verified owner read only)
+    match /student_projects/{uid}/projects/{projectSlug} {
+      allow get, list: if isVerifiedUser() && isOwner(uid);
+      allow write: if false;
+    }
+
+    // 10. XP transaction ledger (authenticated owner read only)
+    match /xp_transactions/{txId} {
+      allow get, list: if isResourceUserOwner();
+      allow write: if false;
+    }
+
+    // 11. Learning streaks (authenticated owner get only)
+    match /learning_streaks/{uid} {
+      allow get: if isOwner(uid);
+      allow list, write: if false;
+    }
+
+    // 12. Student achievement badges (authenticated owner read only)
+    match /student_achievements/{uid}/badges/{badgeSlug} {
+      allow get, list: if isOwner(uid);
+      allow write: if false;
+    }
+
+    // 13. Public certificate verification by exact certificate code only
+    match /certificates/{certificateCode} {
+      allow get: if true;
+      allow list, write: if false;
+    }
+
+    // 14. Public opt-in leaderboard (authenticated read only; no PII stored here)
+    match /leaderboard_public/{uid} {
+      allow get, list: if isAuthenticated();
+      allow write: if false;
+    }
+
+    // 15. AI usage accounting logs (authenticated owner read only)
+    match /ai_usage_logs/{logId} {
+      allow get, list: if isResourceUserOwner();
+      allow write: if false;
+    }
+
+    // 16. Code execution accounting logs (authenticated owner read only)
+    match /code_execution_logs/{logId} {
+      allow get, list: if isResourceUserOwner();
+      allow write: if false;
+    }
+  }
+}

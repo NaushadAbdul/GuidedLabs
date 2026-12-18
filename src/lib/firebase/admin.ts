@@ -1,0 +1,113 @@
+import fs from 'node:fs';
+import { cert, getApps, initializeApp, applicationDefault, type App } from 'firebase-admin/app';
+import { getAuth, type Auth } from 'firebase-admin/auth';
+import { getFirestore, type Firestore } from 'firebase-admin/firestore';
+import { cookies, headers } from 'next/headers';
+import { isFirebaseAdminConfigured, isFirebaseConfigured } from './config';
+
+export const SESSION_COOKIE_NAME = '__session';
+
+function getAdminApp(): App | null {
+  if (!isFirebaseConfigured() || !isFirebaseAdminConfigured()) {
+    return null;
+  }
+
+  if (getApps().length > 0) {
+    return getApps()[0];
+  }
+
+  const projectId = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID;
+  const clientEmail = process.env.FIREBASE_CLIENT_EMAIL?.trim();
+  const rawKey = process.env.FIREBASE_PRIVATE_KEY?.trim();
+
+  if (clientEmail && rawKey) {
+    return initializeApp({
+      credential: cert({
+        projectId,
+        clientEmail,
+        privateKey: rawKey.replace(/\\n/g, '\n'),
+      }),
+      projectId,
+    });
+  }
+
+  const credPath = process.env.GOOGLE_APPLICATION_CREDENTIALS?.trim().replace(/^["']|["']$/g, '');
+  if (credPath && fs.existsSync(credPath)) {
+    const serviceAccount = JSON.parse(fs.readFileSync(credPath, 'utf8'));
+    return initializeApp({
+      credential: cert(serviceAccount),
+      projectId: serviceAccount.project_id || projectId,
+    });
+  }
+
+  return initializeApp({
+    credential: applicationDefault(),
+    projectId,
+  });
+}
+
+export function getAdminAuth(): Auth | null {
+  const app = getAdminApp();
+  return app ? getAuth(app) : null;
+}
+
+export function getAdminDb(): Firestore | null {
+  const app = getAdminApp();
+  return app ? getFirestore(app) : null;
+}
+
+export interface VerifiedFirebaseUser {
+  uid: string;
+  email: string;
+  emailVerified: boolean;
+  displayName?: string;
+}
+
+export async function getAuthenticatedUser(request?: Request): Promise<VerifiedFirebaseUser | null> {
+  const adminAuth = getAdminAuth();
+  if (!adminAuth) return null;
+
+  const cookieStore = await cookies();
+  const sessionCookie = cookieStore.get(SESSION_COOKIE_NAME)?.value;
+  if (sessionCookie) {
+    try {
+      const decoded = await adminAuth.verifySessionCookie(sessionCookie, true);
+      return {
+        uid: decoded.uid,
+        email: decoded.email ?? '',
+        emailVerified: Boolean(decoded.email_verified),
+        displayName: decoded.name,
+      };
+    } catch {
+      // Fall through to Bearer ID token verification if session cookie is stale or invalid.
+    }
+  }
+
+  let authHeader = request?.headers.get('authorization') ?? null;
+  if (!authHeader) {
+    try {
+      authHeader = (await headers()).get('authorization');
+    } catch {
+      authHeader = null;
+    }
+  }
+
+  if (authHeader?.startsWith('Bearer ')) {
+    const idToken = authHeader.slice(7).trim();
+    if (idToken) {
+      try {
+        const decoded = await adminAuth.verifyIdToken(idToken);
+        return {
+          uid: decoded.uid,
+          email: decoded.email ?? '',
+          emailVerified: Boolean(decoded.email_verified),
+          displayName: decoded.name,
+        };
+      } catch {
+        return null;
+      }
+    }
+  }
+
+  return null;
+}

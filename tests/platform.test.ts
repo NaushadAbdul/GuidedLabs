@@ -1,0 +1,199 @@
+import { describe, expect, it } from 'vitest';
+import {
+  evaluatePasswordStrength,
+  registerSchema,
+  rollNumberSchema,
+} from '@/lib/validation/schemas';
+import {
+  evaluateDiagnosticAssessment,
+  selectDiagnosticQuestions,
+} from '@/lib/assessment/engine';
+import { generatePersonalizedRoadmap } from '@/lib/roadmap/engine';
+import { evaluateTestCases } from '@/lib/execution/evaluator';
+import { calculateLevelFromXp } from '@/lib/constants/academy';
+import { checkRateLimit } from '@/lib/security/rate-limit';
+import { generateCertificatePdf } from '@/lib/certificates/pdf';
+import { analyzeCodeForVisualization } from '@/lib/visualizer/codeAnalyzer';
+import { ALL_COURSES } from '@/data/courses';
+import { getProjectBySlug } from '@/data/projects';
+
+describe('Validation & Auth Rules', () => {
+  it('accepts valid Amrita Sai student registration with personal Gmail', () => {
+    const res = registerSchema.safeParse({
+      fullName: 'Sai Charan Reddy',
+      rollNumber: '23as1a0501',
+      branch: 'Computer Science and Engineering (CSE)',
+      yearOfStudy: 2,
+      email: 'saicharan@gmail.com',
+      password: 'Code@2026Strong',
+      confirmPassword: 'Code@2026Strong',
+    });
+    expect(res.success).toBe(true);
+    if (res.success) {
+      expect(res.data.rollNumber).toBe('23AS1A0501');
+    }
+  });
+
+  it('rejects weak passwords and mismatched confirmation', () => {
+    const strength = evaluatePasswordStrength('weak');
+    expect(strength.score).toBeLessThan(3);
+
+    const res = registerSchema.safeParse({
+      fullName: 'Test Student',
+      rollNumber: '23AS1A0502',
+      branch: 'CSE — Artificial Intelligence and Machine Learning',
+      yearOfStudy: 1,
+      email: 'student@outlook.com',
+      password: 'Password1!',
+      confirmPassword: 'Different1!',
+    });
+    expect(res.success).toBe(false);
+  });
+
+  it('normalizes and validates roll numbers', () => {
+    expect(rollNumberSchema.parse(' 24as1a4205 ')).toBe('24AS1A4205');
+    expect(rollNumberSchema.safeParse('ab').success).toBe(false);
+  });
+});
+
+describe('Diagnostic Assessment & Roadmap Engine', () => {
+  it('covers all 10 topics deterministically and calculates topic-level scores', () => {
+    const questions = selectDiagnosticQuestions(42);
+    expect(questions.length).toBeGreaterThanOrEqual(15);
+
+    const answers: Record<string, string> = {};
+    for (const q of questions) {
+      answers[q.id] = q.correct_answer;
+    }
+
+    const result = evaluateDiagnosticAssessment({
+      questionIds: questions.map((q) => q.id),
+      answers,
+      experienceLevel: 'intermediate',
+      careerGoal: 'ai-engineering',
+    });
+
+    expect(result.overall_score).toBe(100);
+    expect(result.topic_scores.length).toBe(10);
+    expect(result.recommended_level).toBe('advanced');
+    expect(result.weaknesses.length).toBe(0);
+  });
+
+  it('generates beginner-first roadmap when student has no prior experience', () => {
+    const questions = selectDiagnosticQuestions(7);
+    const result = evaluateDiagnosticAssessment({
+      questionIds: questions.map((q) => q.id),
+      answers: {},
+      experienceLevel: 'none',
+      careerGoal: 'ai-engineering',
+    });
+
+    expect(result.overall_score).toBe(0);
+    expect(result.recommended_level).toBe('beginner');
+
+    const roadmap = generatePersonalizedRoadmap({
+      careerGoal: 'ai-engineering',
+      experienceLevel: 'none',
+      topicScores: result.topic_scores,
+      completedCourseSlugs: [],
+      inProgressCourseSlugs: [],
+    });
+
+    expect(roadmap.startingLevel).toBe('beginner');
+    expect(roadmap.nodes[0].course_slug).toBe('python-programming');
+    expect(roadmap.nodes[0].status).toBe('available');
+  });
+});
+
+describe('Code Execution Evaluator, Gamification & PDF Certificates', () => {
+  it('evaluates stdout, pattern, SQL, and HTML test cases accurately', () => {
+    const pyEval = evaluateTestCases({
+      testCases: [
+        {
+          id: 'tc1',
+          label: 'Exact stdout',
+          test_type: 'stdout_exact',
+          input_data: '',
+          expected_output: '110',
+        },
+      ],
+      sourceCode: 'print(110)',
+      stdout: '110\n',
+      stderr: '',
+    });
+    expect(pyEval.passedAll).toBe(true);
+
+    const sqlEval = evaluateTestCases({
+      testCases: [
+        {
+          id: 'sql1',
+          label: 'Row count 2',
+          test_type: 'sql_row_count',
+          input_data: '',
+          expected_output: '2',
+        },
+      ],
+      sourceCode: 'SELECT * FROM students;',
+      stdout: '',
+      stderr: '',
+      sqlRows: [{ columns: ['name'], values: [['Ananya'], ['Vikram']] }],
+    });
+    expect(sqlEval.passedAll).toBe(true);
+  });
+
+  it('calculates XP level thresholds and enforces rate limits', () => {
+    const lv1 = calculateLevelFromXp(0);
+    expect(lv1.level).toBe(1);
+    const lv3 = calculateLevelFromXp(450);
+    expect(lv3.level).toBe(3);
+
+    const k = `test-rl-${Date.now()}`;
+    expect(checkRateLimit({ key: k, limit: 2, windowMs: 10_000 }).allowed).toBe(true);
+    expect(checkRateLimit({ key: k, limit: 2, windowMs: 10_000 }).allowed).toBe(true);
+    expect(checkRateLimit({ key: k, limit: 2, windowMs: 10_000 }).allowed).toBe(false);
+  });
+
+  it('generates a valid PDF certificate binary', async () => {
+    const bytes = await generateCertificatePdf({
+      certificateCode: 'ASC-2026-TEST01',
+      studentName: 'Ananya Sharma',
+      courseTitle: 'Python Programming',
+      issuedAt: '2026-12-17T10:00:00Z',
+    });
+    expect(bytes.byteLength).toBeGreaterThan(1000);
+    // PDF header check: %PDF-
+    expect(String.fromCharCode(bytes[0], bytes[1], bytes[2], bytes[3])).toBe('%PDF');
+  });
+
+  it('analyzes Python, SQL, and HTML code for side-by-side visual explanation', () => {
+    const pyModel = analyzeCodeForVisualization(
+      'python',
+      'x = 5\nfor i in range(3):\n    print(x + i)'
+    );
+    expect(pyModel.steps.length).toBe(3);
+    expect(pyModel.variables[0].name).toBe('x');
+    expect(pyModel.steps[1].kind).toBe('loop');
+    expect(pyModel.steps[2].kind).toBe('output');
+
+    const sqlModel = analyzeCodeForVisualization(
+      'sql',
+      'SELECT name FROM students\nWHERE year = 2\nORDER BY name;'
+    );
+    expect(sqlModel.sqlStages?.map((s) => s.clause)).toEqual(['SELECT', 'WHERE', 'ORDER BY']);
+
+    const htmlModel = analyzeCodeForVisualization('html', '<main>\n  <h1>Hello</h1>\n</main>');
+    expect(htmlModel.htmlNodes?.length).toBe(2);
+  });
+
+  it('includes theory topics, interactive lessons, and valid projects across all courses', () => {
+    expect(ALL_COURSES.length).toBeGreaterThanOrEqual(30);
+    for (const course of ALL_COURSES) {
+      expect(course.status).toBe('published');
+      expect(course.theory_topics?.length ?? 0).toBeGreaterThanOrEqual(1);
+      expect(course.lessons.length).toBeGreaterThanOrEqual(1);
+      for (const projSlug of course.included_projects ?? []) {
+        expect(getProjectBySlug(projSlug)).toBeDefined();
+      }
+    }
+  });
+});

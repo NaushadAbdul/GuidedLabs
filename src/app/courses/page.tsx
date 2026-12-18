@@ -1,0 +1,39 @@
+import { AcademyPageFrame } from '@/components/layout/AcademyPageFrame';
+import { CourseCatalogClient } from '@/components/courses/CourseCatalogClient';
+import { ALL_COURSES } from '@/data/courses';
+import { getAdminDb, getAuthenticatedUser } from '@/lib/firebase/admin';
+
+export const dynamic = 'force-dynamic';
+
+export default async function CoursesPage() {
+  const completedSlugsByCourse: Record<string, string[]> = {};
+  const user = await getAuthenticatedUser();
+  const db = getAdminDb();
+
+  if (user && db) {
+    const snap = await db
+      .collection('lesson_progress')
+      .doc(user.uid)
+      .collection('lessons')
+      .where('status', '==', 'completed')
+      .get();
+
+    for (const doc of snap.docs) {
+      const courseSlug = doc.data().course_slug as string;
+      const lessonSlug = doc.data().lesson_slug as string;
+      if (!completedSlugsByCourse[courseSlug]) {
+        completedSlugsByCourse[courseSlug] = [];
+      }
+      completedSlugsByCourse[courseSlug].push(lessonSlug);
+    }
+  }
+
+  return (
+    <AcademyPageFrame>
+      <CourseCatalogClient
+        courses={ALL_COURSES}
+        completedSlugsByCourse={completedSlugsByCourse}
+      />
+    </AcademyPageFrame>
+  );
+}

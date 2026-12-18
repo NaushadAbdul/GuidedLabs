@@ -1,0 +1,779 @@
+'use client';
+
+import React, { useMemo, useState } from 'react';
+import Link from 'next/link';
+import {
+  ArrowLeft,
+  ArrowRight,
+  Award,
+  BookOpen,
+  CheckCircle2,
+  Code2,
+  Eye,
+  FlaskConical,
+  Lightbulb,
+  Loader2,
+  Moon,
+  Play,
+  RotateCcw,
+  RotateCw,
+  Send,
+  Sparkles,
+  Sun,
+  Terminal,
+  XCircle,
+} from 'lucide-react';
+import { AiMentorDrawer } from '@/components/coding/AiMentorDrawer';
+import { CodeEditor } from '@/components/coding/CodeEditor';
+import { SimpleMarkdown } from '@/components/common/SimpleMarkdown';
+import { CourseArtwork } from '@/components/courses/CourseArtwork';
+import { useTheme } from '@/components/theme/ThemeProvider';
+import { executeStudentCode, type ExtendedExecutionResult } from '@/lib/execution/runner';
+import { getClientAuthHeaders } from '@/lib/firebase/client-headers';
+import type { CourseDefinition, LessonDefinition } from '@/types/database';
+
+type BottomTab = 'console' | 'tests';
+
+export function LessonWorkspace({
+  course,
+  lesson,
+  nextLesson,
+  initiallyCompleted,
+  experienceLevel,
+}: {
+  course: CourseDefinition;
+  lesson: LessonDefinition;
+  nextLesson: LessonDefinition | null;
+  initiallyCompleted: boolean;
+  experienceLevel: string;
+}) {
+  const { theme, toggleTheme } = useTheme();
+  const [code, setCode] = useState(lesson.exercise.starter_code);
+  const [running, setRunning] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [attempted, setAttempted] = useState(initiallyCompleted);
+  const [completed, setCompleted] = useState(initiallyCompleted);
+  const [isFlipped, setIsFlipped] = useState(false);
+  const [bottomTab, setBottomTab] = useState<BottomTab>('console');
+  const [revealedHints, setRevealedHints] = useState(() =>
+    lesson.exercise.hints.length > 0 ? 1 : 0
+  );
+  const [result, setResult] = useState<ExtendedExecutionResult | null>(null);
+  const [submitBanner, setSubmitBanner] = useState<{
+    type: 'success' | 'info' | 'error';
+    message: string;
+    needsAuth?: boolean;
+  } | null>(null);
+
+  const testCases = lesson.exercise.test_cases;
+
+  const testSummary = useMemo(() => {
+    const items = result?.testResults ?? [];
+    const passed = items.filter((t) => t.passed).length;
+    return {
+      total: testCases.length,
+      passed,
+      items,
+    };
+  }, [result?.testResults, testCases.length]);
+
+  const handleRun = async () => {
+    setRunning(true);
+    setAttempted(true);
+    setSubmitBanner(null);
+    try {
+      const exec = await executeStudentCode({
+        language: lesson.exercise.language,
+        code,
+        testCases,
+      });
+      setResult(exec);
+      if (exec.stderr) {
+        setBottomTab('console');
+      } else if (exec.testResults && exec.testResults.length > 0 && !exec.stdout && lesson.exercise.language !== 'html' && lesson.exercise.language !== 'css') {
+        setBottomTab('tests');
+      }
+    } finally {
+      setRunning(false);
+    }
+  };
+
+  const handleSubmit = async () => {
+    setSubmitting(true);
+    setAttempted(true);
+    setSubmitBanner(null);
+    try {
+      const exec = await executeStudentCode({
+        language: lesson.exercise.language,
+        code,
+        testCases,
+      });
+      setResult(exec);
+
+      const assertResults: Record<string, boolean> = {};
+      testCases.forEach((tc, idx) => {
+        if (tc.test_type === 'python_assert' || tc.test_type === 'js_assert') {
+          assertResults[tc.id] = Boolean(exec.testResults?.[idx]?.passed);
+        }
+      });
+
+      const authHeaders = await getClientAuthHeaders();
+      const res = await fetch('/api/lessons/submit', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...authHeaders,
+        },
+        body: JSON.stringify({
+          courseSlug: course.slug,
+          lessonSlug: lesson.slug,
+          exerciseId: lesson.exercise.id,
+          language: lesson.exercise.language,
+          sourceCode: code,
+          stdout: exec.stdout,
+          stderr: exec.stderr,
+          durationMs: exec.durationMs,
+          assertResults,
+          sqlRows: exec.sqlRows,
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        setSubmitBanner({
+          type: 'error',
+          message: data.error || 'Could not save lesson submission.',
+          needsAuth: res.status === 401 || res.status === 403,
+        });
+        return;
+      }
+
+      if (data.passed) {
+        setCompleted(true);
+        setBottomTab('tests');
+        const xpNote = data.xpAwarded > 0 ? ` +${data.xpAwarded} XP earned!` : '';
+        const badgeNote =
+          Array.isArray(data.unlockedAchievements) && data.unlockedAchievements.length > 0
+            ? ` Badge unlocked: ${data.unlockedAchievements.join(', ')}.`
+            : '';
+        const certNote = data.issuedCertificateCode
+          ? ` Certificate issued (${data.issuedCertificateCode})!`
+          : '';
+        setSubmitBanner({
+          type: 'success',
+          message: `All test cases passed!${xpNote}${badgeNote}${certNote}`,
+        });
+      } else {
+        setBottomTab('tests');
+        setSubmitBanner({
+          type: 'info',
+          message:
+            'Submission recorded, but some test cases did not pass yet. Review Test Cases or flip for a Hint.',
+        });
+      }
+    } catch (err) {
+      setSubmitBanner({
+        type: 'error',
+        message: err instanceof Error ? err.message : 'Network error submitting exercise.',
+      });
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleReset = () => {
+    setCode(lesson.exercise.starter_code);
+    setResult(null);
+    setSubmitBanner(null);
+  };
+
+  const isHtmlPreview =
+    lesson.exercise.language === 'html' || lesson.exercise.language === 'css';
+  const htmlPreviewSrcDoc =
+    lesson.exercise.language === 'css'
+      ? `<!doctype html><html><head><style>${code}</style></head><body><div class="card"><h1>Styled Preview</h1><p>Edit CSS in the editor to update this preview.</p></div></body></html>`
+      : code;
+
+  return (
+    <div className="flex min-h-screen w-full flex-col bg-bg-primary text-text-primary lg:h-screen lg:overflow-hidden">
+      {/* Compact Full-Screen IDE Top Bar */}
+      <header className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-border-subtle bg-bg-secondary/95 px-4 py-2.5 backdrop-blur">
+        <div className="flex min-w-0 items-center gap-3">
+          <Link
+            href={`/courses/${course.slug}`}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-border-subtle bg-bg-elevated px-2.5 py-1.5 text-xs font-medium text-text-secondary transition hover:border-indigo-400/50 hover:text-text-primary"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">{course.title}</span>
+            <span className="sm:hidden">Course</span>
+          </Link>
+
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="truncate text-sm font-semibold text-text-primary sm:text-base">
+                {lesson.title}
+              </h1>
+              <span className="rounded-full bg-indigo-500/15 px-2 py-0.5 text-[11px] font-medium capitalize text-indigo-300">
+                {lesson.difficulty}
+              </span>
+              <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] font-medium text-amber-300">
+                +{lesson.xp_reward + lesson.exercise.xp_reward} XP
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          {completed ? (
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-2.5 py-1 text-xs font-semibold text-emerald-300">
+              <CheckCircle2 className="h-3.5 w-3.5" />
+              Completed
+            </span>
+          ) : (
+            <span className="rounded-full border border-border-subtle bg-bg-elevated px-2.5 py-1 text-xs text-text-muted">
+              In Progress
+            </span>
+          )}
+
+          {completed && nextLesson ? (
+            <Link
+              href={`/courses/${course.slug}/lessons/${nextLesson.slug}`}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500 px-3 py-1.5 text-xs font-semibold text-slate-950 transition hover:bg-emerald-400"
+            >
+              Continue: {nextLesson.title}
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          ) : completed ? (
+            <Link
+              href={`/courses/${course.slug}`}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-500 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-indigo-400"
+            >
+              <Award className="h-3.5 w-3.5" />
+              Course Overview
+            </Link>
+          ) : null}
+
+          <Link
+            href="/courses"
+            className="hidden rounded-lg border border-border-subtle px-2.5 py-1.5 text-xs font-medium text-text-secondary transition hover:border-indigo-400/50 hover:text-text-primary md:inline-flex"
+          >
+            All Courses
+          </Link>
+
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border-subtle bg-bg-elevated text-text-secondary transition hover:border-indigo-400/50 hover:text-text-primary"
+          >
+            {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+          </button>
+        </div>
+      </header>
+
+      {/* Main Split Workspace: Left = Concept/Task Flip Card | Right = Code Editor & Terminal */}
+      <div className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-12">
+        {/* LEFT PANE: Full-Height Concept, Example, Task + Flip Mode for Hint */}
+        <section
+          aria-label="Concept and task workspace"
+          className="flex min-h-[460px] flex-col border-b border-border-subtle bg-bg-secondary/35 lg:col-span-5 lg:min-h-0 lg:border-b-0 lg:border-r"
+        >
+          {/* Concept & Task Bar with Flip Mode Toggle */}
+          <div className="flex shrink-0 items-center justify-between gap-2 border-b border-border-subtle bg-bg-elevated/90 px-4 py-2.5">
+            <div className="flex items-center gap-2">
+              {isFlipped ? (
+                <>
+                  <Lightbulb className="h-4 w-4 text-amber-400" />
+                  <span className="text-xs font-semibold uppercase tracking-wide text-amber-300">
+                    Hint &amp; Walkthrough Mode
+                  </span>
+                </>
+              ) : (
+                <>
+                  <BookOpen className="h-4 w-4 text-indigo-400" />
+                  <span className="text-xs font-semibold uppercase tracking-wide text-text-primary">
+                    Concept &amp; Task
+                  </span>
+                </>
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setIsFlipped((prev) => !prev)}
+              aria-pressed={isFlipped}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                isFlipped
+                  ? 'border border-indigo-400/40 bg-indigo-500/20 text-indigo-200 hover:bg-indigo-500/30'
+                  : 'border border-amber-400/40 bg-amber-500/15 text-amber-300 hover:bg-amber-500/25'
+              }`}
+            >
+              {isFlipped ? (
+                <>
+                  <RotateCcw className="h-3.5 w-3.5" />
+                  Flip to Concept &amp; Task
+                </>
+              ) : (
+                <>
+                  <RotateCw className="h-3.5 w-3.5" />
+                  Flip for Hint ({lesson.exercise.hints.length})
+                </>
+              )}
+            </button>
+          </div>
+
+          {/* 3D Flip Card Stage */}
+          <div
+            className="relative min-h-0 flex-1 overflow-hidden"
+            style={{ perspective: '1400px' }}
+          >
+            <div
+              className="relative h-full w-full"
+              style={{
+                transformStyle: 'preserve-3d',
+                transition: 'transform 0.55s cubic-bezier(0.22, 1, 0.36, 1)',
+                transform: isFlipped ? 'rotateY(180deg)' : 'rotateY(0deg)',
+              }}
+            >
+              {/* FRONT FACE: Concept Explanation, Example & Task */}
+              <div
+                aria-hidden={isFlipped}
+                className={`absolute inset-0 overflow-y-auto p-4 sm:p-5 space-y-4 ${
+                  isFlipped ? 'pointer-events-none' : 'pointer-events-auto'
+                }`}
+                style={{ backfaceVisibility: 'hidden' }}
+              >
+                <CourseArtwork
+                  category={course.category}
+                  title={course.title}
+                  language={lesson.exercise.language}
+                  compact
+                />
+
+                <div className="rounded-xl border border-border-subtle bg-bg-secondary p-4">
+                  <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-indigo-300">
+                    <BookOpen className="h-3.5 w-3.5" />
+                    Concept Explanation
+                  </div>
+                  <p className="mb-3 text-xs font-medium text-text-secondary">
+                    {lesson.concept_summary}
+                  </p>
+                  <SimpleMarkdown content={lesson.content_markdown} />
+                </div>
+
+                <div className="rounded-xl border border-border-subtle bg-bg-secondary p-4">
+                  <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-cyan-300">
+                    <Code2 className="h-3.5 w-3.5" />
+                    Worked Example
+                  </div>
+                  <pre className="overflow-x-auto rounded-lg border border-border-subtle bg-bg-primary p-3 font-mono text-xs leading-relaxed text-cyan-200">
+                    <code>{lesson.example_code}</code>
+                  </pre>
+                  <p className="mt-2.5 text-xs leading-relaxed text-text-secondary">
+                    {lesson.example_explanation}
+                  </p>
+                </div>
+
+                <div className="rounded-xl border border-indigo-500/35 bg-indigo-500/10 p-4">
+                  <div className="mb-2 flex items-center justify-between gap-2">
+                    <span className="text-xs font-semibold uppercase tracking-wide text-indigo-300">
+                      Your Task: {lesson.exercise.title}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setIsFlipped(true)}
+                      className="inline-flex items-center gap-1 rounded-md border border-amber-400/40 bg-amber-500/15 px-2 py-0.5 text-[11px] font-medium text-amber-300 transition hover:bg-amber-500/25"
+                    >
+                      <Lightbulb className="h-3 w-3" />
+                      Need a Hint?
+                    </button>
+                  </div>
+                  <SimpleMarkdown content={lesson.exercise.prompt_markdown} />
+                </div>
+              </div>
+
+              {/* BACK FACE (FLIPPED): Step-by-Step Hints, Walkthrough & AI Mentor */}
+              <div
+                aria-hidden={!isFlipped}
+                className={`absolute inset-0 overflow-y-auto bg-bg-secondary/60 p-4 sm:p-5 space-y-4 ${
+                  isFlipped ? 'pointer-events-auto' : 'pointer-events-none'
+                }`}
+                style={{
+                  backfaceVisibility: 'hidden',
+                  transform: 'rotateY(180deg)',
+                }}
+              >
+                <div className="flex items-center justify-between gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3">
+                  <div>
+                    <p className="text-xs font-semibold text-amber-300">
+                      Flipped to Hint Mode
+                    </p>
+                    <p className="text-[11px] text-text-secondary">
+                      Review progressive hints or ask the AI Mentor without losing your code.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setIsFlipped(false)}
+                    className="shrink-0 rounded-lg border border-border-subtle bg-bg-secondary px-2.5 py-1.5 text-xs font-medium text-text-primary transition hover:border-indigo-400"
+                  >
+                    Back to Task
+                  </button>
+                </div>
+
+                {/* Progressive Hints */}
+                <div className="rounded-xl border border-border-subtle bg-bg-secondary p-4">
+                  <div className="mb-3 flex items-center justify-between gap-2">
+                    <span className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-amber-300">
+                      <Lightbulb className="h-3.5 w-3.5" />
+                      Step-by-Step Hints
+                    </span>
+                    <span className="text-[11px] text-text-muted">
+                      {revealedHints}/{lesson.exercise.hints.length} shown
+                    </span>
+                  </div>
+
+                  {lesson.exercise.hints.length === 0 ? (
+                    <p className="text-xs text-text-muted">
+                      No static hints for this task — try the AI Mentor below.
+                    </p>
+                  ) : (
+                    <div className="space-y-2">
+                      {lesson.exercise.hints.slice(0, revealedHints).map((hint, idx) => (
+                        <div
+                          key={idx}
+                          className="rounded-lg border border-amber-500/25 bg-amber-500/10 p-3 text-xs leading-relaxed text-amber-100"
+                        >
+                          <span className="font-semibold text-amber-300">Hint #{idx + 1}:</span>{' '}
+                          {hint}
+                        </div>
+                      ))}
+
+                      {revealedHints < lesson.exercise.hints.length && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setRevealedHints((n) =>
+                              Math.min(lesson.exercise.hints.length, n + 1)
+                            )
+                          }
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-amber-400/35 bg-amber-500/10 px-3 py-1.5 text-xs font-medium text-amber-300 transition hover:bg-amber-500/20"
+                        >
+                          <Sparkles className="h-3.5 w-3.5" />
+                          Reveal Next Hint ({revealedHints}/{lesson.exercise.hints.length})
+                        </button>
+                      )}
+                    </div>
+                  )}
+                </div>
+
+                {/* Solution Walkthrough (after attempt) */}
+                <div className="rounded-xl border border-border-subtle bg-bg-secondary p-4">
+                  <div className="mb-2 flex items-center justify-between gap-2">
+                    <span className="text-xs font-semibold uppercase tracking-wide text-emerald-300">
+                      Solution Walkthrough
+                    </span>
+                    {!attempted && (
+                      <span className="rounded-full bg-bg-elevated px-2 py-0.5 text-[11px] text-text-muted">
+                        Run or Submit once to unlock
+                      </span>
+                    )}
+                  </div>
+
+                  {attempted ? (
+                    <div className="space-y-2.5">
+                      <p className="text-xs leading-relaxed text-text-secondary">
+                        {lesson.exercise.solution_explanation}
+                      </p>
+                      <pre className="overflow-x-auto rounded-lg border border-emerald-500/25 bg-bg-primary p-3 font-mono text-xs text-emerald-200">
+                        <code>{lesson.exercise.solution_code}</code>
+                      </pre>
+                    </div>
+                  ) : (
+                    <p className="text-xs text-text-muted">
+                      Try running your solution at least once first — the full explanation unlocks automatically afterward.
+                    </p>
+                  )}
+                </div>
+
+                {/* Contextual AI Mentor */}
+                <AiMentorDrawer
+                  language={lesson.exercise.language}
+                  code={code}
+                  lessonTitle={lesson.title}
+                  lessonConcept={lesson.concept_summary}
+                  errorMessage={result?.stderr}
+                  experienceLevel={experienceLevel}
+                />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* RIGHT PANE: Full-Height Code Editor + Output Console & Test Cases */}
+        <section
+          aria-label="Code editor and execution terminal"
+          className="flex min-h-[540px] flex-col bg-bg-primary lg:col-span-7 lg:min-h-0"
+        >
+          {/* Editor Action Toolbar */}
+          <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-border-subtle bg-bg-secondary px-4 py-2">
+            <div className="flex items-center gap-2">
+              <span className="rounded-md bg-bg-elevated px-2 py-0.5 font-mono text-xs font-semibold uppercase text-indigo-300">
+                {lesson.exercise.language}
+              </span>
+              <span className="hidden text-xs text-text-muted sm:inline">
+                Shortcut: Ctrl/Cmd + Enter to run
+              </span>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={handleReset}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-border-subtle px-2.5 py-1.5 text-xs font-medium text-text-secondary transition hover:border-slate-500 hover:text-text-primary"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                Reset
+              </button>
+
+              <button
+                type="button"
+                onClick={handleRun}
+                disabled={running || submitting}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-400/50 bg-indigo-500/15 px-3 py-1.5 text-xs font-semibold text-indigo-200 transition hover:bg-indigo-500/25 disabled:opacity-50"
+              >
+                {running ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <Play className="h-3.5 w-3.5" />
+                )}
+                Run Code
+              </button>
+
+              <button
+                type="button"
+                onClick={handleSubmit}
+                disabled={running || submitting}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500 px-3.5 py-1.5 text-xs font-semibold text-slate-950 transition hover:bg-emerald-400 disabled:opacity-50"
+              >
+                {submitting ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <Send className="h-3.5 w-3.5" />
+                )}
+                Submit Code
+              </button>
+            </div>
+          </div>
+
+          {/* Interactive Code Editor (Full Remaining Height) */}
+          <div className="min-h-[240px] flex-1">
+            <CodeEditor
+              language={lesson.exercise.language}
+              value={code}
+              onChange={setCode}
+              onRunShortcut={handleRun}
+              height="100%"
+            />
+          </div>
+
+          {/* Submission Status Banner */}
+          {submitBanner && (
+            <div
+              role="status"
+              className={`flex shrink-0 flex-wrap items-center justify-between gap-2 border-t px-4 py-2 text-xs ${
+                submitBanner.type === 'success'
+                  ? 'border-emerald-500/30 bg-emerald-500/15 text-emerald-200'
+                  : submitBanner.type === 'info'
+                    ? 'border-amber-500/30 bg-amber-500/15 text-amber-200'
+                    : 'border-rose-500/30 bg-rose-500/15 text-rose-200'
+              }`}
+            >
+              <span>{submitBanner.message}</span>
+              {submitBanner.needsAuth && (
+                <Link
+                  href={`/login?next=/courses/${course.slug}/lessons/${lesson.slug}`}
+                  className="rounded-md bg-rose-500 px-2.5 py-1 text-[11px] font-semibold text-white transition hover:bg-rose-400"
+                >
+                  Sign In Again
+                </Link>
+              )}
+            </div>
+          )}
+
+          {/* Bottom Output Terminal & Test Cases */}
+          <div className="flex h-[265px] shrink-0 flex-col border-t border-border-subtle bg-bg-secondary/95">
+            <div className="flex items-center justify-between border-b border-border-subtle px-4 py-2">
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setBottomTab('console')}
+                  className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition ${
+                    bottomTab === 'console'
+                      ? 'bg-indigo-500/20 text-indigo-200'
+                      : 'text-text-muted hover:text-text-primary'
+                  }`}
+                >
+                  {isHtmlPreview ? (
+                    <Eye className="h-3.5 w-3.5" />
+                  ) : (
+                    <Terminal className="h-3.5 w-3.5" />
+                  )}
+                  {isHtmlPreview ? 'Live Preview & Console' : 'Output Terminal'}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setBottomTab('tests')}
+                  className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition ${
+                    bottomTab === 'tests'
+                      ? 'bg-indigo-500/20 text-indigo-200'
+                      : 'text-text-muted hover:text-text-primary'
+                  }`}
+                >
+                  <FlaskConical className="h-3.5 w-3.5" />
+                  Test Cases
+                  {result?.testResults ? (
+                    <span
+                      className={`rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${
+                        testSummary.passed === testSummary.total
+                          ? 'bg-emerald-500/20 text-emerald-300'
+                          : 'bg-amber-500/20 text-amber-300'
+                      }`}
+                    >
+                      {testSummary.passed}/{testSummary.total}
+                    </span>
+                  ) : (
+                    <span className="text-[10px] text-text-muted">({testSummary.total})</span>
+                  )}
+                </button>
+              </div>
+
+              {result && (
+                <span className="font-mono text-[11px] text-text-muted">
+                  {result.runner} · {result.durationMs}ms
+                </span>
+              )}
+            </div>
+
+            <div className="min-h-0 flex-1 overflow-y-auto p-3 sm:p-4">
+              {bottomTab === 'console' ? (
+                <div className="space-y-3">
+                  {isHtmlPreview && (
+                    <div className="overflow-hidden rounded-lg border border-border-subtle bg-white">
+                      <iframe
+                        title="Sandboxed HTML Preview"
+                        sandbox=""
+                        srcDoc={htmlPreviewSrcDoc}
+                        className="h-44 w-full border-0"
+                      />
+                    </div>
+                  )}
+
+                  {!result ? (
+                    <p className="font-mono text-xs text-text-muted">
+                      Click <span className="text-indigo-300">Run Code</span> to execute your solution or <span className="text-emerald-300">Submit Code</span> to evaluate test cases and record XP.
+                    </p>
+                  ) : (
+                    <>
+                      {result.stdout && (
+                        <pre className="whitespace-pre-wrap rounded-lg border border-border-subtle bg-bg-primary p-3 font-mono text-xs text-emerald-300">
+                          {result.stdout}
+                        </pre>
+                      )}
+                      {result.stderr && (
+                        <pre className="whitespace-pre-wrap rounded-lg border border-rose-500/35 bg-rose-500/10 p-3 font-mono text-xs text-rose-300">
+                          {result.stderr}
+                        </pre>
+                      )}
+                      {result.sqlRows && result.sqlRows.length > 0 && (
+                        <div className="overflow-x-auto rounded-lg border border-border-subtle bg-bg-primary p-2">
+                          <table className="w-full text-left font-mono text-xs">
+                            <thead>
+                              <tr className="border-b border-border-subtle text-indigo-300">
+                                {result.sqlRows[0].columns.map((col) => (
+                                  <th key={col} className="px-2 py-1">
+                                    {col}
+                                  </th>
+                                ))}
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {result.sqlRows[0].values.slice(0, 12).map((row, rIdx) => (
+                                <tr key={rIdx} className="border-b border-border-subtle/50">
+                                  {row.map((val, cIdx) => (
+                                    <td key={cIdx} className="px-2 py-1 text-text-secondary">
+                                      {String(val)}
+                                    </td>
+                                  ))}
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      )}
+                      {!result.stdout && !result.stderr && !isHtmlPreview && (
+                        <p className="font-mono text-xs text-text-muted">
+                          (Program finished with no stdout output)
+                        </p>
+                      )}
+                    </>
+                  )}
+                </div>
+              ) : (
+                <div className="space-y-2">
+                  {testCases.map((tc, idx) => {
+                    const tr = result?.testResults?.[idx];
+                    return (
+                      <div
+                        key={tc.id}
+                        className={`rounded-lg border px-3 py-2 text-xs ${
+                          tr
+                            ? tr.passed
+                              ? 'border-emerald-500/30 bg-emerald-500/10'
+                              : 'border-rose-500/30 bg-rose-500/10'
+                            : 'border-border-subtle bg-bg-primary'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-medium text-text-primary">{tc.label}</span>
+                          {tr ? (
+                            tr.passed ? (
+                              <span className="inline-flex items-center gap-1 font-semibold text-emerald-300">
+                                <CheckCircle2 className="h-3.5 w-3.5" /> Passed
+                              </span>
+                            ) : (
+                              <span className="inline-flex items-center gap-1 font-semibold text-rose-300">
+                                <XCircle className="h-3.5 w-3.5" /> Failed
+                              </span>
+                            )
+                          ) : (
+                            <span className="text-[11px] text-text-muted">Pending</span>
+                          )}
+                        </div>
+                        {tr && !tr.passed && (
+                          <div className="mt-1.5 space-y-0.5 font-mono text-[11px] text-text-secondary">
+                            {tr.expected && (
+                              <p>
+                                <span className="text-text-muted">Expected:</span> {tr.expected}
+                              </p>
+                            )}
+                            {tr.actual && (
+                              <p>
+                                <span className="text-text-muted">Actual:</span> {tr.actual}
+                              </p>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+}
