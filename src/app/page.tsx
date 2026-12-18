@@ -2,15 +2,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import {
   ArrowRight,
-  Award,
-  BookOpen,
-  Bot,
-  CheckCircle2,
-  Code2,
-  Compass,
   Flame,
-  FolderGit2,
-  ShieldCheck,
   Sparkles,
   Terminal,
 } from 'lucide-react';
@@ -164,122 +156,6 @@ print("Match:", cosine_similarity([1, 2], [2, 4]))`}</code>
               </div>
             </div>
           </div>
-        </div>
-      </section>
-
-      {/* Core Pillars */}
-      <section className="border-t border-border-subtle bg-bg-secondary/40 py-16">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <div className="max-w-2xl">
-            <h2 className="font-display text-2xl font-bold sm:text-3xl">
-              An interactive digital academy built for genuine mastery
-            </h2>
-            <p className="mt-2 text-sm text-text-secondary sm:text-base">
-              Every module pairs short explanations with runnable code, automated test verification,
-              and honest progress tracking.
-            </p>
-          </div>
-
-          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {[
-              {
-                icon: Compass,
-                title: '10-Topic Diagnostic & Roadmap',
-                desc: 'Start with a transparent skill assessment covering logic, loops, DSA, SQL, Web, and AI—then follow a tailored roadmap.',
-              },
-              {
-                icon: Code2,
-                title: 'Real In-Browser Code Execution',
-                desc: 'Python (Pyodide WebAssembly), JavaScript Workers, SQLite WASM, and sandboxed HTML/CSS run right in your browser.',
-              },
-              {
-                icon: Bot,
-                title: 'Context-Aware AI Mentor',
-                desc: 'Get hints before spoilers, compiler error explanations, and multilingual study help when configured on the server.',
-              },
-              {
-                icon: FolderGit2,
-                title: 'Project Studio Portfolio',
-                desc: 'Ship 13 guided projects from a Portfolio Website and Student Manager to a RAG Pipeline and Tool-Calling Agent.',
-              },
-              {
-                icon: Award,
-                title: 'Verifiable PDF Certificates',
-                desc: 'Earn downloadable PDF certificates with unique verification IDs after passing 100% of a published course.',
-              },
-              {
-                icon: ShieldCheck,
-                title: 'Privacy & RLS First',
-                desc: 'Student profiles, roll numbers, and learning records are protected by Firebase Authentication and Firestore Security Rules.',
-              },
-            ].map((card) => (
-              <div
-                key={card.title}
-                className="rounded-2xl border border-border-subtle bg-bg-secondary p-6 transition hover:border-border-strong"
-              >
-                <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-500/15 text-indigo-400">
-                  <card.icon className="h-5 w-5" />
-                </div>
-                <h3 className="mt-4 font-display text-lg font-semibold">{card.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-text-secondary">{card.desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Published Tracks Preview */}
-      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <h2 className="font-display text-2xl font-bold sm:text-3xl">
-              Published Interactive Courses Ready Today
-            </h2>
-            <p className="mt-1 text-sm text-text-secondary">
-              Additional tracks across C, C++, Java, React, Deep Learning, and Cloud are mapped in
-              our full catalog with transparent development status.
-            </p>
-          </div>
-          <Link
-            href="/courses"
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-indigo-400 hover:text-indigo-300"
-          >
-            View full catalog <ArrowRight className="h-4 w-4" />
-          </Link>
-        </div>
-
-        <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {publishedCourses.map((course) => (
-            <Link
-              key={course.slug}
-              href={`/courses/${course.slug}`}
-              className="group flex flex-col justify-between rounded-2xl border border-border-subtle bg-bg-secondary p-5 transition hover:border-border-strong"
-            >
-              <div>
-                <div className="flex items-center justify-between gap-2">
-                  <span className="rounded-lg bg-indigo-500/15 px-2.5 py-1 text-xs font-medium text-indigo-300">
-                    {course.category}
-                  </span>
-                  <span className="font-mono text-xs capitalize text-text-muted">
-                    {course.difficulty}
-                  </span>
-                </div>
-                <h3 className="mt-3 font-display text-lg font-semibold group-hover:text-indigo-400">
-                  {course.title}
-                </h3>
-                <p className="mt-1.5 text-sm text-text-secondary">{course.subtitle}</p>
-              </div>
-              <div className="mt-5 flex items-center justify-between border-t border-border-subtle pt-3 text-xs text-text-muted">
-                <span className="inline-flex items-center gap-1">
-                  <BookOpen className="h-3.5 w-3.5" />
-                  {course.lessons.length} interactive lessons
-                </span>
-                <span className="inline-flex items-center gap-1 text-emerald-400">
-                  <CheckCircle2 className="h-3.5 w-3.5" />+{course.xp_reward} XP
-                </span>
-              </div>
-            </Link>
-          ))}
         </div>
       </section>
 
