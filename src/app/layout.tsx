@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
-import { Inter, JetBrains_Mono, Space_Grotesk } from 'next/font/google';
+import { Inter, JetBrains_Mono, Plus_Jakarta_Sans } from 'next/font/google';
 import './globals.css';
-import { DotWaveBackground } from '@/components/theme/DotWaveBackground';
 import { ThemeProvider } from '@/components/theme/ThemeProvider';
 
 const sans = Inter({
@@ -10,9 +9,9 @@ const sans = Inter({
   variable: '--font-sans',
 });
 
-const display = Space_Grotesk({
+const display = Plus_Jakarta_Sans({
   subsets: ['latin'],
-  weight: ['600', '700'],
+  weight: ['500', '600', '700'],
   variable: '--font-display',
 });
 
@@ -23,9 +22,9 @@ const mono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'ASIST — Guided labs | Interactive Coding & AI Learning Platform',
+  title: 'Amrita Sai — Student Coding and Programming Learning Platform',
   description:
-    'Gamified, practice-first guided labs for Amrita Sai Institute of Science & Technology students. Learn Python, Web Development, SQL, Data Science, and AI Engineering through real code execution.',
+    'A structured, hands-on academic coding platform designed to help students learn programming fundamentals, practise real code, solve problems, and build practical projects.',
 };
 
 export default function RootLayout({
@@ -36,15 +35,12 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      data-theme="dark"
+      data-theme="light"
       className={`${sans.variable} ${display.variable} ${mono.variable}`}
       suppressHydrationWarning
     >
       <body className="min-h-screen font-sans antialiased">
-        <ThemeProvider>
-          <DotWaveBackground />
-          <div className="relative z-10 min-h-screen">{children}</div>
-        </ThemeProvider>
+        <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>
   );

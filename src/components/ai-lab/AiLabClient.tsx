@@ -79,17 +79,14 @@ export function AiLabClient({ aiConfigured }: { aiConfigured: boolean }) {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-2xl border border-border-subtle bg-bg-secondary p-6">
+      <div className="rounded-xl border border-border-subtle bg-bg-secondary p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-violet-400">
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#123B2A] dark:text-[#4ADE80]">
               <Sparkles className="h-3.5 w-3.5" /> Interactive AI Engineering Lab
             </span>
-            <h1 className="mt-1 font-sans text-2xl font-bold text-text-primary sm:text-[32px] sm:leading-tight">
-              Explore Prompts, RAG Retrieval &amp;{' '}
-              <span className="bg-gradient-to-r from-[#A855F7] via-[#8B5CF6] to-[#06B6D4] bg-clip-text text-transparent">
-                Safe AI Agents
-              </span>
+            <h1 className="mt-1 font-display text-2xl font-bold text-[#123B2A] dark:text-text-primary sm:text-[32px] sm:leading-tight">
+              Explore Prompts, RAG Retrieval &amp; Safe AI Agents
             </h1>
             <p className="mt-1.5 font-sans text-base font-normal text-text-secondary sm:text-[17px]">
               Hands-on interactive simulations built to teach core AI engineering mechanics—working
@@ -97,10 +94,10 @@ export function AiLabClient({ aiConfigured }: { aiConfigured: boolean }) {
             </p>
           </div>
           <span
-            className={`rounded-full px-3 py-1 text-xs font-semibold ${
+            className={`rounded-md px-3 py-1 text-xs font-semibold ${
               aiConfigured
-                ? 'bg-emerald-500/15 text-emerald-400'
-                : 'bg-amber-500/15 text-amber-300'
+                ? 'border border-[#287D46]/30 bg-[#EAF2EC] text-[#123B2A] dark:bg-emerald-500/15 dark:text-emerald-300'
+                : 'border border-[#B68A45]/35 bg-[#FEF7E6] text-[#9A6700] dark:bg-amber-500/15 dark:text-amber-300'
             }`}
           >
             {aiConfigured ? 'Live Gemini Mentor Connected' : 'Offline Deterministic Lab Mode'}
@@ -110,10 +107,10 @@ export function AiLabClient({ aiConfigured }: { aiConfigured: boolean }) {
 
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Lab 1: RAG Cosine Similarity Explorer */}
-        <div className="rounded-2xl border border-border-subtle bg-bg-secondary p-5 lg:col-span-7">
+        <div className="rounded-xl border border-border-subtle bg-bg-secondary p-5 lg:col-span-7">
           <div className="flex items-center gap-2">
-            <Database className="h-4 w-4 text-cyan-400" />
-            <h2 className="font-display text-lg font-semibold">
+            <Database className="h-4 w-4 text-[#123B2A] dark:text-[#4ADE80]" />
+            <h2 className="font-display text-lg font-semibold text-text-primary">
               Lab 1: RAG Similarity Search Inspector
             </h2>
           </div>
@@ -127,16 +124,16 @@ export function AiLabClient({ aiConfigured }: { aiConfigured: boolean }) {
             value={ragQuery}
             onChange={(e) => setRagQuery(e.target.value)}
             aria-label="RAG similarity search query"
-            className="mt-3 w-full rounded-xl border border-border-subtle bg-bg-primary px-3.5 py-2.5 text-sm text-text-primary focus:border-brand-indigo focus:outline-none"
+            className="mt-3 w-full rounded-lg border border-border-subtle bg-bg-primary px-3.5 py-2.5 text-sm text-text-primary focus:border-[#1769AA] focus:outline-none"
           />
 
           <div className="mt-4 space-y-2.5">
             {rankedChunks.map((chunk, idx) => (
               <div
                 key={chunk.id}
-                className={`rounded-xl border p-3.5 ${
+                className={`rounded-lg border p-3.5 ${
                   idx === 0 && chunk.score > 0
-                    ? 'border-cyan-500/40 bg-cyan-500/10'
+                    ? 'border-[#287D46]/40 bg-[#EAF2EC] dark:border-emerald-500/40 dark:bg-emerald-500/10'
                     : 'border-border-subtle bg-bg-primary'
                 }`}
               >
@@ -144,7 +141,7 @@ export function AiLabClient({ aiConfigured }: { aiConfigured: boolean }) {
                   <span className="text-xs font-semibold text-text-primary">
                     #{idx + 1} • {chunk.title}
                   </span>
-                  <span className="rounded bg-bg-elevated px-2 py-0.5 font-mono text-xs text-cyan-300">
+                  <span className="rounded border border-border-subtle bg-bg-elevated px-2 py-0.5 font-mono text-xs font-semibold text-[#123B2A] dark:text-[#4ADE80]">
                     cos = {chunk.score}
                   </span>
                 </div>
@@ -156,15 +153,15 @@ export function AiLabClient({ aiConfigured }: { aiConfigured: boolean }) {
 
         {/* Lab 2: Prompt Architecture & Agent Guardrails */}
         <div className="space-y-5 lg:col-span-5">
-          <div className="rounded-2xl border border-border-subtle bg-bg-secondary p-5">
+          <div className="rounded-xl border border-border-subtle bg-bg-secondary p-5">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Cpu className="h-4 w-4 text-indigo-400" />
-                <h2 className="font-display text-base font-semibold">
+                <Cpu className="h-4 w-4 text-[#245FA6]" />
+                <h2 className="font-display text-base font-semibold text-text-primary">
                   Lab 2: Prompt & Token Estimator
                 </h2>
               </div>
-              <span className="font-mono text-xs text-indigo-300">~{tokenEstimate} tokens</span>
+              <span className="font-mono text-xs font-semibold text-[#245FA6] dark:text-[#60A5FA]">~{tokenEstimate} tokens</span>
             </div>
 
             <div className="mt-3 space-y-2.5">
@@ -175,7 +172,7 @@ export function AiLabClient({ aiConfigured }: { aiConfigured: boolean }) {
                 rows={2}
                 value={systemRole}
                 onChange={(e) => setSystemRole(e.target.value)}
-                className="w-full rounded-xl border border-border-subtle bg-bg-primary p-2.5 text-xs text-text-primary"
+                className="w-full rounded-lg border border-border-subtle bg-bg-primary p-2.5 text-xs text-text-primary"
               />
               <label className="block text-[11px] font-semibold uppercase text-text-muted">
                 User Prompt
@@ -184,15 +181,15 @@ export function AiLabClient({ aiConfigured }: { aiConfigured: boolean }) {
                 rows={2}
                 value={userPrompt}
                 onChange={(e) => setUserPrompt(e.target.value)}
-                className="w-full rounded-xl border border-border-subtle bg-bg-primary p-2.5 text-xs text-text-primary"
+                className="w-full rounded-lg border border-border-subtle bg-bg-primary p-2.5 text-xs text-text-primary"
               />
             </div>
           </div>
 
-          <div className="rounded-2xl border border-border-subtle bg-bg-secondary p-5">
+          <div className="rounded-xl border border-border-subtle bg-bg-secondary p-5">
             <div className="flex items-center gap-2">
-              <Bot className="h-4 w-4 text-emerald-400" />
-              <h2 className="font-display text-base font-semibold">
+              <Bot className="h-4 w-4 text-[#287D46]" />
+              <h2 className="font-display text-base font-semibold text-text-primary">
                 Lab 3: Agent Tool-Call Allowlist Check
               </h2>
             </div>
@@ -201,7 +198,7 @@ export function AiLabClient({ aiConfigured }: { aiConfigured: boolean }) {
                 aria-label="Select tool call"
                 value={selectedTool}
                 onChange={(e) => setSelectedTool(e.target.value)}
-                className="rounded-xl border border-border-subtle bg-bg-primary px-3 py-2 text-xs text-text-primary"
+                className="rounded-lg border border-border-subtle bg-bg-primary px-3 py-2 text-xs text-text-primary"
               >
                 <option value="search_curriculum">search_curriculum (Allowed)</option>
                 <option value="run_unit_check">run_unit_check (Allowed)</option>
@@ -214,14 +211,14 @@ export function AiLabClient({ aiConfigured }: { aiConfigured: boolean }) {
                 value={toolArg}
                 onChange={(e) => setToolArg(e.target.value)}
                 aria-label="Tool argument"
-                className="rounded-xl border border-border-subtle bg-bg-primary px-3 py-2 font-mono text-xs text-text-primary"
+                className="rounded-lg border border-border-subtle bg-bg-primary px-3 py-2 font-mono text-xs text-text-primary"
               />
             </div>
             <div
-              className={`mt-3 flex items-start gap-2 rounded-xl border p-3 text-xs ${
+              className={`mt-3 flex items-start gap-2 rounded-lg border p-3 text-xs ${
                 toolAllowed
-                  ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
-                  : 'border-rose-500/30 bg-rose-500/10 text-rose-300'
+                  ? 'border-[#287D46]/30 bg-[#EAF2EC] text-[#123B2A] dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300'
+                  : 'border-[#B42318]/30 bg-[#FEECEC] text-[#B42318] dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300'
               }`}
             >
               {toolAllowed ? (

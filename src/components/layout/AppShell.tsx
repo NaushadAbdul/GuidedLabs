@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
   BookOpen,
+  Compass,
   Flame,
   FolderGit2,
   LayoutDashboard,
@@ -22,7 +23,6 @@ import {
   Zap,
 } from 'lucide-react';
 import { AcademyLogo, StudentPixelAvatar } from '@/components/brand/AcademyLogo';
-import { AIBrainParticleBackground } from '@/components/hero/AIBrainParticleBackground';
 import { useTheme } from '@/components/theme/ThemeProvider';
 import { MAIN_NAV_ITEMS } from '@/lib/constants/academy';
 import { getFirebaseAuth } from '@/lib/firebase/client';
@@ -33,8 +33,9 @@ const ICON_MAP = {
   Route,
   BookOpen,
   Terminal,
-  Sparkles,
+  Compass,
   FolderGit2,
+  Sparkles,
   Trophy,
   User,
 } as const;
@@ -82,34 +83,25 @@ export function AppShell({
   };
 
   return (
-    <div
-      className={`relative min-h-screen text-text-primary ${
-        theme === 'dark'
-          ? 'bg-gradient-to-br from-[#05091E] via-[#061518] to-[#061A12]'
-          : 'bg-slate-50'
-      }`}
-    >
-      {theme === 'dark' && <AIBrainParticleBackground fixed subtle />}
-
-      <div className="relative z-10 min-h-screen">
+    <div className="min-h-screen bg-bg-primary text-text-primary">
       {!backendConfigured && (
         <div
           role="status"
-          className="border-b border-amber-500/30 bg-amber-500/10 px-4 py-2 text-center text-xs font-medium text-amber-300"
+          className="border-b border-[#9A6700]/30 bg-[#FEF7E6] px-4 py-2 text-center text-xs font-medium text-[#9A6700]"
         >
           Setup Notice: Firebase Admin SDK credentials are not configured in <code>.env.local</code>.
           Catalog browsing and local code sandboxes work; server-verified auth and cloud progress require Firebase Admin keys.
         </div>
       )}
 
-      {/* Top Header */}
-      <header className="sticky top-0 z-40 border-b border-white/10 bg-[#05091E]/90 backdrop-blur-md">
+      {/* Official Academic Top Header */}
+      <header className="sticky top-0 z-40 border-b border-border-subtle bg-bg-secondary">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => setMobileOpen((v) => !v)}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border-subtle bg-bg-elevated text-text-secondary hover:text-text-primary lg:hidden"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border-subtle bg-bg-primary text-text-primary hover:bg-bg-elevated lg:hidden"
               aria-label="Toggle navigation menu"
               aria-expanded={mobileOpen}
             >
@@ -120,20 +112,19 @@ export function AppShell({
             </Link>
           </div>
 
-          {/* Persistent Learning Progress & Continue Learning */}
           <div className="flex items-center gap-2.5 sm:gap-3">
             {userSummary ? (
               <>
                 <div
-                  className="hidden items-center gap-3 rounded-xl border border-border-subtle bg-bg-elevated px-3 py-1.5 md:flex"
+                  className="hidden items-center gap-3 rounded-lg border border-border-subtle bg-bg-primary px-3 py-1.5 md:flex"
                   title={`Level ${userSummary.level}: ${userSummary.levelTitle}`}
                 >
-                  <div className="flex items-center gap-1.5 text-xs font-semibold text-indigo-400">
-                    <Zap className="h-3.5 w-3.5" />
+                  <div className="flex items-center gap-1.5 text-xs font-semibold text-[#123B2A] dark:text-[#EAF2EC]">
+                    <Zap className="h-3.5 w-3.5 text-[#B68A45]" />
                     <span>{userSummary.totalXp} XP</span>
                   </div>
                   <div className="h-3.5 w-px bg-border-subtle" />
-                  <div className="flex items-center gap-1 text-xs font-semibold text-amber-400">
+                  <div className="flex items-center gap-1 text-xs font-semibold text-[#9A6700] dark:text-amber-300">
                     <Flame className="h-3.5 w-3.5" />
                     <span>{userSummary.currentStreak}d</span>
                   </div>
@@ -142,9 +133,9 @@ export function AppShell({
                     <span className="text-[11px] font-medium text-text-muted">
                       Lv.{userSummary.level}
                     </span>
-                    <div className="h-1.5 w-16 overflow-hidden rounded-full bg-bg-subtle">
+                    <div className="h-1.5 w-16 overflow-hidden rounded-full bg-border-subtle">
                       <div
-                        className="h-full rounded-full bg-gradient-to-r from-brand-indigo to-brand-violet transition-all duration-500"
+                        className="h-full rounded-full bg-[#123B2A] transition-all duration-300 dark:bg-[#287D46]"
                         style={{ width: `${userSummary.progressPercent}%` }}
                       />
                     </div>
@@ -153,7 +144,7 @@ export function AppShell({
 
                 <Link
                   href={userSummary.continueHref}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#6C5CE7] px-3.5 py-2 font-sans text-[15px] font-semibold text-white shadow-glow transition hover:bg-[#5B4BD5]"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#123B2A] px-3.5 py-2 font-sans text-sm font-semibold text-white transition hover:bg-[#0D2E21]"
                 >
                   <Play className="h-3.5 w-3.5 fill-current" />
                   <span className="hidden sm:inline">{userSummary.continueLabel}</span>
@@ -161,30 +152,30 @@ export function AppShell({
                 </Link>
               </>
             ) : (
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2.5">
                 <Link
                   href="/courses"
-                  className="hidden rounded-xl px-3 py-2 font-sans text-[15px] font-medium text-text-nav hover:text-white sm:inline-flex"
+                  className="hidden rounded-lg px-3 py-2 text-sm font-medium text-text-nav hover:bg-bg-elevated sm:inline-flex"
                 >
-                  Explore Courses
+                  Courses
                 </Link>
                 <Link
                   href="/playground"
-                  className="hidden rounded-xl px-3 py-2 font-sans text-[15px] font-medium text-text-nav hover:text-white sm:inline-flex"
+                  className="hidden rounded-lg px-3 py-2 text-sm font-medium text-text-nav hover:bg-bg-elevated sm:inline-flex"
                 >
                   Playground
                 </Link>
                 <Link
                   href="/login"
-                  className="rounded-xl border border-white/15 bg-white/5 px-3.5 py-2 font-sans text-[15px] font-semibold text-white hover:border-white/35"
+                  className="rounded-lg border border-border-subtle bg-bg-secondary px-3.5 py-2 text-sm font-medium text-text-primary hover:bg-bg-elevated"
                 >
-                  Log in
+                  Sign In
                 </Link>
                 <Link
                   href="/register"
-                  className="rounded-xl bg-[#6C5CE7] px-3.5 py-2 font-sans text-[15px] font-semibold text-white shadow-glow hover:bg-[#5B4BD5]"
+                  className="rounded-lg bg-[#123B2A] px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-[#0D2E21]"
                 >
-                  Join Free
+                  Create Account
                 </Link>
               </div>
             )}
@@ -192,7 +183,7 @@ export function AppShell({
             <button
               type="button"
               onClick={toggleTheme}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-border-subtle bg-bg-elevated text-text-secondary transition hover:border-border-strong hover:text-text-primary"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border-subtle bg-bg-primary text-text-secondary transition hover:border-border-strong hover:text-text-primary"
               aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
               title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
             >
@@ -203,10 +194,10 @@ export function AppShell({
       </header>
 
       <div className="mx-auto flex max-w-7xl">
-        {/* Desktop Sidebar (when logged in or browsing app) */}
-        <aside className="hidden w-64 shrink-0 border-r border-white/10 bg-[#05091E]/75 px-3 py-6 backdrop-blur-md lg:block">
+        {/* Desktop Academic Sidebar */}
+        <aside className="hidden w-64 shrink-0 border-r border-border-subtle bg-bg-secondary px-3.5 py-6 lg:block">
           {userSummary && (
-            <div className="mb-5 rounded-2xl border border-border-subtle bg-bg-elevated p-3.5">
+            <div className="mb-5 rounded-xl border border-border-subtle bg-bg-primary p-3.5">
               <div className="flex items-center gap-3">
                 <StudentPixelAvatar
                   seed={userSummary.avatarSeed}
@@ -222,9 +213,11 @@ export function AppShell({
                   </p>
                 </div>
               </div>
-              <div className="mt-3 flex items-center justify-between text-[11px] text-text-muted">
+              <div className="mt-3 flex items-center justify-between border-t border-border-subtle pt-2 text-[11px] text-text-muted">
                 <span>{userSummary.levelTitle}</span>
-                <span className="font-mono text-indigo-400">Lv.{userSummary.level}</span>
+                <span className="font-mono font-semibold text-[#123B2A] dark:text-emerald-300">
+                  Lv.{userSummary.level}
+                </span>
               </div>
             </div>
           )}
@@ -239,10 +232,10 @@ export function AppShell({
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`flex items-center gap-3 rounded-xl px-3 py-2.5 font-sans text-[15px] font-medium transition ${
+                  className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-[14.5px] font-medium transition ${
                     active
-                      ? 'bg-[#6C5CE7] text-white shadow-glow'
-                      : 'text-text-nav hover:bg-white/10 hover:text-white'
+                      ? 'bg-[#123B2A] text-white'
+                      : 'text-text-primary hover:bg-bg-elevated hover:text-text-heading'
                   }`}
                 >
                   <Icon className="h-4 w-4 shrink-0" />
@@ -258,7 +251,7 @@ export function AppShell({
                 type="button"
                 onClick={handleLogout}
                 disabled={loggingOut}
-                className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-text-muted transition hover:bg-rose-500/10 hover:text-rose-400"
+                className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-text-secondary transition hover:bg-[#FEECEC] hover:text-[#B42318]"
               >
                 <LogOut className="h-4 w-4" />
                 <span>{loggingOut ? 'Signing out...' : 'Sign out'}</span>
@@ -271,7 +264,7 @@ export function AppShell({
         {mobileOpen && (
           <div className="fixed inset-0 z-50 flex lg:hidden">
             <div
-              className="fixed inset-0 bg-black/60 backdrop-blur-sm"
+              className="fixed inset-0 bg-[#0D2E21]/40 backdrop-blur-[1px]"
               onClick={() => setMobileOpen(false)}
             />
             <div className="relative z-10 flex w-72 flex-col border-r border-border-subtle bg-bg-secondary p-4">
@@ -289,16 +282,18 @@ export function AppShell({
               <nav className="flex-1 space-y-1">
                 {MAIN_NAV_ITEMS.map((item) => {
                   const Icon = ICON_MAP[item.icon];
-                  const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+                  const active =
+                    pathname === item.href ||
+                    (item.href !== '/dashboard' && pathname.startsWith(`${item.href}/`));
                   return (
                     <Link
                       key={item.href}
                       href={item.href}
                       onClick={() => setMobileOpen(false)}
-                      className={`flex items-center gap-3 rounded-xl px-3 py-2.5 font-sans text-[15px] font-medium ${
+                      className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium ${
                         active
-                          ? 'bg-indigo-500/15 text-indigo-400'
-                          : 'text-text-nav hover:bg-bg-elevated'
+                          ? 'bg-[#123B2A] text-white'
+                          : 'text-text-primary hover:bg-bg-elevated'
                       }`}
                     >
                       <Icon className="h-4 w-4" />
@@ -311,7 +306,7 @@ export function AppShell({
                 <button
                   type="button"
                   onClick={handleLogout}
-                  className="mt-4 flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-rose-400 hover:bg-rose-500/10"
+                  className="mt-4 flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-[#B42318] hover:bg-[#FEECEC]"
                 >
                   <LogOut className="h-4 w-4" />
                   <span>Sign out</span>
@@ -323,7 +318,6 @@ export function AppShell({
 
         {/* Main Content */}
         <main className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8">{children}</main>
-      </div>
       </div>
     </div>
   );

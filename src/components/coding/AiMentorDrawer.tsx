@@ -83,14 +83,14 @@ export function AiMentorDrawer({
   };
 
   return (
-    <div className="rounded-2xl border border-border-subtle bg-bg-secondary p-4">
+    <div className="rounded-xl border border-border-subtle bg-bg-secondary p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-violet-500/15 text-violet-400">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#EAF2EC] text-[#123B2A] dark:bg-emerald-500/15 dark:text-emerald-300">
             <Bot className="h-4 w-4" />
           </div>
           <div>
-            <h3 className="font-display text-sm font-semibold">AI Learning Mentor</h3>
+            <h3 className="font-display text-sm font-semibold text-text-primary">AI Learning Mentor</h3>
             <p className="text-[11px] text-text-muted">
               Context-aware hints, debugging & explanations
             </p>
@@ -131,7 +131,7 @@ export function AiMentorDrawer({
             }}
             className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition ${
               action === btn.id
-                ? 'border-violet-500/50 bg-violet-500/15 text-violet-300'
+                ? 'border-[#123B2A] bg-[#EAF2EC] text-[#123B2A] dark:border-emerald-500/40 dark:bg-emerald-500/15 dark:text-emerald-300'
                 : 'border-border-subtle bg-bg-elevated text-text-secondary hover:text-text-primary'
             }`}
           >
@@ -153,12 +153,12 @@ export function AiMentorDrawer({
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
           placeholder="Ask about your code, error, or concept..."
-          className="flex-1 rounded-xl border border-border-subtle bg-bg-primary px-3 py-2 text-xs text-text-primary placeholder:text-text-muted focus:border-brand-violet focus:outline-none"
+          className="flex-1 rounded-lg border border-border-subtle bg-bg-primary px-3 py-2 text-xs text-text-primary placeholder:text-text-muted focus:border-[#1769AA] focus:outline-none"
         />
         <button
           type="submit"
           disabled={loading}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-violet-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-violet-500 disabled:opacity-50"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-[#123B2A] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#0D2E21] disabled:opacity-50"
         >
           {loading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}
           <span>Ask</span>
@@ -166,14 +166,14 @@ export function AiMentorDrawer({
       </form>
 
       {errMsg && (
-        <div className="mt-3 rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-300">
+        <div className="mt-3 rounded-lg border border-[#B42318]/25 bg-[#FEECEC] p-3 text-xs text-[#B42318] dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300">
           {errMsg}
         </div>
       )}
 
       {response && (
-        <div className="mt-3 rounded-xl border border-border-subtle bg-bg-primary p-3.5 text-xs leading-relaxed text-text-secondary">
-          <div className="mb-2 flex items-center gap-1.5 text-[11px] font-medium text-violet-400">
+        <div className="mt-3 rounded-lg border border-border-subtle bg-bg-primary p-3.5 text-xs leading-relaxed text-text-secondary">
+          <div className="mb-2 flex items-center gap-1.5 text-[11px] font-medium text-[#123B2A] dark:text-[#4ADE80]">
             <Sparkles className="h-3.5 w-3.5" />
             <span>{response.available ? 'AI Mentor Response' : 'Built-in Fallback Guidance'}</span>
           </div>

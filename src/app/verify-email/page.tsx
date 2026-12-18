@@ -80,13 +80,13 @@ function VerifyEmailInner() {
   };
 
   return (
-    <div className="min-h-screen bg-transparent px-4 py-12 text-text-primary">
-      <div className="mx-auto max-w-md rounded-2xl border border-border-subtle bg-bg-secondary p-6 shadow-card sm:p-8">
+    <div className="min-h-screen bg-bg-primary px-4 py-12 text-text-primary">
+      <div className="mx-auto max-w-md rounded-xl border border-border-subtle bg-bg-secondary p-6 shadow-card sm:p-8">
         <AcademyLogo size={34} />
-        <div className="mt-6 flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-500/15 text-indigo-400">
+        <div className="mt-6 flex h-12 w-12 items-center justify-center rounded-xl bg-[#EAF2EC] text-[#123B2A] dark:bg-emerald-500/15 dark:text-emerald-300">
           <Mail className="h-6 w-6" />
         </div>
-        <h1 className="mt-4 font-display text-2xl font-bold">Verify Your Email</h1>
+        <h1 className="mt-4 font-display text-2xl font-bold text-[#123B2A] dark:text-text-primary">Verify Your Email</h1>
         <p className="mt-2 text-sm leading-relaxed text-text-secondary">
           {email ? (
             <>
@@ -103,7 +103,7 @@ function VerifyEmailInner() {
             type="button"
             onClick={handleCheckVerified}
             disabled={checking}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-brand-indigo to-brand-violet px-4 py-2.5 text-sm font-semibold text-white shadow-glow disabled:opacity-50"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#123B2A] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#0D2E21] disabled:opacity-50"
           >
             {checking ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
             {checking ? 'Checking verification...' : "I've Verified — Continue"}
@@ -113,7 +113,7 @@ function VerifyEmailInner() {
             type="button"
             onClick={handleResend}
             disabled={sending}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-border-strong bg-indigo-500/15 px-4 py-2.5 text-sm font-semibold text-indigo-300 hover:bg-indigo-500/25 disabled:opacity-50"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-border-subtle bg-[#EAF2EC] px-4 py-2.5 text-sm font-semibold text-[#123B2A] hover:bg-[#DCE9E0] disabled:opacity-50 dark:bg-emerald-500/15 dark:text-emerald-300"
           >
             <RefreshCw className={`h-4 w-4 ${sending ? 'animate-spin' : ''}`} />
             {sending ? 'Sending...' : 'Resend Verification Email'}
@@ -121,16 +121,16 @@ function VerifyEmailInner() {
         </div>
 
         {status && (
-          <div className="mt-4 flex items-start gap-2 rounded-xl border border-border-subtle bg-bg-elevated p-3 text-xs text-text-secondary">
-            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
+          <div className="mt-4 flex items-start gap-2 rounded-lg border border-border-subtle bg-bg-elevated p-3 text-xs text-text-secondary">
+            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#287D46]" />
             <span>{status}</span>
           </div>
         )}
 
         <div className="mt-6 border-t border-border-subtle pt-4 text-center text-xs text-text-muted">
           Already clicked the link?{' '}
-          <Link href="/login" className="font-semibold text-indigo-400 hover:underline">
-            Return to Log In
+          <Link href="/login" className="font-semibold text-[#123B2A] hover:underline dark:text-[#4ADE80]">
+            Return to Sign In
           </Link>
         </div>
       </div>

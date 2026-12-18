@@ -141,8 +141,8 @@ export function PlaygroundClient({
                 onClick={() => handleLanguageChange(spec.id)}
                 className={`rounded-lg border px-2.5 py-1 text-xs font-semibold transition ${
                   language === spec.id
-                    ? 'border-brand-indigo bg-indigo-500/20 text-indigo-300'
-                    : 'border-border-subtle bg-bg-primary text-text-secondary hover:text-text-primary'
+                    ? 'border-[#123B2A] bg-[#123B2A] text-white'
+                    : 'border-border-subtle bg-bg-primary text-text-primary hover:bg-bg-elevated'
                 }`}
               >
                 {spec.label}
@@ -172,7 +172,7 @@ export function PlaygroundClient({
             type="button"
             onClick={handleRun}
             disabled={running || isUnavailableRemote}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-brand-indigo to-brand-violet px-3.5 py-1.5 text-xs font-semibold text-white shadow-glow disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#123B2A] px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-[#0D2E21] disabled:opacity-50"
           >
             {running ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -221,14 +221,14 @@ export function PlaygroundClient({
             />
           </div>
 
-          <div className="mt-3 flex h-48 shrink-0 flex-col rounded-xl border border-border-subtle bg-bg-secondary p-3 lg:h-52">
-            <div className="flex shrink-0 items-center justify-between border-b border-border-subtle pb-2 text-[11px] font-semibold uppercase tracking-wider text-text-muted">
-              <span className="inline-flex items-center gap-1.5 text-emerald-400">
+          <div className="mt-3 flex h-48 shrink-0 flex-col rounded-lg border border-border-subtle bg-[#131C18] p-3 lg:h-52">
+            <div className="flex shrink-0 items-center justify-between border-b border-white/10 pb-2 text-[11px] font-semibold uppercase tracking-wider text-[#94A3B8]">
+              <span className="inline-flex items-center gap-1.5 text-[#4ADE80]">
                 <Terminal className="h-3.5 w-3.5" />
                 {language === 'html' ? 'Isolated Live Preview' : 'Terminal Output'}
               </span>
               {result && (
-                <span className="font-mono text-[10px] text-text-muted">
+                <span className="font-mono text-[10px] text-[#94A3B8]">
                   {result.runner} • {result.durationMs}ms
                 </span>
               )}
@@ -239,10 +239,10 @@ export function PlaygroundClient({
                 title="Playground HTML Preview"
                 sandbox="allow-scripts"
                 srcDoc={code}
-                className="mt-2 w-full flex-1 rounded-lg border border-border-subtle bg-white"
+                className="mt-2 w-full flex-1 rounded-md border border-white/10 bg-white"
               />
             ) : (
-              <pre className="mt-2 flex-1 overflow-auto font-mono text-xs leading-6 text-text-primary">
+              <pre className="mt-2 flex-1 overflow-auto font-mono text-xs leading-6 text-[#E2E8F0]">
                 {!result
                   ? '$ Ready. Type your code above and press Run Code (Ctrl/Cmd + Enter).'
                   : result.stderr

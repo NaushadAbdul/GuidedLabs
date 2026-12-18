@@ -143,14 +143,14 @@ function CompleteProfileForm() {
           </button>
         </div>
 
-        <div className="rounded-2xl border border-border-subtle bg-bg-secondary p-6 shadow-card sm:p-8">
-          <h1 className="font-display text-2xl font-bold">Complete Your Student Profile</h1>
+        <div className="rounded-xl border border-border-subtle bg-bg-secondary p-6 shadow-card sm:p-8">
+          <h1 className="font-display text-2xl font-bold text-[#123B2A] dark:text-text-primary">Complete Your Student Profile</h1>
           <p className="mt-1.5 text-sm text-text-secondary">
-            Your Google account is verified. Enter your Amrita Sai College details once to unlock your dashboard and courses.
+            Your Google account is verified. Enter your student details once to unlock your dashboard and courses.
           </p>
 
           {verifiedEmail && (
-            <div className="mt-4 flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs text-emerald-300">
+            <div className="mt-4 flex items-center gap-2 rounded-lg border border-[#287D46]/30 bg-[#EAF2EC] p-3 text-xs text-[#123B2A] dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300">
               <CheckCircle2 className="h-4 w-4 shrink-0" />
               <span>
                 Signed in as <strong>{verifiedEmail}</strong> (Google Verified)
@@ -158,8 +158,8 @@ function CompleteProfileForm() {
             </div>
           )}
 
-          <div className="mt-3 flex gap-2.5 rounded-xl border border-indigo-500/25 bg-indigo-500/10 p-3 text-xs text-indigo-200">
-            <Info className="mt-0.5 h-4 w-4 shrink-0 text-indigo-400" />
+          <div className="mt-3 flex gap-2.5 rounded-lg border border-[#245FA6]/25 bg-[#EAF1FB] p-3 text-xs text-[#245FA6] dark:border-blue-500/25 dark:bg-blue-500/10 dark:text-blue-200">
+            <Info className="mt-0.5 h-4 w-4 shrink-0" />
             <span>
               <strong>Verification Scope:</strong> Personal Google sign-in verifies your email ownership only and does not independently prove college enrollment.
             </span>
@@ -168,7 +168,7 @@ function CompleteProfileForm() {
           {error && (
             <div
               role="alert"
-              className="mt-4 flex items-start gap-2.5 rounded-xl border border-rose-500/30 bg-rose-500/10 p-3.5 text-sm text-rose-300"
+              className="mt-4 flex items-start gap-2.5 rounded-lg border border-[#B42318]/30 bg-[#FEECEC] p-3.5 text-sm text-[#B42318] dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300"
             >
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
               <span>{error}</span>
@@ -195,7 +195,7 @@ function CompleteProfileForm() {
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   placeholder="Enter your full name"
-                  className="mt-1.5 w-full rounded-xl border border-border-subtle bg-bg-primary px-3.5 py-2.5 text-sm text-text-primary focus:border-brand-indigo focus:outline-none"
+                  className="mt-1.5 w-full rounded-lg border border-border-subtle bg-bg-primary px-3.5 py-2.5 text-sm text-text-primary focus:border-[#1769AA] focus:outline-none"
                 />
               </div>
 
@@ -213,7 +213,7 @@ function CompleteProfileForm() {
                   value={rollNumber}
                   onChange={(e) => setRollNumber(e.target.value.toUpperCase())}
                   placeholder="e.g. 24AJ1A4263"
-                  className="mt-1.5 w-full rounded-xl border border-border-subtle bg-bg-primary px-3.5 py-2.5 font-mono text-sm uppercase text-text-primary focus:border-brand-indigo focus:outline-none"
+                  className="mt-1.5 w-full rounded-lg border border-border-subtle bg-bg-primary px-3.5 py-2.5 font-mono text-sm uppercase text-text-primary focus:border-[#1769AA] focus:outline-none"
                 />
               </div>
 
@@ -229,7 +229,7 @@ function CompleteProfileForm() {
                     id="googleBranch"
                     value={branch}
                     onChange={(e) => setBranch(e.target.value)}
-                    className="mt-1.5 w-full rounded-xl border border-border-subtle bg-bg-primary px-3.5 py-2.5 text-sm text-text-primary focus:border-brand-indigo focus:outline-none"
+                    className="mt-1.5 w-full rounded-lg border border-border-subtle bg-bg-primary px-3.5 py-2.5 text-sm text-text-primary focus:border-[#1769AA] focus:outline-none"
                   >
                     {COLLEGE_BRANCHES.map((b) => (
                       <option key={b} value={b}>
@@ -250,7 +250,7 @@ function CompleteProfileForm() {
                     id="googleYear"
                     value={yearOfStudy}
                     onChange={(e) => setYearOfStudy(Number(e.target.value))}
-                    className="mt-1.5 w-full rounded-xl border border-border-subtle bg-bg-primary px-3.5 py-2.5 text-sm text-text-primary focus:border-brand-indigo focus:outline-none"
+                    className="mt-1.5 w-full rounded-lg border border-border-subtle bg-bg-primary px-3.5 py-2.5 text-sm text-text-primary focus:border-[#1769AA] focus:outline-none"
                   >
                     {STUDY_YEARS.map((y) => (
                       <option key={y.value} value={y.value}>
@@ -264,7 +264,7 @@ function CompleteProfileForm() {
               <button
                 type="submit"
                 disabled={saving}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-brand-indigo to-brand-violet px-4 py-3 text-sm font-semibold text-white shadow-glow hover:opacity-95 disabled:opacity-60"
+                className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#123B2A] px-4 py-3 text-sm font-semibold text-white hover:bg-[#0D2E21] disabled:opacity-60"
               >
                 {saving ? (
                   <Loader2 className="h-4 w-4 animate-spin" />

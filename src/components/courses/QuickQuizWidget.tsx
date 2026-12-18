@@ -57,7 +57,7 @@ export function QuickQuizWidget({
         }
       }
     } catch {
-      // Quiz still shows instant local grading if offline/unauthenticated
+      // Instant client grading works offline
     } finally {
       setSaving(false);
     }
@@ -70,16 +70,16 @@ export function QuickQuizWidget({
   }
 
   return (
-    <div className="rounded-xl border border-indigo-500/30 bg-bg-primary p-4">
+    <div className="rounded-lg border border-border-subtle bg-bg-primary p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <HelpCircle className="h-4 w-4 text-indigo-400" />
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-indigo-300">
+          <HelpCircle className="h-4 w-4 text-text-heading" />
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-text-heading">
             Quick Understanding Quiz ({questions.length} Questions)
           </h3>
         </div>
         {bestScore !== null && (
-          <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-emerald-300">
+          <span className="rounded-md border border-[#287D46]/30 bg-bg-elevated px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#287D46]">
             Best Score: {bestScore}/{questions.length}
           </span>
         )}
@@ -118,12 +118,12 @@ export function QuickQuizWidget({
                       }
                       className={`rounded-lg border px-3 py-2 text-left text-xs transition-colors ${
                         showRight
-                          ? 'border-emerald-500/60 bg-emerald-500/15 text-emerald-200'
+                          ? 'border-[#287D46] bg-[#EAF2EC] font-medium text-[#123B2A]'
                           : showWrong
-                          ? 'border-rose-500/60 bg-rose-500/15 text-rose-200'
-                          : isPicked
-                          ? 'border-indigo-400 bg-indigo-500/20 text-indigo-100'
-                          : 'border-border-subtle bg-bg-primary text-text-secondary hover:border-indigo-400/50 hover:text-text-primary'
+                            ? 'border-[#B42318] bg-[#FEECEC] font-medium text-[#B42318]'
+                            : isPicked
+                              ? 'border-[#123B2A] bg-bg-elevated font-medium text-text-heading'
+                              : 'border-border-subtle bg-bg-primary text-text-secondary hover:border-border-strong hover:text-text-primary'
                       }`}
                     >
                       <span className="mr-1.5 font-mono text-[10px] opacity-75">
@@ -139,14 +139,14 @@ export function QuickQuizWidget({
                 <div
                   className={`mt-2.5 flex items-start gap-2 rounded-lg p-2.5 text-xs ${
                     isCorrect
-                      ? 'bg-emerald-500/10 text-emerald-200'
-                      : 'bg-amber-500/10 text-amber-200'
+                      ? 'bg-[#EAF2EC] text-[#123B2A]'
+                      : 'bg-[#FEF7E6] text-[#9A6700]'
                   }`}
                 >
                   {isCorrect ? (
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#287D46]" />
                   ) : (
-                    <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
+                    <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#9A6700]" />
                   )}
                   <p>{q.explanation}</p>
                 </div>
@@ -162,7 +162,7 @@ export function QuickQuizWidget({
             type="button"
             disabled={answeredCount < questions.length || saving}
             onClick={handleCheckQuiz}
-            className="btn-primary rounded-lg px-4 py-1.5 text-xs font-semibold disabled:opacity-50"
+            className="btn-primary rounded-lg px-4 py-2 text-xs font-semibold disabled:opacity-50"
           >
             {answeredCount < questions.length
               ? `Answer ${questions.length - answeredCount} more to grade`
@@ -182,7 +182,7 @@ export function QuickQuizWidget({
               Retake Quiz
             </button>
             {saveMessage && (
-              <span className="text-[11px] text-emerald-300">{saveMessage}</span>
+              <span className="text-[11px] font-medium text-[#287D46]">{saveMessage}</span>
             )}
           </div>
         )}

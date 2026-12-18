@@ -28,8 +28,8 @@ export default async function DashboardPage() {
   if (!isFirebaseConfigured() || !isFirebaseAdminConfigured()) {
     return (
       <AcademyPageFrame>
-        <div className="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-6">
-          <h1 className="font-display text-xl font-bold">Firebase Admin Setup Required</h1>
+        <div className="rounded-xl border border-[#9A6700]/30 bg-[#FEF7E6] p-6">
+          <h1 className="font-display text-xl font-bold text-[#9A6700]">Firebase Admin Setup Required</h1>
           <p className="mt-2 text-sm text-text-secondary">
             To enable server-verified student dashboards and Firestore persistence, add{' '}
             <code>FIREBASE_CLIENT_EMAIL</code> and <code>FIREBASE_PRIVATE_KEY</code> (or{' '}
@@ -38,7 +38,7 @@ export default async function DashboardPage() {
           <div className="mt-4 flex flex-wrap gap-3">
             <Link
               href="/courses"
-              className="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white"
+              className="rounded-lg bg-[#123B2A] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0D2E21]"
             >
               Browse Courses
             </Link>
@@ -68,32 +68,29 @@ export default async function DashboardPage() {
   return (
     <AcademyPageFrame>
       <div className="space-y-6">
-        {/* Student Identity Banner */}
-        <section className="rounded-2xl border border-white/10 bg-gradient-to-br from-[#070B24] via-[#071520] to-[#061A12] p-6 text-white shadow-xl backdrop-blur-md">
+        {/* Student Identity & Welcome Card */}
+        <section className="rounded-xl border border-border-subtle bg-bg-secondary p-6 shadow-card">
           <div className="flex flex-col justify-between gap-5 md:flex-row md:items-center">
             <div className="flex items-center gap-4">
               <StudentPixelAvatar
                 seed={profile.avatar_seed}
                 name={profile.full_name}
-                size={60}
+                size={56}
               />
               <div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <h1 className="font-sans text-2xl font-bold text-[#F8FAFC] sm:text-[32px] sm:leading-tight">
-                    Welcome back,{' '}
-                    <span className="bg-gradient-to-r from-[#A855F7] via-[#7C5CFF] to-[#06B6D4] bg-clip-text text-transparent">
-                      {profile.full_name}
-                    </span>
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <h1 className="font-display text-2xl font-bold text-text-heading sm:text-[32px] sm:leading-tight">
+                    Welcome back, {profile.full_name}
                   </h1>
-                  <span className="rounded-lg bg-[#6C5CE7]/25 px-2.5 py-0.5 font-mono text-xs font-semibold text-indigo-200">
+                  <span className="rounded-md border border-border-subtle bg-bg-elevated px-2.5 py-0.5 font-mono text-xs font-semibold text-text-heading">
                     {profile.roll_number}
                   </span>
                 </div>
-                <p className="mt-1.5 font-sans text-base font-normal text-[#C5D2D0] sm:text-[17px]">
-                  {profile.branch} • Year {profile.year_of_study}
+                <p className="mt-1 text-base font-normal text-text-secondary">
+                  Continue your learning journey and build your programming skills step by step.
                 </p>
-                <p className="mt-1 text-[13px] font-medium text-[#94A3B8]">
-                  Level {data.levelInfo.level} — {data.levelInfo.title}
+                <p className="mt-1 text-xs font-medium text-text-muted">
+                  {profile.branch} • Year {profile.year_of_study} • Level {data.levelInfo.level} ({data.levelInfo.title})
                 </p>
               </div>
             </div>
@@ -102,7 +99,7 @@ export default async function DashboardPage() {
               {!data.hasCompletedAssessment ? (
                 <Link
                   href="/assessment"
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#6C5CE7] px-5 py-3 text-sm font-semibold text-white shadow-glow hover:bg-[#5B4BD5]"
+                  className="inline-flex items-center gap-2 rounded-lg bg-[#123B2A] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#0D2E21]"
                 >
                   <Compass className="h-4 w-4" />
                   Take Initial Skill Assessment
@@ -111,7 +108,7 @@ export default async function DashboardPage() {
                 data.recommendedNextLesson && (
                   <Link
                     href={`/courses/${data.recommendedNextLesson.courseSlug}/lessons/${data.recommendedNextLesson.lessonSlug}`}
-                    className="inline-flex items-center gap-2 rounded-xl bg-[#6C5CE7] px-5 py-3 text-sm font-semibold text-white shadow-glow hover:bg-[#5B4BD5]"
+                    className="inline-flex items-center gap-2 rounded-lg bg-[#123B2A] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#0D2E21]"
                   >
                     <Play className="h-4 w-4 fill-current" />
                     Continue: {data.recommendedNextLesson.lessonTitle}
@@ -123,24 +120,23 @@ export default async function DashboardPage() {
 
           {/* Onboarding Alert for New Students */}
           {!data.hasCompletedAssessment && (
-            <div className="mt-5 flex flex-col justify-between gap-4 rounded-xl border border-indigo-400/35 bg-[#6C5CE7]/15 p-4 sm:flex-row sm:items-center">
+            <div className="mt-5 flex flex-col justify-between gap-4 rounded-lg border border-border-strong bg-bg-elevated p-4 sm:flex-row sm:items-center">
               <div className="flex items-start gap-3">
-                <Sparkles className="mt-0.5 h-5 w-5 shrink-0 text-indigo-300" />
+                <Sparkles className="mt-0.5 h-5 w-5 shrink-0 text-[#123B2A] dark:text-emerald-300" />
                 <div>
-                  <h2 className="text-sm font-semibold text-white">
-                    Welcome to ASIST Guided labs! Start with your diagnostic assessment.
+                  <h2 className="text-sm font-semibold text-text-heading">
+                    Start with your diagnostic assessment or pick a beginner course
                   </h2>
-                  <p className="mt-0.5 text-xs text-[#C5D2D0]">
-                    It takes ~5 minutes, works even if you have zero prior coding experience, and
-                    generates your personalized roadmap.
+                  <p className="mt-0.5 text-xs text-text-secondary">
+                    Takes ~5 minutes, works with zero prior coding background, and creates your personalized learning path.
                   </p>
                 </div>
               </div>
               <Link
                 href="/assessment"
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-[#6C5CE7] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#5B4BD5]"
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-[#123B2A] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#0D2E21]"
               >
-                Begin Onboarding <ArrowRight className="h-3.5 w-3.5" />
+                Begin Assessment <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>
           )}
@@ -148,17 +144,17 @@ export default async function DashboardPage() {
 
         {/* Core KPI Grid (All computed from real DB records) */}
         <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="rounded-2xl border border-border-subtle bg-bg-secondary p-4 shadow-sm backdrop-blur-md">
+          <div className="rounded-xl border border-border-subtle bg-bg-secondary p-4">
             <div className="flex items-center justify-between text-xs text-text-muted">
-              <span>Total XP & Level</span>
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#6C5CE7]/20 text-indigo-300">
+              <span>XP &amp; Academic Level</span>
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-bg-elevated text-[#123B2A] dark:text-emerald-300">
                 <Zap className="h-4 w-4" />
               </span>
             </div>
             <p className="mt-2 font-display text-2xl font-bold text-text-primary">{data.totalXp} XP</p>
             <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-bg-subtle">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-[#6C5CE7] to-[#06B6D4]"
+                className="h-full rounded-full bg-[#123B2A] dark:bg-[#287D46]"
                 style={{ width: `${data.levelInfo.progressPercent}%` }}
               />
             </div>
@@ -167,10 +163,10 @@ export default async function DashboardPage() {
             </p>
           </div>
 
-          <div className="rounded-2xl border border-border-subtle bg-bg-secondary p-4 shadow-sm backdrop-blur-md">
+          <div className="rounded-xl border border-border-subtle bg-bg-secondary p-4">
             <div className="flex items-center justify-between text-xs text-text-muted">
               <span>Learning Streak</span>
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-500/20 text-amber-400">
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#FEF7E6] text-[#9A6700]">
                 <Flame className="h-4 w-4" />
               </span>
             </div>
@@ -180,10 +176,10 @@ export default async function DashboardPage() {
             </p>
           </div>
 
-          <div className="rounded-2xl border border-border-subtle bg-bg-secondary p-4 shadow-sm backdrop-blur-md">
+          <div className="rounded-xl border border-border-subtle bg-bg-secondary p-4">
             <div className="flex items-center justify-between text-xs text-text-muted">
-              <span>Overall Curriculum Progress</span>
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/20 text-emerald-400">
+              <span>Curriculum Progress</span>
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-bg-elevated text-[#287D46]">
                 <BookOpen className="h-4 w-4" />
               </span>
             </div>
@@ -193,10 +189,10 @@ export default async function DashboardPage() {
             </p>
           </div>
 
-          <div className="rounded-2xl border border-border-subtle bg-bg-secondary p-4 shadow-sm backdrop-blur-md">
+          <div className="rounded-xl border border-border-subtle bg-bg-secondary p-4">
             <div className="flex items-center justify-between text-xs text-text-muted">
-              <span>Recorded Learning Time</span>
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-cyan-500/20 text-cyan-400">
+              <span>Recorded Study Time</span>
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#EAF1FB] text-[#245FA6]">
                 <Clock className="h-4 w-4" />
               </span>
             </div>
@@ -204,7 +200,7 @@ export default async function DashboardPage() {
               {data.estimatedMinutesLearned} min
             </p>
             <p className="mt-3 text-xs text-text-muted">
-              Calculated from completed exercises & run sessions
+              Calculated from completed exercises &amp; run sessions
             </p>
           </div>
         </section>
@@ -215,25 +211,25 @@ export default async function DashboardPage() {
           <div className="space-y-6 lg:col-span-7">
             {/* Recommended Next Lesson */}
             {data.recommendedNextLesson && (
-              <div className="rounded-2xl border border-border-strong bg-bg-secondary p-5">
+              <div className="rounded-xl border border-border-strong bg-bg-secondary p-5">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold uppercase tracking-wider text-indigo-400">
-                    Recommended Next Lesson
+                  <span className="rounded bg-bg-elevated px-2 py-0.5 text-xs font-semibold uppercase tracking-wider text-text-heading">
+                    Continue Learning
                   </span>
                   <span className="text-xs text-text-muted">
                     {data.recommendedNextLesson.courseTitle}
                   </span>
                 </div>
-                <h2 className="mt-2 font-sans text-[20px] font-semibold leading-snug text-text-primary">
+                <h2 className="mt-2.5 font-display text-[20px] font-semibold leading-snug text-text-primary">
                   {data.recommendedNextLesson.lessonTitle}
                 </h2>
-                <p className="mt-1.5 font-sans text-[17px] font-normal text-text-secondary">
+                <p className="mt-1.5 text-sm font-normal text-text-secondary">
                   {data.recommendedNextLesson.reason}
                 </p>
                 <div className="mt-4">
                   <Link
                     href={`/courses/${data.recommendedNextLesson.courseSlug}/lessons/${data.recommendedNextLesson.lessonSlug}`}
-                    className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-brand-indigo to-brand-violet px-4 py-2 font-sans text-[15px] font-semibold text-white hover:opacity-95"
+                    className="inline-flex items-center gap-2 rounded-lg bg-[#123B2A] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#0D2E21]"
                   >
                     Open Interactive Lesson <ArrowRight className="h-3.5 w-3.5" />
                   </Link>
@@ -242,19 +238,19 @@ export default async function DashboardPage() {
             )}
 
             {/* Courses in Progress */}
-            <div className="rounded-2xl border border-border-subtle bg-bg-secondary p-5">
+            <div className="rounded-xl border border-border-subtle bg-bg-secondary p-5">
               <div className="flex items-center justify-between">
-                <h2 className="font-sans text-[20px] font-semibold text-text-primary">
-                  Courses in Progress
+                <h2 className="font-display text-[20px] font-semibold text-text-primary">
+                  Enrolled &amp; Started Courses
                 </h2>
-                <Link href="/courses" className="text-[13px] font-medium text-cyan-400 hover:underline">
-                  Explore all courses
+                <Link href="/courses" className="text-xs font-semibold text-[#123B2A] hover:underline dark:text-emerald-300">
+                  Explore catalog
                 </Link>
               </div>
               {data.coursesInProgress.length === 0 ? (
                 <p className="mt-3 text-sm text-text-muted">
                   You have not started a course yet. Open your recommended lesson or browse the{' '}
-                  <Link href="/courses" className="text-indigo-400 underline">
+                  <Link href="/courses" className="font-semibold text-[#123B2A] underline dark:text-[#4ADE80]">
                     Course Catalog
                   </Link>
                   .
@@ -271,7 +267,7 @@ export default async function DashboardPage() {
                         <div className="flex items-center justify-between gap-2">
                           <Link
                             href={`/courses/${c.slug}`}
-                            className="font-display text-sm font-semibold hover:text-indigo-400"
+                            className="font-display text-sm font-semibold text-text-primary hover:text-[#123B2A] dark:hover:text-[#4ADE80]"
                           >
                             {c.title}
                           </Link>
@@ -281,14 +277,14 @@ export default async function DashboardPage() {
                         </div>
                         <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-bg-subtle">
                           <div
-                            className="h-full rounded-full bg-emerald-500"
+                            className="h-full rounded-full bg-[#287D46]"
                             style={{ width: `${pct}%` }}
                           />
                         </div>
                         <div className="mt-3 flex justify-end">
                           <Link
                             href={`/courses/${c.slug}/lessons/${c.nextLessonSlug}`}
-                            className="text-xs font-semibold text-indigo-400 hover:underline"
+                            className="text-xs font-semibold text-[#123B2A] hover:underline dark:text-[#4ADE80]"
                           >
                             Resume: {c.nextLessonTitle} →
                           </Link>
@@ -307,15 +303,15 @@ export default async function DashboardPage() {
           {/* Right Column */}
           <div className="space-y-6 lg:col-span-5">
             {/* Recent Achievements */}
-            <div className="rounded-2xl border border-border-subtle bg-bg-secondary p-5">
+            <div className="rounded-xl border border-border-subtle bg-bg-secondary p-5">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <Trophy className="h-4 w-4 text-amber-400" />
-                  <h2 className="font-display text-lg font-semibold">Recent Achievements</h2>
+                  <Trophy className="h-4 w-4 text-[#B68A45]" />
+                  <h2 className="font-display text-lg font-semibold text-text-primary">Recent Achievements</h2>
                 </div>
                 <Link
                   href="/achievements"
-                  className="text-xs font-medium text-indigo-400 hover:underline"
+                  className="text-xs font-medium text-[#123B2A] hover:underline dark:text-[#4ADE80]"
                 >
                   All Badges
                 </Link>
@@ -354,15 +350,15 @@ export default async function DashboardPage() {
             </div>
 
             {/* Projects in Progress */}
-            <div className="rounded-2xl border border-border-subtle bg-bg-secondary p-5">
+            <div className="rounded-xl border border-border-subtle bg-bg-secondary p-5">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <FolderGit2 className="h-4 w-4 text-cyan-400" />
-                  <h2 className="font-display text-lg font-semibold">Projects in Progress</h2>
+                  <FolderGit2 className="h-4 w-4 text-[#245FA6]" />
+                  <h2 className="font-display text-lg font-semibold text-text-primary">Projects in Progress</h2>
                 </div>
                 <Link
                   href="/projects"
-                  className="text-xs font-medium text-indigo-400 hover:underline"
+                  className="text-xs font-medium text-[#123B2A] hover:underline dark:text-[#4ADE80]"
                 >
                   Project Studio
                 </Link>
@@ -370,7 +366,7 @@ export default async function DashboardPage() {
               {data.projectsInProgress.length === 0 ? (
                 <p className="mt-3 text-sm text-text-muted">
                   Start a guided build in the{' '}
-                  <Link href="/projects" className="text-indigo-400 underline">
+                  <Link href="/projects" className="font-semibold text-[#123B2A] underline dark:text-[#4ADE80]">
                     Project Studio
                   </Link>{' '}
                   to construct your portfolio.
@@ -383,10 +379,10 @@ export default async function DashboardPage() {
                       <Link
                         key={p.project_slug}
                         href={`/projects/${p.project_slug}`}
-                        className="flex items-center justify-between rounded-xl border border-border-subtle bg-bg-primary p-3 hover:border-border-strong"
+                        className="flex items-center justify-between rounded-lg border border-border-subtle bg-bg-primary p-3 hover:border-[#123B2A]/40"
                       >
-                        <span className="text-sm font-medium">{def?.title ?? p.project_slug}</span>
-                        <span className="text-xs capitalize text-cyan-400">
+                        <span className="text-sm font-medium text-text-primary">{def?.title ?? p.project_slug}</span>
+                        <span className="text-xs font-medium capitalize text-[#245FA6] dark:text-[#60A5FA]">
                           {p.status.replace('_', ' ')}
                         </span>
                       </Link>

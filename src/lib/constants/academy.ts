@@ -1,5 +1,5 @@
-export const COLLEGE_NAME = 'Amrita Sai College';
-export const PLATFORM_NAME = 'ASIST — Guided labs';
+export const COLLEGE_NAME = 'Amrita Sai';
+export const PLATFORM_NAME = 'Amrita Sai — Coding & Technology Learning';
 export const COLLEGE_CODE = 'amrita-sai';
 
 export const COLLEGE_BRANCHES = [
@@ -34,12 +34,12 @@ export const CAREER_GOALS = [
 ] as const;
 
 export const AVATAR_SEEDS = [
-  { id: 'pixel-cadet', label: 'Code Cadet', color: '#6366F1' },
-  { id: 'neural-spark', label: 'Neural Spark', color: '#8B5CF6' },
-  { id: 'byte-knight', label: 'Byte Knight', color: '#06B6D4' },
-  { id: 'logic-owl', label: 'Logic Owl', color: '#10B981' },
-  { id: 'algo-fox', label: 'Algo Fox', color: '#F59E0B' },
-  { id: 'quantum-jay', label: 'Quantum Jay', color: '#EC4899' },
+  { id: 'pixel-cadet', label: 'Forest Green', color: '#123B2A' },
+  { id: 'neural-spark', label: 'Sage Green', color: '#285640' },
+  { id: 'byte-knight', label: 'Academic Blue', color: '#245FA6' },
+  { id: 'logic-owl', label: 'Deep Pine', color: '#0D2E21' },
+  { id: 'algo-fox', label: 'Muted Gold', color: '#9A6700' },
+  { id: 'quantum-jay', label: 'Emerald Leaf', color: '#287D46' },
 ] as const;
 
 export const LEVEL_TITLES = [
@@ -78,8 +78,11 @@ export function calculateLevelFromXp(totalXp: number) {
 
 export const MAIN_NAV_ITEMS = [
   { href: '/dashboard', label: 'Dashboard', icon: 'LayoutDashboard' },
-  { href: '/courses', label: 'Explore Courses', icon: 'BookOpen' },
+  { href: '/paths', label: 'My Learning', icon: 'Route' },
+  { href: '/courses', label: 'Course Catalog', icon: 'BookOpen' },
   { href: '/playground', label: 'Coding Playground', icon: 'Terminal' },
+  { href: '/assessment', label: 'Practice Challenges', icon: 'Compass' },
+  { href: '/projects', label: 'Projects', icon: 'FolderGit2' },
   { href: '/ai-lab', label: 'AI Lab', icon: 'Sparkles' },
   { href: '/achievements', label: 'Achievements', icon: 'Trophy' },
   { href: '/profile', label: 'My Profile', icon: 'User' },

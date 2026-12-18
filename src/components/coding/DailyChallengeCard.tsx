@@ -54,20 +54,20 @@ export function DailyChallengeCard({ challenge }: { challenge: DailyChallenge })
   };
 
   return (
-    <div className="rounded-2xl border border-border-subtle bg-bg-secondary p-5">
+    <div className="rounded-xl border border-border-subtle bg-bg-secondary p-5">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-500/15 text-amber-400">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#FEF7E6] text-[#9A6700] dark:bg-amber-500/15 dark:text-amber-300">
             <Target className="h-4 w-4" />
           </div>
           <div>
-            <h3 className="font-display text-base font-semibold">
+            <h3 className="font-display text-base font-semibold text-text-primary">
               Daily Coding Mission: {challenge.title}
             </h3>
             <p className="text-xs text-text-muted">{challenge.dateKey}</p>
           </div>
         </div>
-        <span className="rounded-full bg-amber-500/15 px-2.5 py-0.5 text-xs font-semibold text-amber-300">
+        <span className="rounded-md border border-[#B68A45]/30 bg-[#FEF7E6] px-2.5 py-0.5 text-xs font-semibold text-[#9A6700] dark:bg-amber-500/15 dark:text-amber-300">
           +{challenge.xpReward} XP
         </span>
       </div>
@@ -80,7 +80,7 @@ export function DailyChallengeCard({ challenge }: { challenge: DailyChallenge })
         onChange={(e) => setCode(e.target.value)}
         rows={4}
         spellCheck={false}
-        className="mt-3 w-full rounded-xl border border-border-subtle bg-bg-primary p-3 font-mono text-xs leading-5 text-text-primary focus:border-brand-indigo focus:outline-none"
+        className="mt-3 w-full rounded-lg border border-white/10 bg-[#131C18] p-3 font-mono text-xs leading-5 text-[#E2E8F0] focus:border-[#1769AA] focus:outline-none"
       />
 
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
@@ -88,7 +88,7 @@ export function DailyChallengeCard({ challenge }: { challenge: DailyChallenge })
           type="button"
           onClick={handleRunAndVerify}
           disabled={running}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-500 disabled:opacity-60"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-[#123B2A] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0D2E21] disabled:opacity-60"
         >
           {running ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Play className="h-3.5 w-3.5" />}
           {running ? 'Running in Pyodide...' : 'Run & Claim XP'}
@@ -96,17 +96,17 @@ export function DailyChallengeCard({ challenge }: { challenge: DailyChallenge })
 
         {output && (
           <span className="font-mono text-xs text-text-secondary">
-            Output: <code className="text-emerald-300">{output}</code>
+            Output: <code className="font-semibold text-[#123B2A] dark:text-[#4ADE80]">{output}</code>
           </span>
         )}
       </div>
 
       {statusMsg && (
         <div
-          className={`mt-3 flex items-center gap-2 rounded-xl border p-2.5 text-xs ${
+          className={`mt-3 flex items-center gap-2 rounded-lg border p-2.5 text-xs ${
             statusMsg.ok
-              ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
-              : 'border-rose-500/30 bg-rose-500/10 text-rose-300'
+              ? 'border-[#287D46]/30 bg-[#EAF2EC] text-[#123B2A] dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300'
+              : 'border-[#B42318]/30 bg-[#FEECEC] text-[#B42318] dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300'
           }`}
         >
           <CheckCircle2 className="h-4 w-4 shrink-0" />

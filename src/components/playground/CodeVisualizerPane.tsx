@@ -241,7 +241,7 @@ function FlowArrow({ label }: { label?: string }) {
         <polygon points="7,14 17,14 12,21" fill="currentColor" />
       </svg>
       {label && (
-        <span className="-mt-4 ml-14 rounded bg-bg-primary px-1 font-mono text-[9px] text-violet-300">
+        <span className="-mt-4 ml-14 rounded bg-[#0F1714] px-1 font-mono text-[9px] text-[#7DD3FC]">
           {label}
         </span>
       )}
@@ -295,13 +295,13 @@ export function CodeVisualizerPane({
   return (
     <div className="flex h-full flex-col gap-3 overflow-y-auto pr-1">
       {/* Compact Header + Step Player */}
-      <div className="rounded-xl border border-border-strong bg-bg-primary/95 p-3">
+      <div className="rounded-xl border border-white/10 bg-[#0F1714] p-3 text-[#E2E8F0]">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-indigo-400">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-[#4ADE80]">
               Flowchart Explainer
             </span>
-            <p className="text-[11px] text-text-muted">{model.summary}</p>
+            <p className="text-[11px] text-[#94A3B8]">{model.summary}</p>
           </div>
           <div className="flex items-center gap-1">
             <button
@@ -312,7 +312,7 @@ export function CodeVisualizerPane({
               }}
               disabled={activeIdx <= 0 || model.steps.length === 0}
               aria-label="Previous step"
-              className="rounded-lg border border-border-subtle bg-bg-elevated p-1.5 text-text-secondary hover:text-text-primary disabled:opacity-40"
+              className="rounded-lg border border-white/15 bg-[#131C18] p-1.5 text-[#CBD5E1] hover:text-white disabled:opacity-40"
             >
               <ChevronLeft className="h-3.5 w-3.5" />
             </button>
@@ -320,7 +320,7 @@ export function CodeVisualizerPane({
               type="button"
               onClick={() => setAutoPlay((v) => !v)}
               disabled={model.steps.length <= 1}
-              className="inline-flex items-center gap-1 rounded-lg bg-indigo-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-indigo-500 disabled:opacity-40"
+              className="inline-flex items-center gap-1 rounded-lg bg-[#123B2A] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-[#1B4D38] disabled:opacity-40"
             >
               {autoPlay ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3 fill-current" />}
               <span>{autoPlay ? 'Pause' : 'Walkthrough'}</span>
@@ -333,7 +333,7 @@ export function CodeVisualizerPane({
               }}
               disabled={activeIdx >= model.steps.length - 1 || model.steps.length === 0}
               aria-label="Next step"
-              className="rounded-lg border border-border-subtle bg-bg-elevated p-1.5 text-text-secondary hover:text-text-primary disabled:opacity-40"
+              className="rounded-lg border border-white/15 bg-[#131C18] p-1.5 text-[#CBD5E1] hover:text-white disabled:opacity-40"
             >
               <ChevronRight className="h-3.5 w-3.5" />
             </button>
@@ -345,7 +345,7 @@ export function CodeVisualizerPane({
               }}
               disabled={model.steps.length === 0}
               aria-label="Restart walkthrough"
-              className="rounded-lg border border-border-subtle bg-bg-elevated p-1.5 text-text-secondary hover:text-text-primary disabled:opacity-40"
+              className="rounded-lg border border-white/15 bg-[#131C18] p-1.5 text-[#CBD5E1] hover:text-white disabled:opacity-40"
             >
               <RotateCcw className="h-3.5 w-3.5" />
             </button>
@@ -354,22 +354,22 @@ export function CodeVisualizerPane({
 
         {/* Pinned Plain-English Explanation for Selected Node */}
         {activeStep && (
-          <div className="mt-2.5 rounded-lg border border-indigo-500/35 bg-indigo-500/10 px-3 py-2 text-xs">
+          <div className="mt-2.5 rounded-lg border border-[#4ADE80]/30 bg-[#123B2A]/40 px-3 py-2 text-xs">
             <div className="flex items-center justify-between gap-2">
-              <span className="font-semibold text-indigo-300">
+              <span className="font-semibold text-[#4ADE80]">
                 Step {activeIdx + 1}/{model.steps.length} • {NODE_COLORS[activeStep.kind].badge}
               </span>
-              <span className="font-mono text-[10px] text-text-muted">
+              <span className="font-mono text-[10px] text-[#94A3B8]">
                 Line {activeStep.lineNumber}
               </span>
             </div>
-            <p className="mt-1 leading-relaxed text-text-primary">{activeStep.explanation}</p>
+            <p className="mt-1 leading-relaxed text-[#E2E8F0]">{activeStep.explanation}</p>
           </div>
         )}
       </div>
 
       {/* Flowchart Legend */}
-      <div className="flex flex-wrap items-center justify-center gap-3 rounded-lg border border-border-subtle bg-bg-primary/60 px-3 py-1.5 text-[10px] text-text-muted">
+      <div className="flex flex-wrap items-center justify-center gap-3 rounded-lg border border-white/10 bg-[#0F1714] px-3 py-1.5 text-[10px] text-[#94A3B8]">
         <span className="inline-flex items-center gap-1">
           <span className="h-2.5 w-4 rounded-full border border-emerald-400/70" /> Start/End
         </span>
@@ -388,9 +388,9 @@ export function CodeVisualizerPane({
       </div>
 
       {/* True SVG Flowchart Canvas */}
-      <div className="rounded-xl border border-border-subtle bg-bg-primary p-4 academy-grid-bg">
+      <div className="rounded-xl border border-white/10 bg-[#0F1714] p-4">
         {model.steps.length === 0 ? (
-          <p className="py-10 text-center text-xs text-text-muted">
+          <p className="py-10 text-center text-xs text-[#94A3B8]">
             Type any code in the terminal on the left to generate its live flowchart.
           </p>
         ) : (
@@ -439,8 +439,8 @@ export function CodeVisualizerPane({
 
       {/* Variables / Memory State Summary */}
       {model.variables.length > 0 && (
-        <div className="rounded-xl border border-border-subtle bg-bg-primary p-3">
-          <h3 className="text-[10px] font-semibold uppercase tracking-wider text-cyan-400">
+        <div className="rounded-xl border border-white/10 bg-[#0F1714] p-3">
+          <h3 className="text-[10px] font-semibold uppercase tracking-wider text-[#7DD3FC]">
             Variables & Functions Detected
           </h3>
           <div className="mt-2 flex flex-wrap gap-2">
@@ -452,10 +452,10 @@ export function CodeVisualizerPane({
                   const idx = model.steps.findIndex((s) => s.lineNumber === v.lineNumber);
                   if (idx >= 0) setActiveIdx(idx);
                 }}
-                className="rounded-lg border border-border-subtle bg-bg-secondary px-2.5 py-1 text-left font-mono text-[11px] hover:border-cyan-400/60"
+                className="rounded-lg border border-white/10 bg-[#131C18] px-2.5 py-1 text-left font-mono text-[11px] hover:border-[#4ADE80]/60"
               >
-                <span className="font-bold text-cyan-300">{v.name}</span>{' '}
-                <span className="text-text-muted">= {v.valuePreview}</span>
+                <span className="font-bold text-[#7DD3FC]">{v.name}</span>{' '}
+                <span className="text-[#94A3B8]">= {v.valuePreview}</span>
               </button>
             ))}
           </div>
@@ -467,8 +467,8 @@ export function CodeVisualizerPane({
         <div
           className={`rounded-xl border p-3 text-xs ${
             execResult.stderr
-              ? 'border-rose-500/35 bg-rose-500/10 text-rose-200'
-              : 'border-emerald-500/35 bg-emerald-500/10 text-emerald-200'
+              ? 'border-rose-500/35 bg-[#1F1215] text-[#FCA5A5]'
+              : 'border-[#287D46]/45 bg-[#14261D] text-[#4ADE80]'
           }`}
         >
           <p className="font-semibold">

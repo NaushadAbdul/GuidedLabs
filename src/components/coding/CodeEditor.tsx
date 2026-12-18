@@ -3,13 +3,12 @@
 import React, { useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { Keyboard } from 'lucide-react';
-import { useTheme } from '@/components/theme/ThemeProvider';
 import type { SupportedLanguage } from '@/types/database';
 
 const MonacoEditor = dynamic(() => import('@monaco-editor/react'), {
   ssr: false,
   loading: () => (
-    <div className="flex h-full min-h-[260px] items-center justify-center bg-bg-primary font-mono text-xs text-text-muted">
+    <div className="flex h-full min-h-[260px] items-center justify-center bg-[#131C18] font-mono text-xs text-[#94A3B8]">
       Loading code editor...
     </div>
   ),
@@ -43,7 +42,6 @@ export function CodeEditor({
   height?: string;
   label?: string;
 }) {
-  const { theme } = useTheme();
   const [plainMode, setPlainMode] = useState(false);
   const isFullHeight = height === '100%';
 
@@ -81,27 +79,27 @@ export function CodeEditor({
 
   return (
     <div
-      className={`flex flex-col overflow-hidden rounded-xl border border-border-subtle bg-bg-primary ${
+      className={`flex flex-col overflow-hidden rounded-lg border border-border-subtle bg-[#131C18] ${
         isFullHeight ? 'h-full' : ''
       }`}
     >
-      <div className="flex shrink-0 items-center justify-between border-b border-border-subtle bg-bg-elevated px-3 py-1.5 text-[11px] text-text-muted">
+      <div className="flex shrink-0 items-center justify-between border-b border-white/10 bg-[#0D2E21] px-3 py-1.5 text-[11px] text-[#EAF2EC]">
         <div className="flex items-center gap-2">
-          <span className="font-mono uppercase">{language}</span>
+          <span className="font-mono font-semibold uppercase">{language}</span>
           {highlightedLine && (
-            <span className="rounded bg-indigo-500/20 px-1.5 py-0.5 font-mono text-[10px] text-indigo-300">
+            <span className="rounded bg-[#285640] px-1.5 py-0.5 font-mono text-[10px] text-white">
               Visualizing Line {highlightedLine}
             </span>
           )}
         </div>
         <div className="flex items-center gap-3">
           {onRunShortcut && (
-            <span className="hidden sm:inline">Ctrl/Cmd + Enter to Run</span>
+            <span className="hidden text-[#C5D2D0] sm:inline">Ctrl/Cmd + Enter to Run</span>
           )}
           <button
             type="button"
             onClick={() => setPlainMode((v) => !v)}
-            className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-text-secondary hover:bg-bg-subtle hover:text-text-primary"
+            className="inline-flex items-center gap-1 rounded px-2 py-0.5 text-[#EAF2EC] hover:bg-white/10"
             title="Toggle accessible plain-text editor (recommended for mobile or screen readers)"
           >
             <Keyboard className="h-3 w-3" />
@@ -123,7 +121,7 @@ export function CodeEditor({
           }}
           style={isFullHeight ? { minHeight: '260px' } : { height, minHeight: height }}
           spellCheck={false}
-          className={`w-full resize-y bg-bg-primary p-4 font-mono text-[14.5px] font-normal leading-6 text-text-code focus:outline-none ${
+          className={`w-full resize-y bg-[#131C18] p-4 font-mono text-[14.5px] font-normal leading-6 text-[#E2E8F0] focus:outline-none ${
             isFullHeight ? 'flex-1' : ''
           }`}
         />
@@ -135,7 +133,7 @@ export function CodeEditor({
           <MonacoEditor
             height={isFullHeight ? '100%' : height}
             language={MONACO_LANG_MAP[language] || 'plaintext'}
-            theme={theme === 'dark' ? 'asist-dark' : 'light'}
+            theme="asist-dark"
             value={value}
             onChange={(val) => onChange(val ?? '')}
             beforeMount={(monaco) => {
@@ -144,8 +142,9 @@ export function CodeEditor({
                 inherit: true,
                 rules: [],
                 colors: {
-                  'editor.background': '#070B14',
+                  'editor.background': '#131C18',
                   'editor.foreground': '#E2E8F0',
+                  'editorLineNumber.foreground': '#77847C',
                 },
               });
             }}

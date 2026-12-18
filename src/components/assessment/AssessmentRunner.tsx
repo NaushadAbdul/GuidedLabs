@@ -78,9 +78,9 @@ export function AssessmentRunner({
 
   if (step === 'onboarding') {
     return (
-      <div className="mx-auto max-w-3xl space-y-6 rounded-2xl border border-border-subtle bg-bg-secondary p-6 sm:p-8">
+      <div className="mx-auto max-w-3xl space-y-6 rounded-xl border border-border-subtle bg-bg-secondary p-6 sm:p-8">
         <div className="flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-500/15 text-indigo-400">
+          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#EAF2EC] text-[#123B2A] dark:bg-emerald-500/15 dark:text-emerald-300">
             <Compass className="h-6 w-6" />
           </div>
           <div>
@@ -103,8 +103,8 @@ export function AssessmentRunner({
                 onClick={() => setExperienceLevel(lvl.value)}
                 className={`rounded-xl border p-4 text-left transition ${
                   experienceLevel === lvl.value
-                    ? 'border-brand-indigo bg-indigo-500/15'
-                    : 'border-border-subtle bg-bg-primary hover:border-border-strong'
+                    ? 'border-[#123B2A] bg-[#EAF2EC] text-[#123B2A] dark:border-emerald-500/40 dark:bg-emerald-500/15 dark:text-text-primary'
+                    : 'border-border-subtle bg-bg-primary hover:border-[#123B2A]/40'
                 }`}
               >
                 <p className="text-sm font-semibold">{lvl.label}</p>
@@ -124,10 +124,10 @@ export function AssessmentRunner({
                 key={g.value}
                 type="button"
                 onClick={() => setCareerGoal(g.value)}
-                className={`rounded-xl border px-4 py-3 text-left text-sm font-medium transition ${
+                className={`rounded-lg border px-4 py-3 text-left text-sm font-medium transition ${
                   careerGoal === g.value
-                    ? 'border-brand-indigo bg-indigo-500/15 text-indigo-200'
-                    : 'border-border-subtle bg-bg-primary text-text-secondary hover:border-border-strong'
+                    ? 'border-[#123B2A] bg-[#EAF2EC] text-[#123B2A] dark:border-emerald-500/40 dark:bg-emerald-500/15 dark:text-emerald-200'
+                    : 'border-border-subtle bg-bg-primary text-text-secondary hover:border-[#123B2A]/40'
                 }`}
               >
                 {g.label}
@@ -148,9 +148,9 @@ export function AssessmentRunner({
                   key={goal}
                   type="button"
                   onClick={() => toggleGoal(goal)}
-                  className={`rounded-full border px-3.5 py-1.5 text-xs font-medium transition ${
+                  className={`rounded-md border px-3.5 py-1.5 text-xs font-medium transition ${
                     selected
-                      ? 'border-violet-500 bg-violet-500/20 text-violet-200'
+                      ? 'border-[#123B2A] bg-[#EAF2EC] text-[#123B2A] dark:border-emerald-500/40 dark:bg-emerald-500/15 dark:text-emerald-200'
                       : 'border-border-subtle bg-bg-primary text-text-secondary'
                   }`}
                 >
@@ -168,7 +168,7 @@ export function AssessmentRunner({
           <button
             type="button"
             onClick={() => setStep('quiz')}
-            className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-brand-indigo to-brand-violet px-5 py-2.5 text-sm font-semibold text-white shadow-glow"
+            className="inline-flex items-center gap-2 rounded-lg bg-[#123B2A] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#0D2E21]"
           >
             Start Diagnostic Questions <ArrowRight className="h-4 w-4" />
           </button>
@@ -179,9 +179,9 @@ export function AssessmentRunner({
 
   return (
     <div className="mx-auto max-w-3xl space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-border-subtle bg-bg-secondary px-5 py-3.5">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border-subtle bg-bg-secondary px-5 py-3.5">
         <div>
-          <span className="text-xs font-semibold uppercase tracking-wider text-indigo-400">
+          <span className="text-xs font-semibold uppercase tracking-wider text-[#123B2A] dark:text-[#4ADE80]">
             {currentQuestion.topic}
           </span>
           <p className="text-xs text-text-muted">
@@ -197,21 +197,21 @@ export function AssessmentRunner({
       {/* Progress bar */}
       <div className="h-2 w-full overflow-hidden rounded-full bg-bg-subtle">
         <div
-          className="h-full rounded-full bg-gradient-to-r from-brand-indigo to-brand-violet transition-all"
+          className="h-full rounded-full bg-[#123B2A] transition-all"
           style={{ width: `${Math.round(((currentIdx + 1) / questions.length) * 100)}%` }}
         />
       </div>
 
-      <div className="rounded-2xl border border-border-subtle bg-bg-secondary p-6">
+      <div className="rounded-xl border border-border-subtle bg-bg-secondary p-6">
         <span className="inline-block rounded-md bg-bg-elevated px-2 py-0.5 font-mono text-[11px] uppercase text-text-muted">
           {currentQuestion.question_type.replace('_', ' ')}
         </span>
-        <h2 className="mt-3 font-display text-lg font-semibold leading-snug">
+        <h2 className="mt-3 font-display text-lg font-semibold leading-snug text-text-primary">
           {currentQuestion.prompt}
         </h2>
 
         {currentQuestion.code_snippet && (
-          <pre className="mt-4 overflow-x-auto rounded-xl border border-border-subtle bg-bg-primary p-4 font-mono text-xs leading-6 text-indigo-100">
+          <pre className="mt-4 overflow-x-auto rounded-lg border border-white/10 bg-[#131C18] p-4 font-mono text-xs leading-6 text-[#E2E8F0]">
             <code>{currentQuestion.code_snippet}</code>
           </pre>
         )}
@@ -229,7 +229,7 @@ export function AssessmentRunner({
                 setAnswers((prev) => ({ ...prev, [currentQuestion.id]: e.target.value }))
               }
               placeholder="Write your code or SQL expression..."
-              className="mt-2 w-full rounded-xl border border-border-subtle bg-bg-primary px-3.5 py-2.5 font-mono text-sm text-text-primary focus:border-brand-indigo focus:outline-none"
+              className="mt-2 w-full rounded-lg border border-border-subtle bg-bg-primary px-3.5 py-2.5 font-mono text-sm text-text-primary focus:border-[#1769AA] focus:outline-none"
             />
           </div>
         ) : (
@@ -243,10 +243,10 @@ export function AssessmentRunner({
                   onClick={() =>
                     setAnswers((prev) => ({ ...prev, [currentQuestion.id]: opt.id }))
                   }
-                  className={`flex w-full items-start gap-3 rounded-xl border px-4 py-3 text-left text-sm transition ${
+                  className={`flex w-full items-start gap-3 rounded-lg border px-4 py-3 text-left text-sm transition ${
                     selected
-                      ? 'border-brand-indigo bg-indigo-500/15 text-text-primary'
-                      : 'border-border-subtle bg-bg-primary text-text-secondary hover:border-border-strong'
+                      ? 'border-[#123B2A] bg-[#EAF2EC] text-[#123B2A] dark:border-emerald-500/40 dark:bg-emerald-500/15 dark:text-text-primary'
+                      : 'border-border-subtle bg-bg-primary text-text-secondary hover:border-[#123B2A]/40'
                   }`}
                 >
                   <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border border-border-strong font-mono text-xs uppercase">
@@ -260,7 +260,7 @@ export function AssessmentRunner({
         )}
 
         {error && (
-          <div className="mt-4 rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-300">
+          <div className="mt-4 rounded-lg border border-[#B42318]/30 bg-[#FEECEC] p-3 text-xs text-[#B42318] dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300">
             {error}
           </div>
         )}
@@ -270,7 +270,7 @@ export function AssessmentRunner({
             type="button"
             disabled={currentIdx === 0}
             onClick={() => setCurrentIdx((i) => Math.max(0, i - 1))}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-border-subtle bg-bg-elevated px-4 py-2 text-xs font-semibold text-text-secondary disabled:opacity-40"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-border-subtle bg-bg-elevated px-4 py-2 text-xs font-semibold text-text-secondary disabled:opacity-40"
           >
             <ArrowLeft className="h-3.5 w-3.5" /> Previous
           </button>
@@ -280,7 +280,7 @@ export function AssessmentRunner({
               <button
                 type="button"
                 onClick={() => setCurrentIdx((i) => Math.min(questions.length - 1, i + 1))}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-500"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#123B2A] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0D2E21]"
               >
                 Next <ArrowRight className="h-3.5 w-3.5" />
               </button>
@@ -289,7 +289,7 @@ export function AssessmentRunner({
                 type="button"
                 disabled={submitting}
                 onClick={handleSubmit}
-                className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-xs font-semibold text-white hover:bg-emerald-500 disabled:opacity-60"
+                className="inline-flex items-center gap-2 rounded-lg bg-[#287D46] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#1E6236] disabled:opacity-60"
               >
                 {submitting ? (
                   <Loader2 className="h-4 w-4 animate-spin" />

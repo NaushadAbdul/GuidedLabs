@@ -92,9 +92,9 @@ export function ProfileEditorClient({
               key={a.id}
               type="button"
               onClick={() => setAvatarSeed(a.id)}
-              className={`rounded-xl border px-3 py-1.5 text-xs font-medium transition ${
+              className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
                 avatarSeed === a.id
-                  ? 'border-brand-indigo bg-indigo-500/15 text-indigo-300'
+                  ? 'border-[#123B2A] bg-[#EAF2EC] text-[#123B2A] dark:border-emerald-500/50 dark:bg-emerald-500/15 dark:text-emerald-300'
                   : 'border-border-subtle bg-bg-primary text-text-secondary'
               }`}
             >
@@ -210,12 +210,12 @@ export function ProfileEditorClient({
       </label>
 
       {error && (
-        <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-300">
+        <div className="rounded-lg border border-[#B42318]/30 bg-[#FEECEC] p-3 text-xs text-[#B42318] dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300">
           {error}
         </div>
       )}
       {message && (
-        <div className="flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs text-emerald-300">
+        <div className="flex items-center gap-2 rounded-lg border border-[#287D46]/30 bg-[#EAF2EC] p-3 text-xs text-[#123B2A] dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300">
           <CheckCircle2 className="h-4 w-4" />
           <span>{message}</span>
         </div>
@@ -225,7 +225,7 @@ export function ProfileEditorClient({
         <button
           type="submit"
           disabled={saving}
-          className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-brand-indigo to-brand-violet px-5 py-2.5 text-sm font-semibold text-white shadow-glow disabled:opacity-60"
+          className="inline-flex items-center gap-2 rounded-lg bg-[#123B2A] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#0D2E21] disabled:opacity-60"
         >
           {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
           Save Changes

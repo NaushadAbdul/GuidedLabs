@@ -10,25 +10,27 @@ interface ThemeContextValue {
 }
 
 const ThemeContext = createContext<ThemeContextValue>({
-  theme: 'dark',
+  theme: 'light',
   toggleTheme: () => {},
 });
 
+const STORAGE_KEY = 'asist-academic-theme';
+
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setTheme] = useState<Theme>('dark');
+  const [theme, setTheme] = useState<Theme>('light');
 
   useEffect(() => {
-    const stored = window.localStorage.getItem('asc-theme') as Theme | null;
-    const initial = stored === 'light' || stored === 'dark' ? stored : 'dark';
+    const stored = window.localStorage.getItem(STORAGE_KEY) as Theme | null;
+    const initial: Theme = stored === 'dark' || stored === 'light' ? stored : 'light';
     setTheme(initial);
     document.documentElement.setAttribute('data-theme', initial);
   }, []);
 
   const toggleTheme = () => {
     setTheme((prev) => {
-      const next: Theme = prev === 'dark' ? 'light' : 'dark';
+      const next: Theme = prev === 'light' ? 'dark' : 'light';
       document.documentElement.setAttribute('data-theme', next);
-      window.localStorage.setItem('asc-theme', next);
+      window.localStorage.setItem(STORAGE_KEY, next);
       return next;
     });
   };

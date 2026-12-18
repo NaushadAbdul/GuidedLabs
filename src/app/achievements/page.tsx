@@ -72,11 +72,8 @@ export default async function AchievementsPage() {
               <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-amber-400">
                 <Trophy className="h-4 w-4" /> Achievements & Certificates
               </span>
-              <h1 className="mt-1 font-sans text-2xl font-bold text-text-primary sm:text-[32px] sm:leading-tight">
-                Milestones, Badges &amp;{' '}
-                <span className="bg-gradient-to-r from-[#A855F7] via-[#8B5CF6] to-[#06B6D4] bg-clip-text text-transparent">
-                  Verified Credentials
-                </span>
+              <h1 className="mt-1 font-display text-2xl font-bold text-[#123B2A] dark:text-text-primary sm:text-[32px] sm:leading-tight">
+                Milestones, Badges &amp; Verified Credentials
               </h1>
               <p className="mt-1.5 font-sans text-base font-normal text-text-secondary sm:text-[17px]">
                 All XP, streaks, and certificates are server-verified against completed tests and
@@ -84,12 +81,12 @@ export default async function AchievementsPage() {
               </p>
             </div>
             {data && (
-              <div className="flex items-center gap-3 rounded-xl border border-border-subtle bg-bg-primary px-4 py-2.5 text-xs">
-                <span className="inline-flex items-center gap-1 font-semibold text-indigo-400">
+              <div className="flex items-center gap-3 rounded-lg border border-border-subtle bg-bg-primary px-4 py-2.5 text-xs">
+                <span className="inline-flex items-center gap-1 font-semibold text-[#123B2A] dark:text-[#4ADE80]">
                   <Zap className="h-4 w-4" /> {data.totalXp} XP
                 </span>
                 <span className="text-text-muted">|</span>
-                <span className="inline-flex items-center gap-1 font-semibold text-amber-400">
+                <span className="inline-flex items-center gap-1 font-semibold text-[#9A6700] dark:text-amber-300">
                   <Flame className="h-4 w-4" /> {data.currentStreak}d Streak
                 </span>
               </div>
@@ -97,9 +94,9 @@ export default async function AchievementsPage() {
           </div>
         </div>
 
-        <section className="rounded-2xl border border-border-subtle bg-bg-secondary p-6">
-          <h2 className="flex items-center gap-2 font-display text-lg font-semibold">
-            <Award className="h-5 w-5 text-emerald-400" /> Earned Course Certificates
+        <section className="rounded-xl border border-border-subtle bg-bg-secondary p-6">
+          <h2 className="flex items-center gap-2 font-display text-lg font-semibold text-text-primary">
+            <Award className="h-5 w-5 text-[#287D46] dark:text-emerald-400" /> Earned Course Certificates
           </h2>
           {!data?.certificates.length ? (
             <p className="mt-2 text-sm text-text-muted">
@@ -111,13 +108,13 @@ export default async function AchievementsPage() {
               {data.certificates.map((cert) => (
                 <div
                   key={cert.certificate_code}
-                  className="flex flex-col justify-between gap-3 rounded-xl border border-emerald-500/30 bg-bg-primary p-4"
+                  className="flex flex-col justify-between gap-3 rounded-xl border border-[#287D46]/30 bg-bg-primary p-4"
                 >
                   <div>
-                    <span className="font-mono text-xs text-emerald-400">
+                    <span className="font-mono text-xs font-medium text-[#287D46] dark:text-emerald-400">
                       ID: {cert.certificate_code}
                     </span>
-                    <h3 className="mt-1 font-display text-base font-bold">{cert.course_title}</h3>
+                    <h3 className="mt-1 font-display text-base font-bold text-text-primary">{cert.course_title}</h3>
                     <p className="mt-0.5 text-xs text-text-muted">
                       Issued {new Date(cert.issued_at).toLocaleDateString()}
                     </p>
@@ -125,7 +122,7 @@ export default async function AchievementsPage() {
                   <div className="flex flex-wrap gap-2">
                     <a
                       href={`/api/certificates/${cert.certificate_code}/pdf`}
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-500"
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#123B2A] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#0D2E21]"
                     >
                       <Download className="h-3.5 w-3.5" /> Download PDF
                     </a>
@@ -142,8 +139,8 @@ export default async function AchievementsPage() {
           )}
         </section>
 
-        <section className="rounded-2xl border border-border-subtle bg-bg-secondary p-6">
-          <h2 className="font-display text-lg font-semibold">Academy Badges</h2>
+        <section className="rounded-xl border border-border-subtle bg-bg-secondary p-6">
+          <h2 className="font-display text-lg font-semibold text-text-primary">Academy Badges</h2>
           <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {ACHIEVEMENTS_CATALOG.map((badge) => {
               const unlocked = earnedSet.has(badge.slug);
@@ -152,8 +149,8 @@ export default async function AchievementsPage() {
                   key={badge.slug}
                   className={`rounded-xl border p-4 transition ${
                     unlocked
-                      ? 'border-amber-500/40 bg-amber-500/10'
-                      : 'border-border-subtle bg-bg-primary opacity-75'
+                      ? 'border-[#B68A45]/45 bg-[#FEF7E6] dark:border-amber-500/40 dark:bg-amber-500/10'
+                      : 'border-border-subtle bg-bg-primary opacity-80'
                   }`}
                 >
                   <div className="flex items-center justify-between">
@@ -161,7 +158,7 @@ export default async function AchievementsPage() {
                       {badge.category}
                     </span>
                     {unlocked ? (
-                      <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+                      <CheckCircle2 className="h-4 w-4 text-[#287D46] dark:text-emerald-400" />
                     ) : (
                       <Lock className="h-4 w-4 text-text-muted" />
                     )}
@@ -169,9 +166,9 @@ export default async function AchievementsPage() {
                   <div className="mt-3 flex justify-center">
                     <BadgeImage slug={badge.slug} title={badge.title} unlocked={unlocked} size="md" />
                   </div>
-                  <h3 className="mt-3 text-center font-display text-sm font-bold">{badge.title}</h3>
+                  <h3 className="mt-3 text-center font-display text-sm font-bold text-text-primary">{badge.title}</h3>
                   <p className="mt-1 text-center text-xs text-text-secondary">{badge.description}</p>
-                  <p className="mt-3 text-center font-mono text-[11px] text-indigo-300">
+                  <p className="mt-3 text-center font-mono text-[11px] font-semibold text-[#123B2A] dark:text-[#4ADE80]">
                     +{badge.xp_bonus} Bonus XP
                   </p>
                 </div>
@@ -181,8 +178,8 @@ export default async function AchievementsPage() {
         </section>
 
         <div className="grid gap-6 lg:grid-cols-2">
-          <section className="rounded-2xl border border-border-subtle bg-bg-secondary p-6">
-            <h2 className="font-display text-lg font-semibold">Recent XP History</h2>
+          <section className="rounded-xl border border-border-subtle bg-bg-secondary p-6">
+            <h2 className="font-display text-lg font-semibold text-text-primary">Recent XP History</h2>
             {xpHistory.length === 0 ? (
               <p className="mt-3 text-sm text-text-muted">No XP transactions recorded yet.</p>
             ) : (
@@ -190,7 +187,7 @@ export default async function AchievementsPage() {
                 {xpHistory.map((tx) => (
                   <div
                     key={tx.id}
-                    className="flex items-center justify-between rounded-xl border border-border-subtle bg-bg-primary px-3.5 py-2.5 text-xs"
+                    className="flex items-center justify-between rounded-lg border border-border-subtle bg-bg-primary px-3.5 py-2.5 text-xs"
                   >
                     <div>
                       <p className="font-medium capitalize text-text-primary">
@@ -200,19 +197,19 @@ export default async function AchievementsPage() {
                         {new Date(tx.created_at).toLocaleString()}
                       </p>
                     </div>
-                    <span className="font-mono font-semibold text-emerald-400">+{tx.amount} XP</span>
+                    <span className="font-mono font-semibold text-[#287D46] dark:text-emerald-400">+{tx.amount} XP</span>
                   </div>
                 ))}
               </div>
             )}
           </section>
 
-          <section className="rounded-2xl border border-border-subtle bg-bg-secondary p-6">
+          <section className="rounded-xl border border-border-subtle bg-bg-secondary p-6">
             <div className="flex items-center justify-between">
-              <h2 className="flex items-center gap-2 font-display text-lg font-semibold">
-                <Users className="h-4 w-4 text-indigo-400" /> Opt-In Cohort Leaderboard
+              <h2 className="flex items-center gap-2 font-display text-lg font-semibold text-text-primary">
+                <Users className="h-4 w-4 text-[#123B2A] dark:text-[#4ADE80]" /> Opt-In Cohort Leaderboard
               </h2>
-              <Link href="/profile" className="text-xs text-indigo-400 hover:underline">
+              <Link href="/profile" className="text-xs font-medium text-[#123B2A] hover:underline dark:text-[#4ADE80]">
                 Privacy Settings
               </Link>
             </div>
@@ -229,20 +226,20 @@ export default async function AchievementsPage() {
                 {leaderboard.map((row) => (
                   <div
                     key={`${row.rank_position}-${row.display_alias}`}
-                    className="flex items-center justify-between rounded-xl border border-border-subtle bg-bg-primary px-3.5 py-2.5 text-xs"
+                    className="flex items-center justify-between rounded-lg border border-border-subtle bg-bg-primary px-3.5 py-2.5 text-xs"
                   >
                     <div className="flex items-center gap-3">
-                      <span className="font-mono font-bold text-indigo-400">
+                      <span className="font-mono font-bold text-[#123B2A] dark:text-[#4ADE80]">
                         #{row.rank_position}
                       </span>
                       <div>
-                        <p className="font-semibold">{row.display_alias}</p>
+                        <p className="font-semibold text-text-primary">{row.display_alias}</p>
                         <p className="text-[11px] text-text-muted">
                           {row.branch} • Year {row.year_of_study}
                         </p>
                       </div>
                     </div>
-                    <span className="font-mono font-semibold text-amber-300">
+                    <span className="font-mono font-semibold text-[#9A6700] dark:text-amber-300">
                       {row.total_xp} XP
                     </span>
                   </div>

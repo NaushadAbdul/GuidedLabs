@@ -299,7 +299,7 @@ export function LessonWorkspace({
             aria-expanded={sidebarOpen}
             className="inline-flex items-center gap-1.5 rounded-lg border border-border-subtle bg-bg-elevated px-2.5 py-1.5 text-xs font-medium text-text-secondary transition hover:border-indigo-400/50 hover:text-text-primary"
           >
-            <PanelLeft className="h-3.5 w-3.5 text-indigo-400" />
+            <PanelLeft className="h-3.5 w-3.5 text-text-heading" />
             <span className="hidden sm:inline">
               Lessons ({completedSet.size}/{course.lessons.length})
             </span>
@@ -307,7 +307,7 @@ export function LessonWorkspace({
 
           <Link
             href={`/courses/${course.slug}`}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-border-subtle bg-bg-elevated px-2.5 py-1.5 text-xs font-medium text-text-secondary transition hover:border-indigo-400/50 hover:text-text-primary"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-border-subtle bg-bg-elevated px-2.5 py-1.5 text-xs font-medium text-text-primary transition hover:border-border-strong"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span className="hidden md:inline">{course.title}</span>
@@ -316,13 +316,13 @@ export function LessonWorkspace({
 
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="truncate text-sm font-semibold text-text-primary sm:text-base">
+              <h1 className="truncate text-sm font-semibold text-text-heading sm:text-base">
                 {lesson.title}
               </h1>
-              <span className="rounded-full bg-indigo-500/15 px-2 py-0.5 text-[11px] font-medium capitalize text-indigo-300">
+              <span className="rounded-md bg-bg-elevated px-2 py-0.5 text-[11px] font-medium capitalize text-text-heading">
                 {lesson.difficulty}
               </span>
-              <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] font-medium text-amber-300">
+              <span className="rounded-md border border-[#B68A45]/40 bg-[#FEF7E6] px-2 py-0.5 text-[11px] font-medium text-[#9A6700]">
                 +{lesson.xp_reward + lesson.exercise.xp_reward} XP
               </span>
             </div>
@@ -338,8 +338,8 @@ export function LessonWorkspace({
             title={bookmarked ? 'Remove lesson bookmark' : 'Bookmark lesson for quick review'}
             className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition ${
               bookmarked
-                ? 'border-amber-400/50 bg-amber-500/15 text-amber-300'
-                : 'border-border-subtle bg-bg-elevated text-text-secondary hover:border-indigo-400/50 hover:text-text-primary'
+                ? 'border-[#B68A45] bg-[#FEF7E6] text-[#9A6700]'
+                : 'border-border-subtle bg-bg-elevated text-text-primary hover:border-border-strong'
             }`}
           >
             <Bookmark className={`h-3.5 w-3.5 ${bookmarked ? 'fill-current' : ''}`} />
@@ -347,12 +347,12 @@ export function LessonWorkspace({
           </button>
 
           {completed ? (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-2.5 py-1 text-xs font-semibold text-emerald-300">
+            <span className="inline-flex items-center gap-1.5 rounded-md bg-[#EAF2EC] px-2.5 py-1 text-xs font-semibold text-[#287D46]">
               <CheckCircle2 className="h-3.5 w-3.5" />
               Completed
             </span>
           ) : (
-            <span className="rounded-full border border-border-subtle bg-bg-elevated px-2.5 py-1 text-xs text-text-muted">
+            <span className="rounded-md border border-border-subtle bg-bg-primary px-2.5 py-1 text-xs text-text-muted">
               In Progress
             </span>
           )}
@@ -360,7 +360,7 @@ export function LessonWorkspace({
           {completed && nextLesson ? (
             <Link
               href={`/courses/${course.slug}/lessons/${nextLesson.slug}`}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500 px-3 py-1.5 text-xs font-semibold text-slate-950 transition hover:bg-emerald-400"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#123B2A] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[#0D2E21]"
             >
               Continue: {nextLesson.title}
               <ArrowRight className="h-3.5 w-3.5" />
@@ -368,7 +368,7 @@ export function LessonWorkspace({
           ) : completed ? (
             <Link
               href={`/courses/${course.slug}`}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-500 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-indigo-400"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#123B2A] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[#0D2E21]"
             >
               <Award className="h-3.5 w-3.5" />
               Course Overview
@@ -395,7 +395,7 @@ export function LessonWorkspace({
           >
             <div className="flex items-center justify-between border-b border-border-subtle px-4 py-3">
               <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-indigo-300">
+                <p className="text-xs font-bold uppercase tracking-wider text-[#123B2A] dark:text-[#4ADE80]">
                   Syllabus Navigator
                 </p>
                 <p className="text-[11px] text-text-muted">
@@ -432,12 +432,12 @@ export function LessonWorkspace({
                               onClick={() => setSidebarOpen(false)}
                               className={`flex items-center gap-2 rounded-lg px-2.5 py-2 text-xs transition ${
                                 isCurrent
-                                  ? 'border border-indigo-500/40 bg-indigo-500/15 font-semibold text-indigo-200'
+                                  ? 'border border-[#123B2A] bg-[#EAF2EC] font-semibold text-[#123B2A] dark:border-emerald-500/40 dark:bg-emerald-500/15 dark:text-emerald-200'
                                   : 'text-text-secondary hover:bg-bg-elevated hover:text-text-primary'
                               }`}
                             >
                               {isDone ? (
-                                <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
+                                <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#287D46] dark:text-emerald-400" />
                               ) : (
                                 <span className="h-2 w-2 shrink-0 rounded-full bg-border-strong" />
                               )}
@@ -464,14 +464,14 @@ export function LessonWorkspace({
             <div className="flex items-center gap-2">
               {isFlipped ? (
                 <>
-                  <Lightbulb className="h-4 w-4 text-amber-400" />
-                  <span className="text-xs font-semibold uppercase tracking-wide text-amber-300">
+                  <Lightbulb className="h-4 w-4 text-[#9A6700] dark:text-amber-300" />
+                  <span className="text-xs font-semibold uppercase tracking-wide text-[#9A6700] dark:text-amber-300">
                     Hint &amp; Walkthrough Mode
                   </span>
                 </>
               ) : (
                 <>
-                  <BookOpen className="h-4 w-4 text-indigo-400" />
+                  <BookOpen className="h-4 w-4 text-[#123B2A] dark:text-[#4ADE80]" />
                   <span className="text-xs font-semibold uppercase tracking-wide text-text-primary">
                     Interactive Lesson &amp; Task
                   </span>
@@ -485,8 +485,8 @@ export function LessonWorkspace({
               aria-pressed={isFlipped}
               className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                 isFlipped
-                  ? 'border border-indigo-400/40 bg-indigo-500/20 text-indigo-200 hover:bg-indigo-500/30'
-                  : 'border border-amber-400/40 bg-amber-500/15 text-amber-300 hover:bg-amber-500/25'
+                  ? 'border border-[#123B2A]/30 bg-[#EAF2EC] text-[#123B2A] hover:bg-[#DCE9E0] dark:border-emerald-400/40 dark:bg-emerald-500/15 dark:text-emerald-200'
+                  : 'border border-[#B68A45]/40 bg-[#FEF7E6] text-[#9A6700] hover:bg-[#FDECC8] dark:border-amber-400/40 dark:bg-amber-500/15 dark:text-amber-300'
               }`}
             >
               {isFlipped ? (
@@ -534,18 +534,18 @@ export function LessonWorkspace({
                 {pedagogy ? (
                   <>
                     {/* 1. Source Reference & What You Will Learn */}
-                    <div className="rounded-xl border border-indigo-500/30 bg-bg-secondary p-4">
-                      <p className="text-[11px] font-mono text-indigo-300">
+                    <div className="rounded-xl border border-border-subtle bg-bg-secondary p-4">
+                      <p className="font-mono text-[11px] font-medium text-[#123B2A] dark:text-[#4ADE80]">
                         Syllabus: {pedagogy.source_reference}
                       </p>
-                      <h2 className="mt-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-emerald-300">
-                        <ListChecks className="h-3.5 w-3.5" />
+                      <h2 className="mt-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-text-heading">
+                        <ListChecks className="h-3.5 w-3.5 text-[#287D46]" />
                         1. What You Will Learn
                       </h2>
                       <ul className="mt-2 space-y-1 text-xs text-text-secondary">
                         {pedagogy.what_you_will_learn.map((goal, idx) => (
                           <li key={idx} className="flex items-start gap-2">
-                            <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-400" />
+                            <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#287D46]" />
                             <span>{goal}</span>
                           </li>
                         ))}
@@ -553,27 +553,27 @@ export function LessonWorkspace({
                     </div>
 
                     {/* 2. Concept in Simple English + PDF Reference Notes */}
-                    <div className="rounded-xl border border-border-subtle bg-bg-secondary p-4">
-                      <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-indigo-300">
+                    <div className="rounded-lg border border-border-subtle bg-bg-secondary p-4">
+                      <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-text-heading">
                         <BookOpen className="h-3.5 w-3.5" />
                         2. Concept in Simple English
                       </div>
-                      <p className="mb-3 rounded-lg border border-indigo-500/20 bg-indigo-500/5 p-3 text-xs leading-relaxed text-text-primary">
+                      <p className="mb-3 rounded-lg border border-border-subtle bg-bg-elevated p-3 text-xs leading-relaxed text-text-primary">
                         {pedagogy.simple_explanation}
                       </p>
                       <SimpleMarkdown content={lesson.content_markdown} />
                     </div>
 
                     {/* 3. Real-Life Example */}
-                    <div className="rounded-xl border border-cyan-500/30 bg-cyan-500/5 p-4">
-                      <p className="text-xs font-semibold uppercase tracking-wide text-cyan-300">
+                    <div className="rounded-lg border border-border-subtle bg-bg-secondary p-4">
+                      <p className="text-xs font-semibold uppercase tracking-wide text-[#245FA6]">
                         3. Real-Life Example: {pedagogy.real_life_example.scenario}
                       </p>
                       <p className="mt-1.5 text-xs leading-relaxed text-text-secondary">
                         {pedagogy.real_life_example.story}
                       </p>
-                      <p className="mt-2 rounded-lg border border-border-subtle bg-bg-primary px-3 py-2 text-[11px] text-cyan-200">
-                        <strong className="text-cyan-300">Code Connection: </strong>
+                      <p className="mt-2 rounded-lg border border-border-subtle bg-bg-primary px-3 py-2 text-[11px] text-text-primary">
+                        <strong className="text-text-heading">Code Connection: </strong>
                         {pedagogy.real_life_example.code_connection}
                       </p>
                     </div>
@@ -586,22 +586,22 @@ export function LessonWorkspace({
                     />
 
                     {/* 5. Practical Example, Code Walkthrough, Expected Output & Try Modifying */}
-                    <div className="rounded-xl border border-border-subtle bg-bg-secondary p-4 space-y-3">
+                    <div className="rounded-lg border border-border-subtle bg-bg-secondary p-4 space-y-3">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-cyan-300">
+                        <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-text-heading">
                           <Code2 className="h-3.5 w-3.5" />
                           5. Worked Example &amp; Line Walkthrough
                         </span>
                         <button
                           type="button"
                           onClick={handleLoadExample}
-                          className="rounded-md border border-cyan-400/35 bg-cyan-500/10 px-2.5 py-1 text-[11px] font-medium text-cyan-200 hover:bg-cyan-500/20"
+                          className="rounded-md border border-border-subtle bg-bg-elevated px-2.5 py-1 text-[11px] font-medium text-text-heading hover:border-border-strong"
                         >
                           Try Example in Editor
                         </button>
                       </div>
 
-                      <pre className="overflow-x-auto rounded-lg border border-border-subtle bg-bg-primary p-3 font-mono text-xs leading-relaxed text-cyan-200">
+                      <pre className="overflow-x-auto rounded-lg border border-border-subtle bg-[#131C18] p-3 font-mono text-xs leading-relaxed text-[#E2E8F0]">
                         <code>{lesson.example_code}</code>
                       </pre>
                       <p className="text-xs leading-relaxed text-text-secondary">
@@ -615,7 +615,9 @@ export function LessonWorkspace({
                           </p>
                           {pedagogy.code_walkthrough.map((step, idx) => (
                             <div key={idx} className="text-xs">
-                              <code className="font-mono text-indigo-300">{step.line}</code>
+                              <code className="font-mono font-semibold text-text-heading">
+                                {step.line}
+                              </code>
                               <p className="text-[11px] text-text-secondary">→ {step.explanation}</p>
                             </div>
                           ))}
@@ -623,17 +625,17 @@ export function LessonWorkspace({
                       )}
 
                       <div>
-                        <p className="text-[10px] font-semibold uppercase tracking-wider text-emerald-300">
+                        <p className="text-[10px] font-semibold uppercase tracking-wider text-[#287D46]">
                           Expected Example Output
                         </p>
-                        <pre className="mt-1 overflow-x-auto rounded-lg border border-emerald-500/30 bg-emerald-500/5 p-2.5 font-mono text-[11px] text-emerald-200">
+                        <pre className="mt-1 overflow-x-auto rounded-lg border border-border-subtle bg-[#131C18] p-2.5 font-mono text-[11px] text-[#4ADE80]">
                           {pedagogy.expected_output}
                         </pre>
                       </div>
 
                       {pedagogy.suggested_modifications.length > 0 && (
                         <div>
-                          <p className="text-[10px] font-semibold uppercase tracking-wider text-violet-300">
+                          <p className="text-[10px] font-semibold uppercase tracking-wider text-text-heading">
                             Suggested Modifications to Experiment With
                           </p>
                           <ul className="mt-1 list-disc space-y-0.5 pl-4 text-[11px] text-text-secondary">
@@ -647,8 +649,8 @@ export function LessonWorkspace({
                   </>
                 ) : (
                   <>
-                    <div className="rounded-xl border border-border-subtle bg-bg-secondary p-4">
-                      <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-indigo-300">
+                    <div className="rounded-lg border border-border-subtle bg-bg-secondary p-4">
+                      <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-text-heading">
                         <BookOpen className="h-3.5 w-3.5" />
                         Concept Explanation
                       </div>
@@ -658,12 +660,12 @@ export function LessonWorkspace({
                       <SimpleMarkdown content={lesson.content_markdown} />
                     </div>
 
-                    <div className="rounded-xl border border-border-subtle bg-bg-secondary p-4">
-                      <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-cyan-300">
+                    <div className="rounded-lg border border-border-subtle bg-bg-secondary p-4">
+                      <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-text-heading">
                         <Code2 className="h-3.5 w-3.5" />
                         Worked Example
                       </div>
-                      <pre className="overflow-x-auto rounded-lg border border-border-subtle bg-bg-primary p-3 font-mono text-xs leading-relaxed text-cyan-200">
+                      <pre className="overflow-x-auto rounded-lg border border-border-subtle bg-[#131C18] p-3 font-mono text-xs leading-relaxed text-[#E2E8F0]">
                         <code>{lesson.example_code}</code>
                       </pre>
                       <p className="mt-2.5 text-xs leading-relaxed text-text-secondary">
@@ -674,15 +676,15 @@ export function LessonWorkspace({
                 )}
 
                 {/* Try It Yourself: Graded Exercise Task */}
-                <div className="rounded-xl border border-indigo-500/35 bg-indigo-500/10 p-4">
+                <div className="rounded-lg border border-[#123B2A]/35 bg-bg-elevated p-4">
                   <div className="mb-2 flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold uppercase tracking-wide text-indigo-300">
+                    <span className="text-xs font-semibold uppercase tracking-wide text-text-heading">
                       Your Task: {lesson.exercise.title}
                     </span>
                     <button
                       type="button"
                       onClick={() => setIsFlipped(true)}
-                      className="inline-flex items-center gap-1 rounded-md border border-amber-400/40 bg-amber-500/15 px-2 py-0.5 text-[11px] font-medium text-amber-300 transition hover:bg-amber-500/25"
+                      className="inline-flex items-center gap-1 rounded-md border border-[#B68A45]/50 bg-[#FEF7E6] px-2.5 py-0.5 text-[11px] font-medium text-[#9A6700] transition hover:bg-[#FCEFD2]"
                     >
                       <Lightbulb className="h-3 w-3" />
                       Need a Hint?
@@ -695,8 +697,8 @@ export function LessonWorkspace({
                   <>
                     {/* Common Mistakes */}
                     {pedagogy.common_mistakes.length > 0 && (
-                      <div className="rounded-xl border border-amber-500/30 bg-bg-secondary p-4">
-                        <h3 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-amber-300">
+                      <div className="rounded-lg border border-[#9A6700]/30 bg-bg-secondary p-4">
+                        <h3 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-[#9A6700]">
                           <AlertTriangle className="h-3.5 w-3.5" />
                           Common Beginner Mistakes &amp; Fixes
                         </h3>
@@ -706,9 +708,9 @@ export function LessonWorkspace({
                               key={idx}
                               className="rounded-lg border border-border-subtle bg-bg-primary p-3 text-xs"
                             >
-                              <p className="font-mono text-rose-300">Avoid: {mistake.wrong}</p>
+                              <p className="font-mono text-[#B42318]">Avoid: {mistake.wrong}</p>
                               <p className="mt-1 text-text-secondary">Why: {mistake.why}</p>
-                              <p className="mt-1 font-medium text-emerald-300">Fix: {mistake.fix}</p>
+                              <p className="mt-1 font-medium text-[#287D46]">Fix: {mistake.fix}</p>
                             </div>
                           ))}
                         </div>
@@ -724,16 +726,16 @@ export function LessonWorkspace({
                     />
 
                     {/* Challenge Problem */}
-                    <div className="rounded-xl border border-violet-500/35 bg-violet-500/10 p-4">
+                    <div className="rounded-lg border border-border-subtle bg-bg-secondary p-4">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-violet-300">
-                          <Trophy className="h-3.5 w-3.5" />
+                        <span className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-text-heading">
+                          <Trophy className="h-3.5 w-3.5 text-[#B68A45]" />
                           Challenge: {pedagogy.challenge_problem.title}
                         </span>
                         <button
                           type="button"
                           onClick={handleLoadChallenge}
-                          className="rounded-md border border-violet-400/45 bg-violet-500/20 px-2.5 py-1 text-[11px] font-semibold text-violet-200 hover:bg-violet-500/30"
+                          className="rounded-md bg-[#123B2A] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-[#0D2E21]"
                         >
                           Load Challenge in Editor
                         </button>
@@ -741,14 +743,14 @@ export function LessonWorkspace({
                       <p className="mt-1.5 text-xs text-text-secondary">
                         {pedagogy.challenge_problem.prompt}
                       </p>
-                      <p className="mt-1.5 text-[11px] text-violet-200/80">
+                      <p className="mt-1.5 text-[11px] text-text-muted">
                         Hint: {pedagogy.challenge_problem.expected_hint}
                       </p>
                     </div>
 
                     {/* Lesson Summary */}
-                    <div className="rounded-xl border border-border-subtle bg-bg-secondary p-4">
-                      <h3 className="text-xs font-semibold uppercase tracking-wide text-emerald-300">
+                    <div className="rounded-lg border border-border-subtle bg-bg-secondary p-4">
+                      <h3 className="text-xs font-semibold uppercase tracking-wide text-[#287D46]">
                         Lesson Summary
                       </h3>
                       <ul className="mt-2 list-disc space-y-1 pl-4 text-xs text-text-secondary">
@@ -772,9 +774,9 @@ export function LessonWorkspace({
                   transform: 'rotateY(180deg)',
                 }}
               >
-                <div className="flex items-center justify-between gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3">
+                <div className="flex items-center justify-between gap-2 rounded-xl border border-[#B68A45]/35 bg-[#FEF7E6] px-4 py-3 dark:border-amber-500/30 dark:bg-amber-500/10">
                   <div>
-                    <p className="text-xs font-semibold text-amber-300">
+                    <p className="text-xs font-semibold text-[#9A6700] dark:text-amber-300">
                       Flipped to Hint Mode
                     </p>
                     <p className="text-[11px] text-text-secondary">
@@ -784,7 +786,7 @@ export function LessonWorkspace({
                   <button
                     type="button"
                     onClick={() => setIsFlipped(false)}
-                    className="shrink-0 rounded-lg border border-border-subtle bg-bg-secondary px-2.5 py-1.5 text-xs font-medium text-text-primary transition hover:border-indigo-400"
+                    className="shrink-0 rounded-lg border border-border-subtle bg-bg-secondary px-2.5 py-1.5 text-xs font-medium text-text-primary transition hover:border-[#123B2A]"
                   >
                     Back to Task
                   </button>
@@ -793,7 +795,7 @@ export function LessonWorkspace({
                 {/* Progressive Hints */}
                 <div className="rounded-xl border border-border-subtle bg-bg-secondary p-4">
                   <div className="mb-3 flex items-center justify-between gap-2">
-                    <span className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-amber-300">
+                    <span className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-[#9A6700] dark:text-amber-300">
                       <Lightbulb className="h-3.5 w-3.5" />
                       Step-by-Step Hints
                     </span>
@@ -811,9 +813,9 @@ export function LessonWorkspace({
                       {lesson.exercise.hints.slice(0, revealedHints).map((hint, idx) => (
                         <div
                           key={idx}
-                          className="rounded-lg border border-amber-500/25 bg-amber-500/10 p-3 text-xs leading-relaxed text-amber-100"
+                          className="rounded-lg border border-[#B68A45]/30 bg-[#FEF7E6] p-3 text-xs leading-relaxed text-text-primary dark:border-amber-500/25 dark:bg-amber-500/10 dark:text-amber-100"
                         >
-                          <span className="font-semibold text-amber-300">Hint #{idx + 1}:</span>{' '}
+                          <span className="font-semibold text-[#9A6700] dark:text-amber-300">Hint #{idx + 1}:</span>{' '}
                           {hint}
                         </div>
                       ))}
@@ -826,7 +828,7 @@ export function LessonWorkspace({
                               Math.min(lesson.exercise.hints.length, n + 1)
                             )
                           }
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-amber-400/35 bg-amber-500/10 px-3 py-1.5 text-xs font-medium text-amber-300 transition hover:bg-amber-500/20"
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-[#B68A45]/40 bg-[#FEF7E6] px-3 py-1.5 text-xs font-medium text-[#9A6700] transition hover:bg-[#FDECC8] dark:border-amber-400/35 dark:bg-amber-500/10 dark:text-amber-300"
                         >
                           <Sparkles className="h-3.5 w-3.5" />
                           Reveal Next Hint ({revealedHints}/{lesson.exercise.hints.length})
@@ -839,11 +841,11 @@ export function LessonWorkspace({
                 {/* Solution Walkthrough (after attempt) */}
                 <div className="rounded-xl border border-border-subtle bg-bg-secondary p-4">
                   <div className="mb-2 flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold uppercase tracking-wide text-emerald-300">
+                    <span className="text-xs font-semibold uppercase tracking-wide text-[#287D46] dark:text-emerald-300">
                       Solution Walkthrough
                     </span>
                     {!attempted && (
-                      <span className="rounded-full bg-bg-elevated px-2 py-0.5 text-[11px] text-text-muted">
+                      <span className="rounded-md bg-bg-elevated px-2 py-0.5 text-[11px] text-text-muted">
                         Run or Submit once to unlock
                       </span>
                     )}
@@ -854,7 +856,7 @@ export function LessonWorkspace({
                       <p className="text-xs leading-relaxed text-text-secondary">
                         {lesson.exercise.solution_explanation}
                       </p>
-                      <pre className="overflow-x-auto rounded-lg border border-emerald-500/25 bg-bg-primary p-3 font-mono text-xs text-emerald-200">
+                      <pre className="overflow-x-auto rounded-lg border border-white/10 bg-[#131C18] p-3 font-mono text-xs text-[#4ADE80]">
                         <code>{lesson.exercise.solution_code}</code>
                       </pre>
                     </div>
@@ -887,7 +889,7 @@ export function LessonWorkspace({
           {/* Editor Action Toolbar */}
           <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-border-subtle bg-bg-secondary px-4 py-2">
             <div className="flex items-center gap-2">
-              <span className="rounded-md bg-bg-elevated px-2 py-0.5 font-mono text-xs font-semibold uppercase text-indigo-300">
+              <span className="rounded-md border border-border-subtle bg-[#EAF2EC] px-2 py-0.5 font-mono text-xs font-semibold uppercase text-[#123B2A] dark:bg-emerald-500/15 dark:text-emerald-300">
                 {lesson.exercise.language}
               </span>
               <span className="hidden text-xs text-text-muted sm:inline">
@@ -909,7 +911,7 @@ export function LessonWorkspace({
                 type="button"
                 onClick={handleRun}
                 disabled={running || submitting}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-400/50 bg-indigo-500/15 px-3 py-1.5 text-xs font-semibold text-indigo-200 transition hover:bg-indigo-500/25 disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-border-strong bg-bg-elevated px-3 py-1.5 text-xs font-semibold text-text-heading transition hover:bg-bg-subtle disabled:opacity-50"
               >
                 {running ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -923,7 +925,7 @@ export function LessonWorkspace({
                 type="button"
                 onClick={handleSubmit}
                 disabled={running || submitting}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500 px-3.5 py-1.5 text-xs font-semibold text-slate-950 transition hover:bg-emerald-400 disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#123B2A] px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-[#0D2E21] disabled:opacity-50"
               >
                 {submitting ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -936,7 +938,7 @@ export function LessonWorkspace({
           </div>
 
           {showCompilerNotice && (
-            <div className="shrink-0 border-b border-amber-500/30 bg-amber-500/10 px-4 py-2 text-[11px] text-amber-200">
+            <div className="shrink-0 border-b border-[#9A6700]/25 bg-[#FEF7E6] px-4 py-2 text-[11px] text-[#9A6700] dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
               <strong>Isolated C Compiler Sandbox Required:</strong> Set{' '}
               <code>CODE_EXECUTION_API_URL</code> (e.g., self-hosted Piston endpoint) in{' '}
               <code>.env.local</code> to compile real C code safely. We never fake C compiler
@@ -983,19 +985,19 @@ export function LessonWorkspace({
           {submitBanner && (
             <div
               role="status"
-              className={`flex shrink-0 flex-wrap items-center justify-between gap-2 border-t px-4 py-2 text-xs ${
+              className={`flex shrink-0 flex-wrap items-center justify-between gap-2 border-t px-4 py-2 text-xs font-medium ${
                 submitBanner.type === 'success'
-                  ? 'border-emerald-500/30 bg-emerald-500/15 text-emerald-200'
+                  ? 'border-[#287D46]/30 bg-[#EAF2EC] text-[#123B2A] dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-200'
                   : submitBanner.type === 'info'
-                    ? 'border-amber-500/30 bg-amber-500/15 text-amber-200'
-                    : 'border-rose-500/30 bg-rose-500/15 text-rose-200'
+                    ? 'border-[#9A6700]/30 bg-[#FEF7E6] text-[#9A6700] dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-200'
+                    : 'border-[#B42318]/30 bg-[#FEECEC] text-[#B42318] dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-200'
               }`}
             >
               <span>{submitBanner.message}</span>
               {submitBanner.needsAuth && (
                 <Link
                   href={`/login?next=/courses/${course.slug}/lessons/${lesson.slug}`}
-                  className="rounded-md bg-rose-500 px-2.5 py-1 text-[11px] font-semibold text-white transition hover:bg-rose-400"
+                  className="rounded-md bg-[#B42318] px-2.5 py-1 text-[11px] font-semibold text-white transition hover:bg-[#911C13]"
                 >
                   Sign In Again
                 </Link>
@@ -1004,16 +1006,16 @@ export function LessonWorkspace({
           )}
 
           {/* Bottom Output Terminal, Test Cases & Live Execution Flowchart */}
-          <div className="flex h-[275px] shrink-0 flex-col border-t border-border-subtle bg-bg-secondary/95">
-            <div className="flex items-center justify-between border-b border-border-subtle px-4 py-2">
+          <div className="flex h-[275px] shrink-0 flex-col border-t border-border-subtle bg-[#131C18] text-[#E2E8F0]">
+            <div className="flex items-center justify-between border-b border-white/10 bg-[#0D2E21] px-4 py-2">
               <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
                   onClick={() => setBottomTab('console')}
                   className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition ${
                     bottomTab === 'console'
-                      ? 'bg-indigo-500/20 text-indigo-200'
-                      : 'text-text-muted hover:text-text-primary'
+                      ? 'bg-[#285640] text-white'
+                      : 'text-[#C5D2D0] hover:text-white'
                   }`}
                 >
                   {isHtmlPreview ? (
@@ -1029,24 +1031,24 @@ export function LessonWorkspace({
                   onClick={() => setBottomTab('tests')}
                   className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition ${
                     bottomTab === 'tests'
-                      ? 'bg-indigo-500/20 text-indigo-200'
-                      : 'text-text-muted hover:text-text-primary'
+                      ? 'bg-[#285640] text-white'
+                      : 'text-[#C5D2D0] hover:text-white'
                   }`}
                 >
                   <FlaskConical className="h-3.5 w-3.5" />
                   Test Cases
                   {result?.testResults ? (
                     <span
-                      className={`rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${
+                      className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${
                         testSummary.passed === testSummary.total
-                          ? 'bg-emerald-500/20 text-emerald-300'
-                          : 'bg-amber-500/20 text-amber-300'
+                          ? 'bg-[#287D46] text-white'
+                          : 'bg-[#9A6700] text-white'
                       }`}
                     >
                       {testSummary.passed}/{testSummary.total}
                     </span>
                   ) : (
-                    <span className="text-[10px] text-text-muted">({testSummary.total})</span>
+                    <span className="text-[10px] text-[#94A3B8]">({testSummary.total})</span>
                   )}
                 </button>
 
@@ -1055,8 +1057,8 @@ export function LessonWorkspace({
                   onClick={() => setBottomTab('flowchart')}
                   className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition ${
                     bottomTab === 'flowchart'
-                      ? 'bg-indigo-500/20 text-indigo-200'
-                      : 'text-text-muted hover:text-text-primary'
+                      ? 'bg-[#285640] text-white'
+                      : 'text-[#C5D2D0] hover:text-white'
                   }`}
                 >
                   <GitBranch className="h-3.5 w-3.5" />
@@ -1086,25 +1088,25 @@ export function LessonWorkspace({
                   )}
 
                   {!result ? (
-                    <p className="font-mono text-xs text-text-muted">
-                      Click <span className="text-indigo-300">Run Code</span> to execute your
-                      solution or <span className="text-emerald-300">Submit Code</span> to evaluate
+                    <p className="font-mono text-xs text-[#94A3B8]">
+                      Click <span className="text-[#93C5FD]">Run Code</span> to execute your
+                      solution or <span className="text-[#4ADE80]">Submit Code</span> to evaluate
                       test cases and record XP.
                     </p>
                   ) : (
                     <>
                       {result.stdout && (
                         <div className="space-y-2">
-                          <pre className="whitespace-pre-wrap rounded-lg border border-border-subtle bg-bg-primary p-3 font-mono text-xs text-emerald-300">
+                          <pre className="whitespace-pre-wrap rounded-lg border border-white/10 bg-[#0F1714] p-3 font-mono text-xs text-[#4ADE80]">
                             {result.stdout}
                           </pre>
                           {testCases[0]?.expected_output &&
                             testCases[0].test_type === 'stdout_exact' && (
-                              <div className="rounded-lg border border-border-subtle bg-bg-primary px-3 py-2 text-[11px]">
-                                <span className="font-semibold text-text-muted">
+                              <div className="rounded-lg border border-white/10 bg-[#0F1714] px-3 py-2 text-[11px] text-[#CBD5E1]">
+                                <span className="font-semibold text-[#94A3B8]">
                                   Expected Exercise Output:{' '}
                                 </span>
-                                <code className="font-mono text-cyan-300">
+                                <code className="font-mono text-[#7DD3FC]">
                                   {testCases[0].expected_output}
                                 </code>
                               </div>
@@ -1112,15 +1114,15 @@ export function LessonWorkspace({
                         </div>
                       )}
                       {result.stderr && (
-                        <pre className="whitespace-pre-wrap rounded-lg border border-rose-500/35 bg-rose-500/10 p-3 font-mono text-xs text-rose-300">
+                        <pre className="whitespace-pre-wrap rounded-lg border border-rose-500/35 bg-[#1F1215] p-3 font-mono text-xs text-[#FCA5A5]">
                           {result.stderr}
                         </pre>
                       )}
                       {result.sqlRows && result.sqlRows.length > 0 && (
-                        <div className="overflow-x-auto rounded-lg border border-border-subtle bg-bg-primary p-2">
+                        <div className="overflow-x-auto rounded-lg border border-white/10 bg-[#0F1714] p-2">
                           <table className="w-full text-left font-mono text-xs">
                             <thead>
-                              <tr className="border-b border-border-subtle text-indigo-300">
+                              <tr className="border-b border-white/10 text-[#93C5FD]">
                                 {result.sqlRows[0].columns.map((col) => (
                                   <th key={col} className="px-2 py-1">
                                     {col}
@@ -1130,9 +1132,9 @@ export function LessonWorkspace({
                             </thead>
                             <tbody>
                               {result.sqlRows[0].values.slice(0, 12).map((row, rIdx) => (
-                                <tr key={rIdx} className="border-b border-border-subtle/50">
+                                <tr key={rIdx} className="border-b border-white/10">
                                   {row.map((val, cIdx) => (
-                                    <td key={cIdx} className="px-2 py-1 text-text-secondary">
+                                    <td key={cIdx} className="px-2 py-1 text-[#CBD5E1]">
                                       {String(val)}
                                     </td>
                                   ))}
@@ -1143,7 +1145,7 @@ export function LessonWorkspace({
                         </div>
                       )}
                       {!result.stdout && !result.stderr && !isHtmlPreview && (
-                        <p className="font-mono text-xs text-text-muted">
+                        <p className="font-mono text-xs text-[#94A3B8]">
                           (Program finished with no stdout output)
                         </p>
                       )}
@@ -1160,37 +1162,37 @@ export function LessonWorkspace({
                         className={`rounded-lg border px-3 py-2 text-xs ${
                           tr
                             ? tr.passed
-                              ? 'border-emerald-500/30 bg-emerald-500/10'
-                              : 'border-rose-500/30 bg-rose-500/10'
-                            : 'border-border-subtle bg-bg-primary'
+                              ? 'border-[#287D46]/50 bg-[#14261D]'
+                              : 'border-rose-500/40 bg-[#241316]'
+                            : 'border-white/10 bg-[#0F1714]'
                         }`}
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <span className="font-medium text-text-primary">{tc.label}</span>
+                          <span className="font-medium text-[#E2E8F0]">{tc.label}</span>
                           {tr ? (
                             tr.passed ? (
-                              <span className="inline-flex items-center gap-1 font-semibold text-emerald-300">
+                              <span className="inline-flex items-center gap-1 font-semibold text-[#4ADE80]">
                                 <CheckCircle2 className="h-3.5 w-3.5" /> Passed
                               </span>
                             ) : (
-                              <span className="inline-flex items-center gap-1 font-semibold text-rose-300">
+                              <span className="inline-flex items-center gap-1 font-semibold text-[#FCA5A5]">
                                 <XCircle className="h-3.5 w-3.5" /> Failed
                               </span>
                             )
                           ) : (
-                            <span className="text-[11px] text-text-muted">Pending</span>
+                            <span className="text-[11px] text-[#94A3B8]">Pending</span>
                           )}
                         </div>
                         {tr && !tr.passed && (
-                          <div className="mt-1.5 space-y-0.5 font-mono text-[11px] text-text-secondary">
+                          <div className="mt-1.5 space-y-0.5 font-mono text-[11px] text-[#CBD5E1]">
                             {tr.expected && (
                               <p>
-                                <span className="text-text-muted">Expected:</span> {tr.expected}
+                                <span className="text-[#94A3B8]">Expected:</span> {tr.expected}
                               </p>
                             )}
                             {tr.actual && (
                               <p>
-                                <span className="text-text-muted">Actual:</span> {tr.actual}
+                                <span className="text-[#94A3B8]">Actual:</span> {tr.actual}
                               </p>
                             )}
                           </div>

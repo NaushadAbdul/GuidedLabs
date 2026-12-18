@@ -19,29 +19,35 @@ export function LessonVisualDiagrams({
   variableBoxes,
   traceTable,
 }: LessonVisualDiagramsProps) {
-  if (!visualDiagram && (!variableBoxes || variableBoxes.length === 0) && (!traceTable || traceTable.length === 0)) {
+  if (
+    !visualDiagram &&
+    (!variableBoxes || variableBoxes.length === 0) &&
+    (!traceTable || traceTable.length === 0)
+  ) {
     return null;
   }
 
   return (
     <div className="space-y-4">
       {visualDiagram && (
-        <div className="rounded-xl border border-indigo-500/30 bg-bg-primary p-4">
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-indigo-300">
+        <div className="rounded-lg border border-border-subtle bg-bg-primary p-4">
+          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-text-heading">
             {visualDiagram.kind === 'oop' ? (
-              <Layers className="h-4 w-4 text-violet-400" />
+              <Layers className="h-4 w-4 text-[#123B2A] dark:text-emerald-300" />
             ) : visualDiagram.kind === 'memory' ? (
-              <Database className="h-4 w-4 text-cyan-400" />
+              <Database className="h-4 w-4 text-[#245FA6]" />
             ) : (
-              <Cpu className="h-4 w-4 text-indigo-400" />
+              <Cpu className="h-4 w-4 text-[#285640] dark:text-emerald-300" />
             )}
             <span>{visualDiagram.title}</span>
           </div>
 
           {visualDiagram.kind === 'ipo' && (
             <div className="mt-3 grid gap-2 md:grid-cols-[1fr_auto_1fr_auto_1fr] md:items-center">
-              <div className="rounded-lg border border-cyan-500/30 bg-cyan-500/5 p-3">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-cyan-300">Input</p>
+              <div className="rounded-lg border border-border-subtle bg-bg-secondary p-3">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-[#245FA6]">
+                  Input
+                </p>
                 <ul className="mt-1.5 space-y-1 font-mono text-xs text-text-primary">
                   {(visualDiagram.input ?? []).map((item, idx) => (
                     <li key={idx}>• {item}</li>
@@ -49,13 +55,15 @@ export function LessonVisualDiagrams({
                 </ul>
               </div>
 
-              <div className="flex justify-center text-indigo-400">
+              <div className="flex justify-center text-text-heading">
                 <ArrowRight className="hidden h-5 w-5 md:block" />
                 <ArrowDown className="h-5 w-5 md:hidden" />
               </div>
 
-              <div className="rounded-lg border border-violet-500/35 bg-violet-500/10 p-3">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-violet-300">Process</p>
+              <div className="rounded-lg border border-border-strong bg-bg-elevated p-3">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-text-heading">
+                  Process
+                </p>
                 <ul className="mt-1.5 space-y-1 font-mono text-xs text-text-primary">
                   {(visualDiagram.process ?? []).map((item, idx) => (
                     <li key={idx}>• {item}</li>
@@ -63,13 +71,15 @@ export function LessonVisualDiagrams({
                 </ul>
               </div>
 
-              <div className="flex justify-center text-indigo-400">
+              <div className="flex justify-center text-text-heading">
                 <ArrowRight className="hidden h-5 w-5 md:block" />
                 <ArrowDown className="h-5 w-5 md:hidden" />
               </div>
 
-              <div className="rounded-lg border border-emerald-500/35 bg-emerald-500/10 p-3">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-300">Output</p>
+              <div className="rounded-lg border border-border-subtle bg-bg-secondary p-3">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-[#287D46]">
+                  Output
+                </p>
                 <ul className="mt-1.5 space-y-1 font-mono text-xs text-text-primary">
                   {(visualDiagram.output ?? []).map((item, idx) => (
                     <li key={idx}>• {item}</li>
@@ -81,8 +91,8 @@ export function LessonVisualDiagrams({
 
           {visualDiagram.kind === 'oop' && (
             <div className="mt-3 space-y-3">
-              <div className="mx-auto max-w-md rounded-xl border-2 border-indigo-500/45 bg-bg-secondary p-3.5 shadow-sm">
-                <p className="border-b border-border-subtle pb-1.5 font-mono text-xs font-bold text-indigo-300">
+              <div className="mx-auto max-w-md rounded-lg border border-[#123B2A] bg-bg-secondary p-3.5">
+                <p className="border-b border-border-subtle pb-1.5 font-mono text-xs font-bold text-text-heading">
                   {visualDiagram.className ?? 'Class Blueprint'}
                 </p>
                 <div className="mt-2 grid gap-2 sm:grid-cols-2">
@@ -100,7 +110,7 @@ export function LessonVisualDiagrams({
                     <p className="text-[10px] font-semibold uppercase tracking-wider text-text-muted">
                       Methods
                     </p>
-                    <ul className="mt-1 space-y-0.5 font-mono text-[11px] text-emerald-300">
+                    <ul className="mt-1 space-y-0.5 font-mono text-[11px] text-[#287D46] dark:text-emerald-300">
                       {(visualDiagram.methods ?? []).map((method, idx) => (
                         <li key={idx}>{method}</li>
                       ))}
@@ -111,24 +121,20 @@ export function LessonVisualDiagrams({
 
               {visualDiagram.children && visualDiagram.children.length > 0 && (
                 <>
-                  <div className="flex justify-center text-indigo-400">
+                  <div className="flex justify-center text-text-heading">
                     <ArrowDown className="h-5 w-5" />
                   </div>
                   <div className="grid gap-3 sm:grid-cols-2">
                     {visualDiagram.children.map((child, idx) => (
                       <div
                         key={idx}
-                        className={`rounded-xl border p-3 ${
-                          child.kind === 'subclass'
-                            ? 'border-violet-500/45 bg-violet-500/10'
-                            : 'border-cyan-500/35 bg-cyan-500/5'
-                        }`}
+                        className="rounded-lg border border-border-strong bg-bg-secondary p-3"
                       >
                         <div className="flex items-center justify-between gap-2 border-b border-border-subtle pb-1">
                           <span className="font-mono text-xs font-bold text-text-primary">
                             {child.label}
                           </span>
-                          <span className="rounded bg-bg-primary px-1.5 py-0.5 font-mono text-[10px] uppercase text-text-muted">
+                          <span className="rounded bg-bg-elevated px-1.5 py-0.5 font-mono text-[10px] uppercase text-text-heading">
                             {child.kind}
                           </span>
                         </div>
@@ -152,13 +158,13 @@ export function LessonVisualDiagrams({
                   key={idx}
                   className={`rounded-lg border p-2.5 text-center font-mono ${
                     cell.highlight
-                      ? 'border-amber-400/70 bg-amber-500/10 ring-1 ring-amber-400/40'
+                      ? 'border-[#123B2A] bg-bg-elevated ring-1 ring-[#123B2A]/25'
                       : 'border-border-subtle bg-bg-secondary'
                   }`}
                 >
                   <p className="text-[10px] text-text-muted">{cell.address}</p>
                   <p className="mt-1 text-xs font-bold text-text-primary">{cell.value}</p>
-                  <p className="mt-1 text-[10px] text-cyan-300">{cell.label}</p>
+                  <p className="mt-1 text-[10px] text-[#245FA6]">{cell.label}</p>
                 </div>
               ))}
             </div>
@@ -171,9 +177,9 @@ export function LessonVisualDiagrams({
       )}
 
       {variableBoxes && variableBoxes.length > 0 && (
-        <div className="rounded-xl border border-border-subtle bg-bg-primary p-4">
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-cyan-300">
-            <Box className="h-4 w-4" />
+        <div className="rounded-lg border border-border-subtle bg-bg-primary p-4">
+          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-text-heading">
+            <Box className="h-4 w-4 text-[#285640]" />
             <span>Variable Boxes (Before → After)</span>
           </div>
           <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
@@ -183,8 +189,8 @@ export function LessonVisualDiagrams({
                 className="rounded-lg border border-border-subtle bg-bg-secondary p-3"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <code className="text-xs font-bold text-cyan-300">{vb.name}</code>
-                  <span className="rounded bg-bg-primary px-1.5 py-0.5 font-mono text-[10px] text-text-muted">
+                  <code className="text-xs font-bold text-text-heading">{vb.name}</code>
+                  <span className="rounded bg-bg-elevated px-1.5 py-0.5 font-mono text-[10px] text-text-muted">
                     {vb.type}
                   </span>
                 </div>
@@ -192,8 +198,8 @@ export function LessonVisualDiagrams({
                   <span className="rounded border border-border-subtle bg-bg-primary px-2 py-0.5 text-text-muted">
                     {vb.before}
                   </span>
-                  <ArrowRight className="h-3.5 w-3.5 text-indigo-400" />
-                  <span className="rounded border border-emerald-500/40 bg-emerald-500/10 px-2 py-0.5 font-semibold text-emerald-300">
+                  <ArrowRight className="h-3.5 w-3.5 text-text-heading" />
+                  <span className="rounded border border-[#287D46]/40 bg-bg-elevated px-2 py-0.5 font-semibold text-[#287D46] dark:text-emerald-300">
                     {vb.after}
                   </span>
                 </div>
@@ -207,8 +213,8 @@ export function LessonVisualDiagrams({
       )}
 
       {traceTable && traceTable.length > 0 && (
-        <div className="rounded-xl border border-border-subtle bg-bg-primary p-4">
-          <p className="text-xs font-semibold uppercase tracking-wider text-violet-300">
+        <div className="rounded-lg border border-border-subtle bg-bg-primary p-4">
+          <p className="text-xs font-semibold uppercase tracking-wider text-text-heading">
             Step-by-Step Execution Tracing Table
           </p>
           <div className="mt-2.5 overflow-x-auto">
@@ -220,13 +226,13 @@ export function LessonVisualDiagrams({
                   <th className="py-1.5 font-semibold">What Happens</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border-subtle/60">
+              <tbody className="divide-y divide-border-subtle">
                 {traceTable.map((row, idx) => (
                   <tr key={idx}>
-                    <td className="py-2 pr-3 font-mono font-semibold text-indigo-300">
+                    <td className="py-2 pr-3 font-mono font-semibold text-text-heading">
                       {row.step}
                     </td>
-                    <td className="py-2 pr-3 font-mono text-[11px] text-cyan-200">
+                    <td className="py-2 pr-3 font-mono text-[11px] text-text-primary">
                       {Object.entries(row.variables)
                         .map(([k, v]) => `${k}=${String(v)}`)
                         .join(', ')}

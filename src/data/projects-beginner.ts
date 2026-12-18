@@ -450,6 +450,285 @@ print(f"Total Monthly Payroll: Rs {total_payroll}")`,
       },
     ],
   },
+  {
+    slug: 'number-guessing-game',
+    title: 'Number Guessing Game',
+    summary:
+      'Build an interactive Python number-guessing engine using binary-search feedback, attempt counters, and difficulty bounds.',
+    difficulty: 'beginner',
+    category: 'Programming Fundamentals',
+    skills_required: ['Loops', 'Conditionals', 'Functions'],
+    prerequisites: ['python-programming'],
+    estimated_hours: 2,
+    xp_reward: 120,
+    language: 'python',
+    problem_statement:
+      'Create a Python number guessing game simulation that picks a secret target between 1 and 100, evaluates a sequence of guesses cleanly, responds Too Low / Too High / Exact Match, and enforces a maximum attempt limit.',
+    requirements: [
+      'Validate every guess falls inside 1..100.',
+      'Track number of attempts taken before matching the target.',
+      'Stop immediately when guessed correctly or when attempt limit is exhausted.',
+    ],
+    step_plan: [
+      '1. Store target number and maximum attempts.',
+      '2. Loop through guesses comparing each against target.',
+      '3. Return "Too low", "Too high", or "Matched in N tries".',
+    ],
+    flowchart_steps: [
+      'START -> Set secret target & attempt = 0',
+      'Read next guess -> Increment attempt',
+      'guess == target? -> Yes: Print Win & Stop | No: Print Too Low / Too High',
+      'Attempts exhausted? -> Print Game Over -> END',
+    ],
+    starter_code: `def play_guessing_session(target, guesses, max_attempts=5):
+    for attempt, guess in enumerate(guesses[:max_attempts], start=1):
+        if guess < 1 or guess > 100:
+            print(f"Attempt {attempt}: {guess} -> Out of range (1-100)")
+        elif guess < target:
+            print(f"Attempt {attempt}: {guess} -> Too low")
+        elif guess > target:
+            print(f"Attempt {attempt}: {guess} -> Too high")
+        else:
+            print(f"Attempt {attempt}: {guess} -> Correct! Solved in {attempt} tries.")
+            return True
+    print(f"Out of attempts. Secret number was {target}.")
+    return False
+
+play_guessing_session(42, [50, 25, 42])`,
+    line_explanations: [
+      { line: 'for attempt, guess in enumerate(guesses[:max_attempts], start=1):', explanation: 'Caps guesses cleanly at max_attempts with 1-based counting.' },
+      { line: 'elif guess < target: ... elif guess > target:', explanation: 'Guides player using binary-search narrowing feedback.' },
+    ],
+    sample_io: {
+      input: 'Target: 42, Guesses: [50, 25, 42]',
+      output: 'Attempt 1: 50 -> Too high | Attempt 2: 25 -> Too low | Attempt 3: 42 -> Correct!',
+    },
+    extension_challenges: [
+      'Read interactive guesses from stdin using input().',
+      'Use random.randint(1, 100) for replayable rounds.',
+    ],
+    testing_instructions: 'Run with winning guess sequence, out-of-range guess, and exhausted attempt list.',
+    milestones: [
+      { key: 'hint-branches', title: 'High / Low / Match Branches', description: 'Return clear directional hints.', acceptance_criterion: 'Handles <, >, and == cleanly.' },
+      { key: 'attempt-cap', title: 'Attempt Limit Enforcement', description: 'Stop cleanly when max attempts reached.', acceptance_criterion: 'Prints fallback message after max attempts.' },
+    ],
+  },
+  {
+    slug: 'c-menu-driven-calculator',
+    title: 'C Menu-Driven Calculator',
+    summary:
+      'Build a modular C menu-driven arithmetic calculator using switch-case, functions, and safe division-by-zero checks.',
+    difficulty: 'beginner',
+    category: 'Programming Fundamentals',
+    skills_required: ['C Switch-Case', 'Functions', 'Loops'],
+    prerequisites: ['c-programming'],
+    estimated_hours: 2,
+    xp_reward: 150,
+    language: 'c',
+    problem_statement:
+      'Design a C menu-driven calculator structured with dedicated arithmetic helper functions (`add`, `sub`, `mul`, `divide_safe`) dispatched cleanly via `switch(choice)` inside a loop.',
+    requirements: [
+      'Implement separate modular functions for +, -, *, and /.',
+      'Dispatch operation via switch-case statement.',
+      'Guard divisor == 0 cleanly before floating-point division.',
+    ],
+    step_plan: [
+      '1. Declare helper functions above main().',
+      '2. Dispatch operation selector inside switch(choice).',
+      '3. Print formatted result with %.2lf.',
+    ],
+    flowchart_steps: [
+      'START -> Read operation choice & operands a, b',
+      'switch(choice) -> 1: add | 2: sub | 3: mul | 4: check b != 0 & divide',
+      'Guard division-by-zero & return formatted result',
+      'Print result cleanly -> Prompt next menu choice or Exit -> END',
+    ],
+    starter_code: `#include <stdio.h>
+
+double add(double a, double b) { return a + b; }
+double sub(double a, double b) { return a - b; }
+double mul(double a, double b) { return a * b; }
+
+int main(void) {
+    int choice = 4;
+    double a = 45.0, b = 9.0;
+
+    switch (choice) {
+        case 1: printf("Result: %.2lf\\n", add(a, b)); break;
+        case 2: printf("Result: %.2lf\\n", sub(a, b)); break;
+        case 3: printf("Result: %.2lf\\n", mul(a, b)); break;
+        case 4:
+            if (b == 0) {
+                printf("Error: Division by zero\\n");
+            } else {
+                printf("Result: %.2lf\\n", a / b);
+            }
+            break;
+        default:
+            printf("Invalid choice\\n");
+    }
+    return 0;
+}`,
+    line_explanations: [
+      { line: 'switch (choice)', explanation: 'Routes integer menu selection cleanly without nested else-if chains.' },
+      { line: 'if (b == 0)', explanation: 'Protects against undefined division by zero.' },
+    ],
+    sample_io: {
+      input: 'choice = 4, a = 45.0, b = 9.0',
+      output: 'Result: 5.00',
+    },
+    extension_challenges: [
+      'Wrap the switch menu inside a do-while loop reading choices from scanf().',
+      'Add modulo (%) for integer mode.',
+    ],
+    testing_instructions: 'Verify each case 1–4 and divisor b = 0 when remote C runner is enabled.',
+    milestones: [
+      { key: 'c-switch-dispatch', title: 'Modular C Functions & Switch', description: 'Separate helper functions with switch dispatch.', acceptance_criterion: 'All 4 operations calculate accurately.' },
+      { key: 'c-zero-check', title: 'Division-by-Zero Guard', description: 'Check b == 0 before division.', acceptance_criterion: 'Zero divisor prints friendly message.' },
+    ],
+  },
+  {
+    slug: 'sql-student-database',
+    title: 'SQL Student Academic Database',
+    summary:
+      'Design relational student & marks tables in SQL, insert normalized rows, filter by branch, and compute department GPA aggregates.',
+    difficulty: 'beginner',
+    category: 'Databases & Developer Tools',
+    skills_required: ['CREATE TABLE', 'SELECT & WHERE', 'GROUP BY & AVG'],
+    prerequisites: ['sql-fundamentals'],
+    estimated_hours: 2,
+    xp_reward: 150,
+    language: 'sql',
+    problem_statement:
+      'Build an academic student records schema using SQL DDL and DML statements: create a table enforcing PRIMARY KEY and NOT NULL constraints, populate sample students across branches, and query branch-wise averages using GROUP BY and ORDER BY.',
+    requirements: [
+      'Define student_records table with roll_no PRIMARY KEY, name, branch, year, and cgpa.',
+      'Insert at least 4 sample student records cleanly.',
+      'Run aggregation query calculating student count and average CGPA per branch.',
+    ],
+    step_plan: [
+      '1. CREATE TABLE student_records with primary key & types.',
+      '2. INSERT multiple student records across CSE, AIML, and DS.',
+      '3. SELECT branch, COUNT(*), ROUND(AVG(cgpa), 2) GROUP BY branch.',
+    ],
+    flowchart_steps: [
+      'START -> CREATE TABLE student_records',
+      'INSERT student rows across branches',
+      'SELECT & GROUP BY branch -> Compute COUNT and AVG(cgpa)',
+      'ORDER BY avg_cgpa DESC -> Display Result Table -> END',
+    ],
+    starter_code: `CREATE TABLE student_records (
+  roll_no TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  branch TEXT NOT NULL,
+  year INTEGER NOT NULL,
+  cgpa REAL NOT NULL
+);
+
+INSERT INTO student_records VALUES
+  ('24AS1A0501', 'Ananya Sharma', 'CSE', 2, 9.1),
+  ('24AS1A4205', 'Rohan Verma', 'CSE-AIML', 2, 8.8),
+  ('24AS1A0512', 'Kavya Reddy', 'CSE', 3, 9.3),
+  ('24AS1A4408', 'Vikram Nair', 'CSE-DS', 2, 8.5);
+
+SELECT branch, COUNT(*) AS students, ROUND(AVG(cgpa), 2) AS avg_cgpa
+FROM student_records
+GROUP BY branch
+ORDER BY avg_cgpa DESC;`,
+    line_explanations: [
+      { line: 'roll_no TEXT PRIMARY KEY', explanation: 'Enforces unique non-null roll numbers at database level.' },
+      { line: 'GROUP BY branch', explanation: 'Groups student rows per branch before aggregating AVG(cgpa).' },
+    ],
+    sample_io: {
+      input: '4 student records across CSE, CSE-AIML, CSE-DS',
+      output: 'CSE (avg 9.2), CSE-AIML (avg 8.8), CSE-DS (avg 8.5)',
+    },
+    extension_challenges: [
+      'Add a HAVING AVG(cgpa) >= 8.8 filter.',
+      'Join student_records with an attendance table using roll_no.',
+    ],
+    testing_instructions: 'Run directly in the browser SQLite WASM sandbox and inspect grouped branch output.',
+    milestones: [
+      { key: 'ddl-schema', title: 'Normalized Table & Primary Key', description: 'Create student_records with constraints.', acceptance_criterion: 'Table creates and inserts without constraint errors.' },
+      { key: 'sql-aggregates', title: 'Branch-Wise SQL Aggregation', description: 'Group records by branch and order by average CGPA.', acceptance_criterion: 'Query returns accurate COUNT(*) and ROUND(AVG(cgpa), 2).' },
+    ],
+  },
+  {
+    slug: 'sql-library-database',
+    title: 'SQL Library Book Circulation Database',
+    summary:
+      'Create relational books & loans tables using foreign keys and write JOIN queries tracking issued books per student.',
+    difficulty: 'intermediate',
+    category: 'Databases & Developer Tools',
+    skills_required: ['Foreign Keys', 'INNER JOIN', 'Filtering'],
+    prerequisites: ['sql-fundamentals'],
+    estimated_hours: 3,
+    xp_reward: 170,
+    language: 'sql',
+    problem_statement:
+      'Model a campus library database with separate `books` and `book_loans` tables linked by `book_id`, insert sample inventory and active checkouts, and query currently borrowed titles with borrower roll numbers.',
+    requirements: [
+      'Create books and book_loans tables with PRIMARY KEY and REFERENCES relationship.',
+      'Store return status cleanly to filter unreturned active loans.',
+      'Join tables to list borrower roll number, book title, and due days.',
+    ],
+    step_plan: [
+      '1. Define books(book_id, title, author, available_copies).',
+      '2. Define book_loans(loan_id, book_id, roll_no, returned).',
+      '3. INNER JOIN books and book_loans WHERE returned = 0.',
+    ],
+    flowchart_steps: [
+      'START -> Create books & book_loans relational tables',
+      'Insert book catalog & active loan rows',
+      'INNER JOIN ON book_id -> Filter returned = 0',
+      'Return Active Borrowers Table -> END',
+    ],
+    starter_code: `CREATE TABLE books (
+  book_id INTEGER PRIMARY KEY,
+  title TEXT NOT NULL,
+  author TEXT NOT NULL
+);
+
+CREATE TABLE book_loans (
+  loan_id INTEGER PRIMARY KEY,
+  book_id INTEGER NOT NULL REFERENCES books(book_id),
+  roll_no TEXT NOT NULL,
+  returned INTEGER NOT NULL DEFAULT 0
+);
+
+INSERT INTO books VALUES
+  (1, 'Programming in C', 'E. Balagurusamy'),
+  (2, 'Python Crash Course', 'Eric Matthes'),
+  (3, 'Database System Concepts', 'Silberschatz');
+
+INSERT INTO book_loans VALUES
+  (101, 1, '24AS1A0501', 0),
+  (102, 2, '24AS1A4205', 1),
+  (103, 3, '24AS1A0512', 0);
+
+SELECT l.loan_id, l.roll_no, b.title, b.author
+FROM book_loans l
+INNER JOIN books b ON l.book_id = b.book_id
+WHERE l.returned = 0
+ORDER BY l.loan_id;`,
+    line_explanations: [
+      { line: 'REFERENCES books(book_id)', explanation: 'Links every checkout row cleanly to an existing book record.' },
+      { line: 'INNER JOIN books b ON l.book_id = b.book_id', explanation: 'Combines loan record with book title and author.' },
+    ],
+    sample_io: {
+      input: '3 books and 3 loan records (2 active, 1 returned)',
+      output: 'Loan 101 (24AS1A0501 -> Programming in C), Loan 103 (24AS1A0512 -> Database System Concepts)',
+    },
+    extension_challenges: [
+      'Use LEFT JOIN to find books that have never been borrowed.',
+      'Count total loans per book using GROUP BY b.title.',
+    ],
+    testing_instructions: 'Execute inside the browser SQLite sandbox to verify JOIN output lists only unreturned loans.',
+    milestones: [
+      { key: 'relational-tables', title: 'Books & Loans Foreign Key Schema', description: 'Link loan rows to books cleanly.', acceptance_criterion: 'Both tables create and populate without key errors.' },
+      { key: 'join-active-loans', title: 'INNER JOIN Active Borrowers Query', description: 'Query active loans (returned = 0) with titles.', acceptance_criterion: 'Returns loans 101 and 103 accurately.' },
+    ],
+  },
 ];
 
 export const BEGINNER_PROJECT_ENRICHMENTS: Record<

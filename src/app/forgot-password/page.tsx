@@ -47,12 +47,12 @@ export default function ForgotPasswordPage() {
         </p>
 
         {error && (
-          <div className="mt-4 rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-sm text-rose-300">
+          <div className="mt-4 rounded-lg border border-[#B42318]/30 bg-[#FEECEC] p-3 text-sm text-[#B42318] dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300">
             {error}
           </div>
         )}
         {message && (
-          <div className="mt-4 flex items-start gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-sm text-emerald-300">
+          <div className="mt-4 flex items-start gap-2 rounded-lg border border-[#287D46]/30 bg-[#EAF2EC] p-3 text-sm text-[#123B2A] dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300">
             <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
             <span>{message}</span>
           </div>
@@ -65,12 +65,12 @@ export default function ForgotPasswordPage() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="student@gmail.com"
-            className="w-full rounded-xl border border-border-subtle bg-bg-primary px-3.5 py-2.5 text-sm text-text-primary focus:border-brand-indigo focus:outline-none"
+            className="w-full rounded-lg border border-border-subtle bg-bg-primary px-3.5 py-2.5 text-sm text-text-primary focus:border-[#1769AA] focus:outline-none"
           />
           <button
             type="submit"
             disabled={loading}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-brand-indigo to-brand-violet px-4 py-2.5 text-sm font-semibold text-white"
+            className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#123B2A] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#0D2E21]"
           >
             {loading && <Loader2 className="h-4 w-4 animate-spin" />}
             Send Reset Link
@@ -78,8 +78,8 @@ export default function ForgotPasswordPage() {
         </form>
 
         <div className="mt-5 text-center text-xs text-text-muted">
-          <Link href="/login" className="text-indigo-400 hover:underline">
-            Back to Login
+          <Link href="/login" className="font-medium text-[#123B2A] hover:underline dark:text-[#4ADE80]">
+            Back to Sign In
           </Link>
         </div>
       </div>

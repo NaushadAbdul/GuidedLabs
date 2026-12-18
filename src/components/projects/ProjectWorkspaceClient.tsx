@@ -124,10 +124,10 @@ export function ProjectWorkspaceClient({
         </div>
 
         <div className="flex items-center gap-2.5">
-          <span className="rounded-full border border-border-subtle bg-bg-elevated px-3 py-1 text-xs font-semibold capitalize">
+          <span className="rounded-md border border-border-subtle bg-bg-elevated px-3 py-1 text-xs font-semibold capitalize text-text-primary">
             Status: {status.replace('_', ' ')}
           </span>
-          <span className="rounded-full bg-indigo-500/15 px-3 py-1 font-mono text-xs font-semibold text-indigo-300">
+          <span className="rounded-md border border-[#287D46]/25 bg-[#EAF2EC] px-3 py-1 font-mono text-xs font-semibold text-[#123B2A] dark:bg-emerald-500/15 dark:text-emerald-300">
             +{project.xp_reward} XP
           </span>
         </div>
@@ -140,10 +140,10 @@ export function ProjectWorkspaceClient({
             (requirements && requirements.length > 0) ||
             (stepPlan && stepPlan.length > 0) ||
             (flowchartSteps && flowchartSteps.length > 0)) && (
-            <div className="rounded-2xl border border-indigo-500/30 bg-bg-secondary p-5 space-y-4">
+            <div className="rounded-xl border border-border-subtle bg-bg-secondary p-5 space-y-4">
               {problemStatement && (
                 <div>
-                  <h2 className="font-display text-sm font-semibold uppercase tracking-wider text-indigo-300">
+                  <h2 className="font-display text-sm font-semibold uppercase tracking-wider text-[#123B2A] dark:text-[#4ADE80]">
                     Problem Statement
                   </h2>
                   <p className="mt-1.5 text-xs leading-relaxed text-text-secondary">
@@ -154,13 +154,13 @@ export function ProjectWorkspaceClient({
 
               {requirements && requirements.length > 0 && (
                 <div className="border-t border-border-subtle pt-3">
-                  <h3 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-cyan-300">
+                  <h3 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#245FA6] dark:text-[#60A5FA]">
                     <ListChecks className="h-3.5 w-3.5" /> Requirements
                   </h3>
                   <ul className="mt-1.5 space-y-1 text-xs text-text-secondary">
                     {requirements.map((req, idx) => (
                       <li key={idx} className="flex items-start gap-2">
-                        <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-cyan-400" />
+                        <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-[#245FA6]" />
                         <span>{req}</span>
                       </li>
                     ))}
@@ -170,7 +170,7 @@ export function ProjectWorkspaceClient({
 
               {stepPlan && stepPlan.length > 0 && (
                 <div className="border-t border-border-subtle pt-3">
-                  <h3 className="text-xs font-semibold uppercase tracking-wider text-emerald-300">
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-[#287D46] dark:text-emerald-300">
                     Step-by-Step Build Plan
                   </h3>
                   <ul className="mt-1.5 space-y-1 text-xs text-text-secondary">
@@ -183,17 +183,17 @@ export function ProjectWorkspaceClient({
 
               {flowchartSteps && flowchartSteps.length > 0 && (
                 <div className="border-t border-border-subtle pt-3">
-                  <h3 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-violet-300">
+                  <h3 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#123B2A] dark:text-[#4ADE80]">
                     <GitBranch className="h-3.5 w-3.5" /> Logic Flowchart
                   </h3>
                   <div className="mt-2 flex flex-col items-stretch gap-1">
                     {flowchartSteps.map((node, idx) => (
                       <React.Fragment key={idx}>
-                        <div className="rounded-lg border border-violet-500/35 bg-bg-primary px-3 py-1.5 font-mono text-[11px] text-text-primary">
+                        <div className="rounded-lg border border-[#123B2A]/25 bg-bg-primary px-3 py-1.5 font-mono text-[11px] text-text-primary">
                           {node}
                         </div>
                         {idx < flowchartSteps.length - 1 && (
-                          <div className="flex justify-center text-violet-400">
+                          <div className="flex justify-center text-[#285640]">
                             <ArrowDown className="h-3.5 w-3.5" />
                           </div>
                         )}
@@ -205,12 +205,12 @@ export function ProjectWorkspaceClient({
 
               {sampleIo && (
                 <div className="border-t border-border-subtle pt-3">
-                  <h3 className="text-xs font-semibold uppercase tracking-wider text-amber-300">
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-[#9A6700] dark:text-amber-300">
                     Sample Input / Output
                   </h3>
-                  <div className="mt-1.5 rounded-lg border border-border-subtle bg-bg-primary p-2.5 font-mono text-[11px]">
-                    <p className="text-text-muted">In: {sampleIo.input}</p>
-                    <p className="mt-1 whitespace-pre-wrap text-emerald-300">
+                  <div className="mt-1.5 rounded-lg border border-white/10 bg-[#131C18] p-2.5 font-mono text-[11px]">
+                    <p className="text-[#94A3B8]">In: {sampleIo.input}</p>
+                    <p className="mt-1 whitespace-pre-wrap text-[#4ADE80]">
                       Out: {sampleIo.output}
                     </p>
                   </div>
@@ -219,13 +219,13 @@ export function ProjectWorkspaceClient({
 
               {lineExplanations && lineExplanations.length > 0 && (
                 <div className="border-t border-border-subtle pt-3">
-                  <h3 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-indigo-300">
+                  <h3 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#123B2A] dark:text-[#4ADE80]">
                     <Code2 className="h-3.5 w-3.5" /> Line-by-Line Explanation
                   </h3>
                   <div className="mt-1.5 space-y-1.5">
                     {lineExplanations.map((le, idx) => (
-                      <div key={idx} className="rounded-lg bg-bg-primary p-2 text-xs">
-                        <code className="font-mono text-cyan-300">{le.line}</code>
+                      <div key={idx} className="rounded-lg border border-border-subtle bg-bg-primary p-2 text-xs">
+                        <code className="font-mono font-semibold text-[#123B2A] dark:text-[#4ADE80]">{le.line}</code>
                         <p className="mt-0.5 text-[11px] text-text-secondary">{le.explanation}</p>
                       </div>
                     ))}
@@ -235,7 +235,7 @@ export function ProjectWorkspaceClient({
 
               {extensionChallenges && extensionChallenges.length > 0 && (
                 <div className="border-t border-border-subtle pt-3">
-                  <h3 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-amber-300">
+                  <h3 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#9A6700] dark:text-amber-300">
                     <Sparkles className="h-3.5 w-3.5" /> Extension Challenges
                   </h3>
                   <ul className="mt-1.5 list-disc space-y-1 pl-4 text-xs text-text-secondary">
@@ -248,9 +248,9 @@ export function ProjectWorkspaceClient({
             </div>
           )}
 
-          <div className="rounded-2xl border border-border-subtle bg-bg-secondary p-5 space-y-4">
+          <div className="rounded-xl border border-border-subtle bg-bg-secondary p-5 space-y-4">
             <div>
-              <h2 className="font-display text-base font-semibold">Project Milestones</h2>
+              <h2 className="font-display text-base font-semibold text-text-primary">Project Milestones</h2>
               <p className="mt-0.5 text-xs text-text-muted">
                 Verify each acceptance criterion in your sandbox before checking off.
               </p>
@@ -260,9 +260,9 @@ export function ProjectWorkspaceClient({
                   return (
                     <label
                       key={ms.key}
-                      className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3 transition ${
+                      className={`flex cursor-pointer items-start gap-3 rounded-lg border p-3 transition ${
                         checked
-                          ? 'border-emerald-500/40 bg-emerald-500/10'
+                          ? 'border-[#287D46]/40 bg-[#EAF2EC] dark:border-emerald-500/40 dark:bg-emerald-500/10'
                           : 'border-border-subtle bg-bg-primary'
                       }`}
                     >
@@ -270,12 +270,12 @@ export function ProjectWorkspaceClient({
                         type="checkbox"
                         checked={checked}
                         onChange={() => toggleMilestone(ms.key)}
-                        className="mt-1 h-4 w-4 rounded border-border-strong accent-emerald-500"
+                        className="mt-1 h-4 w-4 rounded border-border-strong accent-[#123B2A]"
                       />
                       <div className="text-xs">
                         <p className="font-semibold text-text-primary">{ms.title}</p>
                         <p className="mt-0.5 text-text-secondary">{ms.description}</p>
-                        <p className="mt-1 text-[11px] text-emerald-300">
+                        <p className="mt-1 font-medium text-[#287D46] dark:text-emerald-300">
                           Acceptance: {ms.acceptance_criterion}
                         </p>
                       </div>
@@ -307,7 +307,7 @@ export function ProjectWorkspaceClient({
                 value={reflection}
                 onChange={(e) => setReflection(e.target.value)}
                 placeholder="Summarize what you built, edge cases you handled, and what you learned..."
-                className="mt-2 w-full rounded-xl border border-border-subtle bg-bg-primary p-3 text-xs text-text-primary focus:border-brand-indigo focus:outline-none"
+                className="mt-2 w-full rounded-lg border border-border-subtle bg-bg-primary p-3 text-xs text-text-primary focus:border-[#1769AA] focus:outline-none"
               />
             </div>
 
@@ -315,14 +315,14 @@ export function ProjectWorkspaceClient({
               type="button"
               onClick={handleSaveProgress}
               disabled={saving}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-brand-indigo to-brand-violet px-4 py-2.5 text-xs font-semibold text-white shadow-glow disabled:opacity-60"
+              className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#123B2A] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#0D2E21] disabled:opacity-60"
             >
               {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
               {saving ? 'Saving Project...' : 'Save Workspace & Progress'}
             </button>
 
             {saveFeedback && (
-              <div className="flex items-center gap-2 rounded-xl border border-border-subtle bg-bg-primary p-3 text-xs text-emerald-300">
+              <div className="flex items-center gap-2 rounded-lg border border-[#287D46]/30 bg-[#EAF2EC] p-3 text-xs text-[#123B2A] dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300">
                 <CheckCircle2 className="h-4 w-4 shrink-0" />
                 <span>{saveFeedback}</span>
               </div>
@@ -332,17 +332,17 @@ export function ProjectWorkspaceClient({
 
         {/* Right: Code Workspace & Sandbox Output */}
         <div className="space-y-4 lg:col-span-7">
-          <div className="rounded-2xl border border-border-subtle bg-bg-secondary p-4">
+          <div className="rounded-xl border border-border-subtle bg-bg-secondary p-4">
             <div className="mb-3 flex items-center justify-between">
               <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-text-secondary">
-                <Terminal className="h-4 w-4 text-cyan-400" />
+                <Terminal className="h-4 w-4 text-[#123B2A] dark:text-[#4ADE80]" />
                 Project Sandbox ({project.language.toUpperCase()})
               </span>
               <button
                 type="button"
                 onClick={handleRun}
                 disabled={running}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-500 disabled:opacity-60"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#123B2A] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0D2E21] disabled:opacity-60"
               >
                 {running ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -365,7 +365,7 @@ export function ProjectWorkspaceClient({
               project.language === 'c' ||
               project.language === 'cpp' ||
               project.language === 'java') && (
-              <div className="mt-3 flex items-center gap-2 rounded-xl border border-border-subtle bg-bg-primary px-3 py-2">
+              <div className="mt-3 flex items-center gap-2 rounded-lg border border-border-subtle bg-bg-primary px-3 py-2">
                 <label
                   htmlFor="project-stdin"
                   className="shrink-0 font-mono text-[11px] font-semibold text-text-muted"
@@ -383,8 +383,8 @@ export function ProjectWorkspaceClient({
               </div>
             )}
 
-            <div className="mt-4 rounded-xl border border-border-subtle bg-bg-primary p-3.5">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-text-muted">
+            <div className="mt-4 rounded-xl border border-white/10 bg-[#131C18] p-3.5 text-[#E2E8F0]">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-[#94A3B8]">
                 {project.language === 'html' ? 'Isolated Live Preview' : 'Console Output'}
               </span>
               {project.language === 'html' ? (
@@ -395,7 +395,7 @@ export function ProjectWorkspaceClient({
                   className="mt-2 h-60 w-full rounded-lg border border-border-subtle bg-white"
                 />
               ) : (
-                <pre className="mt-2 max-h-60 min-h-[100px] overflow-auto font-mono text-xs leading-6 text-text-primary">
+                <pre className="mt-2 max-h-60 min-h-[100px] overflow-auto font-mono text-xs leading-6 text-[#E2E8F0]">
                   {!execResult
                     ? 'Click "Run Project Code" to test your build.'
                     : execResult.stderr

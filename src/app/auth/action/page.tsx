@@ -54,41 +54,41 @@ function AuthActionInner() {
   }, [mode, oobCode, router]);
 
   return (
-    <div className="min-h-screen bg-transparent px-4 py-12 text-text-primary">
-      <div className="mx-auto max-w-md rounded-2xl border border-border-subtle bg-bg-secondary p-6 shadow-card sm:p-8">
+    <div className="min-h-screen bg-bg-primary px-4 py-12 text-text-primary">
+      <div className="mx-auto max-w-md rounded-xl border border-border-subtle bg-bg-secondary p-6 shadow-card sm:p-8">
         <AcademyLogo size={34} />
         <div className="mt-6">
           {status === 'loading' && (
             <div className="flex items-center gap-3 text-sm text-text-secondary">
-              <Loader2 className="h-5 w-5 animate-spin text-indigo-400" />
+              <Loader2 className="h-5 w-5 animate-spin text-[#123B2A]" />
               <span>{message}</span>
             </div>
           )}
           {status === 'success' && (
             <div className="space-y-4">
-              <div className="flex items-start gap-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-sm text-emerald-300">
+              <div className="flex items-start gap-3 rounded-lg border border-[#287D46]/30 bg-[#EAF2EC] p-4 text-sm text-[#123B2A] dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300">
                 <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0" />
                 <span>{message}</span>
               </div>
               <Link
                 href="/login?verified=1"
-                className="inline-flex w-full items-center justify-center rounded-xl bg-gradient-to-r from-brand-indigo to-brand-violet px-4 py-2.5 text-sm font-semibold text-white"
+                className="inline-flex w-full items-center justify-center rounded-lg bg-[#123B2A] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#0D2E21]"
               >
-                Continue to Log In
+                Continue to Sign In
               </Link>
             </div>
           )}
           {status === 'error' && (
             <div className="space-y-4">
-              <div className="flex items-start gap-3 rounded-xl border border-rose-500/30 bg-rose-500/10 p-4 text-sm text-rose-300">
+              <div className="flex items-start gap-3 rounded-lg border border-[#B42318]/30 bg-[#FEECEC] p-4 text-sm text-[#B42318] dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300">
                 <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" />
                 <span>{message}</span>
               </div>
               <Link
                 href="/login"
-                className="inline-flex w-full items-center justify-center rounded-xl border border-border-subtle bg-bg-elevated px-4 py-2.5 text-sm font-semibold text-text-primary"
+                className="inline-flex w-full items-center justify-center rounded-lg border border-border-subtle bg-bg-elevated px-4 py-2.5 text-sm font-semibold text-text-primary"
               >
-                Go to Login
+                Go to Sign In
               </Link>
             </div>
           )}

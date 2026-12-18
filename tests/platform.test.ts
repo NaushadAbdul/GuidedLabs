@@ -233,7 +233,7 @@ describe('Code Execution Evaluator, Gamification & PDF Certificates', () => {
     ).toBe(true);
   });
 
-  it('includes all 7 beginner syllabus mini-projects with structured plans and flowcharts', () => {
+  it('includes all beginner and Section 10 starter projects with structured plans and flowcharts', () => {
     const expectedSlugs = [
       'student-marks-grade-calculator',
       'attendance-eligibility-checker',
@@ -242,6 +242,10 @@ describe('Code Execution Evaluator, Gamification & PDF Certificates', () => {
       'employee-management-system',
       'interactive-calculator',
       'student-management-system',
+      'number-guessing-game',
+      'c-menu-driven-calculator',
+      'sql-student-database',
+      'sql-library-database',
     ];
 
     for (const slug of expectedSlugs) {
