@@ -47,8 +47,10 @@ export function CourseCatalogClient({
   return (
     <div className="space-y-6">
       <div className="rounded-2xl border border-border-subtle bg-bg-secondary p-6">
-        <h1 className="font-display text-2xl font-bold sm:text-3xl">Explore Courses</h1>
-        <p className="mt-1.5 text-sm text-text-secondary">
+        <h1 className="font-sans text-2xl font-bold text-text-primary sm:text-[32px] sm:leading-tight">
+          Explore Courses
+        </h1>
+        <p className="mt-2 font-sans text-base font-normal text-text-secondary sm:text-[17px]">
           Learn every topic from scratch with structured theory, runnable programs, automated tests,
           and guided real-world projects—100% free.
         </p>
@@ -151,7 +153,7 @@ export function CourseCatalogClient({
 
                   <Link
                     href={`/courses/${course.slug}`}
-                    className="mt-3 block font-display text-lg font-bold text-text-primary hover:text-indigo-400"
+                    className="mt-3 block font-sans text-[20px] font-semibold leading-snug text-text-primary hover:text-indigo-400"
                   >
                     {course.title}
                   </Link>
@@ -209,7 +211,7 @@ export function CourseCatalogClient({
                   <div className="flex items-center gap-2">
                     <Link
                       href={startHref}
-                      className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-brand-indigo to-brand-violet px-3 py-2 text-xs font-semibold text-white shadow-sm transition hover:opacity-95"
+                      className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-brand-indigo to-brand-violet px-3 py-2 font-sans text-[15px] font-semibold text-white shadow-sm transition hover:opacity-95"
                     >
                       {doneCount >= totalLessons && totalLessons > 0 ? (
                         <CheckCircle2 className="h-3.5 w-3.5" />

@@ -29,10 +29,10 @@ export default async function ProjectsPage() {
           <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-cyan-400">
             <FolderGit2 className="h-4 w-4" /> Project Studio
           </div>
-          <h1 className="mt-1 font-display text-2xl font-bold sm:text-3xl">
+          <h1 className="mt-1 font-sans text-2xl font-bold text-text-primary sm:text-[32px] sm:leading-tight">
             Build Real-World Engineering & AI Projects
           </h1>
-          <p className="mt-1.5 max-w-3xl text-sm text-text-secondary">
+          <p className="mt-2 max-w-3xl font-sans text-base font-normal text-text-secondary sm:text-[17px]">
             Move beyond syntax drills. Complete milestones, test your solution in the live
             workspace, and record technical reflections to build your Amrita Sai portfolio.
           </p>
@@ -65,7 +65,7 @@ export default async function ProjectsPage() {
                     </span>
                   </div>
 
-                  <h2 className="mt-3 font-display text-lg font-bold group-hover:text-cyan-400">
+                  <h2 className="mt-3 font-sans text-[20px] font-semibold leading-snug text-text-primary group-hover:text-cyan-400">
                     {proj.title}
                   </h2>
                   <p className="mt-1.5 text-sm text-text-secondary">{proj.summary}</p>

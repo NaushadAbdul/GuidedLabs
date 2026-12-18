@@ -1,21 +1,24 @@
 import type { Metadata } from 'next';
-import { JetBrains_Mono, Plus_Jakarta_Sans, Space_Grotesk } from 'next/font/google';
+import { Inter, JetBrains_Mono, Space_Grotesk } from 'next/font/google';
 import './globals.css';
 import { DotWaveBackground } from '@/components/theme/DotWaveBackground';
 import { ThemeProvider } from '@/components/theme/ThemeProvider';
 
-const sans = Plus_Jakarta_Sans({
+const sans = Inter({
   subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
   variable: '--font-sans',
 });
 
 const display = Space_Grotesk({
   subsets: ['latin'],
+  weight: ['600', '700'],
   variable: '--font-display',
 });
 
 const mono = JetBrains_Mono({
   subsets: ['latin'],
+  weight: ['400', '500', '600'],
   variable: '--font-mono',
 });
 

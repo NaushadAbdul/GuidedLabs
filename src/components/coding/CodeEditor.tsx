@@ -123,7 +123,7 @@ export function CodeEditor({
           }}
           style={isFullHeight ? { minHeight: '260px' } : { height, minHeight: height }}
           spellCheck={false}
-          className={`w-full resize-y bg-bg-primary p-4 font-mono text-sm leading-6 text-text-primary focus:outline-none ${
+          className={`w-full resize-y bg-bg-primary p-4 font-mono text-[14.5px] font-normal leading-6 text-text-code focus:outline-none ${
             isFullHeight ? 'flex-1' : ''
           }`}
         />
@@ -135,9 +135,20 @@ export function CodeEditor({
           <MonacoEditor
             height={isFullHeight ? '100%' : height}
             language={MONACO_LANG_MAP[language] || 'plaintext'}
-            theme={theme === 'dark' ? 'vs-dark' : 'light'}
+            theme={theme === 'dark' ? 'asist-dark' : 'light'}
             value={value}
             onChange={(val) => onChange(val ?? '')}
+            beforeMount={(monaco) => {
+              monaco.editor.defineTheme('asist-dark', {
+                base: 'vs-dark',
+                inherit: true,
+                rules: [],
+                colors: {
+                  'editor.background': '#070B14',
+                  'editor.foreground': '#E2E8F0',
+                },
+              });
+            }}
             onMount={(editor, monaco) => {
               editorRef.current = editor as unknown as typeof editorRef.current;
               monacoRef.current = monaco as unknown as typeof monacoRef.current;
@@ -150,7 +161,9 @@ export function CodeEditor({
             }}
             options={{
               minimap: { enabled: false },
-              fontSize: 13.5,
+              fontFamily: "var(--font-mono), 'JetBrains Mono', ui-monospace, monospace",
+              fontSize: 14.5,
+              fontWeight: '400',
               lineHeight: 22,
               tabSize: 4,
               scrollBeyondLastLine: false,

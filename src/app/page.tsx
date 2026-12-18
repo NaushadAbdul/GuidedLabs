@@ -32,25 +32,25 @@ export default async function LandingPage() {
           <nav className="flex items-center gap-2 sm:gap-4">
             <Link
               href="/courses"
-              className="hidden text-sm font-medium text-text-secondary hover:text-text-primary sm:inline-block"
+              className="hidden font-sans text-[15px] font-medium text-text-nav transition hover:text-text-primary sm:inline-block"
             >
               Course Catalog
             </Link>
             <Link
               href="/playground"
-              className="hidden text-sm font-medium text-text-secondary hover:text-text-primary sm:inline-block"
+              className="hidden font-sans text-[15px] font-medium text-text-nav transition hover:text-text-primary sm:inline-block"
             >
               Playground
             </Link>
             <Link
               href="/login"
-              className="rounded-xl border border-border-subtle bg-bg-secondary px-3.5 py-2 text-sm font-medium text-text-primary hover:border-border-strong"
+              className="rounded-xl border border-border-subtle bg-bg-secondary/90 px-4 py-2 font-sans text-[15px] font-semibold text-white transition hover:border-border-strong"
             >
               Log in
             </Link>
             <Link
               href="/register"
-              className="rounded-xl bg-gradient-to-r from-brand-indigo to-brand-violet px-4 py-2 text-sm font-semibold text-white shadow-glow hover:opacity-95"
+              className="rounded-xl bg-gradient-to-r from-brand-indigo to-brand-violet px-4 py-2 font-sans text-[15px] font-semibold text-white shadow-glow hover:opacity-95"
             >
               Start Free
             </Link>
@@ -66,14 +66,14 @@ export default async function LandingPage() {
               <Sparkles className="h-3.5 w-3.5" />
               Built for Amrita Sai College Students • 100% Free Core Learning
             </div>
-            <h1 className="mt-5 font-display text-4xl font-bold tracking-tight text-text-primary sm:text-5xl lg:text-6xl">
+            <h1 className="mt-5 font-display text-4xl font-bold leading-[1.08] tracking-tight text-text-primary sm:text-5xl lg:text-[64px]">
               Learn to code by{' '}
-              <span className="bg-gradient-to-r from-indigo-400 via-violet-400 to-cyan-400 bg-clip-text text-transparent">
+              <span className="bg-gradient-to-r from-[#A855F7] via-[#8B5CF6] to-[#06B6D4] bg-clip-text text-transparent">
                 building & running
               </span>{' '}
               real programs.
             </h1>
-            <p className="mt-5 max-w-2xl text-base leading-relaxed text-text-secondary sm:text-lg">
+            <p className="mt-5 max-w-2xl font-sans text-base font-normal leading-relaxed text-text-secondary sm:text-[17px]">
               No passive video playlists. Discover your starting level with a diagnostic skill
               assessment, follow a personalized coding roadmap, execute Python, JavaScript, SQL,
               and Web code directly in browser sandboxes, and build portfolio-ready projects.
@@ -82,21 +82,21 @@ export default async function LandingPage() {
             <div className="mt-8 flex flex-wrap items-center gap-3.5">
               <Link
                 href="/register"
-                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-brand-indigo to-brand-violet px-6 py-3.5 text-sm font-semibold text-white shadow-glow transition hover:opacity-95"
+                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-brand-indigo to-brand-violet px-6 py-3.5 font-sans text-[15px] font-semibold text-white shadow-glow transition hover:opacity-95 sm:text-base"
               >
                 Create Student Account
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
                 href="/playground"
-                className="inline-flex items-center gap-2 rounded-xl border border-border-subtle bg-bg-secondary px-5 py-3.5 text-sm font-semibold text-text-primary hover:border-border-strong"
+                className="inline-flex items-center gap-2 rounded-xl border border-border-subtle bg-bg-secondary/90 px-5 py-3.5 font-sans text-[15px] font-semibold text-white transition hover:border-border-strong sm:text-base"
               >
                 <Terminal className="h-4 w-4 text-cyan-400" />
                 Try Live Coding Playground
               </Link>
               <Link
                 href="/courses"
-                className="inline-flex items-center gap-2 rounded-xl px-4 py-3.5 text-sm font-medium text-text-secondary hover:text-text-primary"
+                className="inline-flex items-center gap-2 rounded-xl px-4 py-3.5 font-sans text-[15px] font-medium text-text-nav hover:text-text-primary"
               >
                 Browse {publishedCourses.length}+ Interactive Courses
               </Link>
@@ -137,7 +137,7 @@ export default async function LandingPage() {
                   Pyodide WASM
                 </span>
               </div>
-              <pre className="overflow-x-auto p-5 font-mono text-xs leading-6 text-indigo-100 sm:text-sm">
+              <pre className="overflow-x-auto p-5 font-mono text-[14.5px] font-normal leading-6 text-text-code">
                 <code>{`def cosine_similarity(a, b):
     dot = sum(x * y for x, y in zip(a, b))
     na = sum(x * x for x in a) ** 0.5

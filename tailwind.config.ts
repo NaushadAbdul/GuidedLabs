@@ -20,6 +20,8 @@ const config: Config = {
           primary: 'var(--text-primary)',
           secondary: 'var(--text-secondary)',
           muted: 'var(--text-muted)',
+          nav: 'var(--text-nav)',
+          code: 'var(--text-code)',
         },
         border: {
           subtle: 'var(--border-subtle)',

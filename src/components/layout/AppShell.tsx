@@ -143,7 +143,7 @@ export function AppShell({
 
                 <Link
                   href={userSummary.continueHref}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-brand-indigo to-brand-violet px-3.5 py-2 text-xs font-semibold text-white shadow-glow transition hover:opacity-95 sm:text-sm"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-brand-indigo to-brand-violet px-3.5 py-2 font-sans text-[15px] font-semibold text-white shadow-glow transition hover:opacity-95"
                 >
                   <Play className="h-3.5 w-3.5 fill-current" />
                   <span className="hidden sm:inline">{userSummary.continueLabel}</span>
@@ -154,25 +154,25 @@ export function AppShell({
               <div className="flex items-center gap-2">
                 <Link
                   href="/courses"
-                  className="hidden rounded-xl px-3 py-2 text-sm font-medium text-text-secondary hover:text-text-primary sm:inline-flex"
+                  className="hidden rounded-xl px-3 py-2 font-sans text-[15px] font-medium text-text-nav hover:text-text-primary sm:inline-flex"
                 >
                   Explore Courses
                 </Link>
                 <Link
                   href="/playground"
-                  className="hidden rounded-xl px-3 py-2 text-sm font-medium text-text-secondary hover:text-text-primary sm:inline-flex"
+                  className="hidden rounded-xl px-3 py-2 font-sans text-[15px] font-medium text-text-nav hover:text-text-primary sm:inline-flex"
                 >
                   Playground
                 </Link>
                 <Link
                   href="/login"
-                  className="rounded-xl border border-border-subtle bg-bg-elevated px-3.5 py-2 text-sm font-medium text-text-primary hover:border-border-strong"
+                  className="rounded-xl border border-border-subtle bg-bg-elevated px-3.5 py-2 font-sans text-[15px] font-semibold text-white hover:border-border-strong"
                 >
                   Log in
                 </Link>
                 <Link
                   href="/register"
-                  className="rounded-xl bg-gradient-to-r from-brand-indigo to-brand-violet px-3.5 py-2 text-sm font-semibold text-white shadow-glow hover:opacity-95"
+                  className="rounded-xl bg-gradient-to-r from-brand-indigo to-brand-violet px-3.5 py-2 font-sans text-[15px] font-semibold text-white shadow-glow hover:opacity-95"
                 >
                   Join Free
                 </Link>
@@ -229,10 +229,10 @@ export function AppShell({
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${
+                  className={`flex items-center gap-3 rounded-xl px-3 py-2.5 font-sans text-[15px] font-medium transition ${
                     active
                       ? 'bg-indigo-500/15 text-indigo-400 ring-1 ring-indigo-500/30'
-                      : 'text-text-secondary hover:bg-bg-elevated hover:text-text-primary'
+                      : 'text-text-nav hover:bg-bg-elevated hover:text-text-primary'
                   }`}
                 >
                   <Icon className="h-4 w-4 shrink-0" />
@@ -285,10 +285,10 @@ export function AppShell({
                       key={item.href}
                       href={item.href}
                       onClick={() => setMobileOpen(false)}
-                      className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium ${
+                      className={`flex items-center gap-3 rounded-xl px-3 py-2.5 font-sans text-[15px] font-medium ${
                         active
                           ? 'bg-indigo-500/15 text-indigo-400'
-                          : 'text-text-secondary hover:bg-bg-elevated'
+                          : 'text-text-nav hover:bg-bg-elevated'
                       }`}
                     >
                       <Icon className="h-4 w-4" />

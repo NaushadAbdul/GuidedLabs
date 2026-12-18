@@ -8,9 +8,11 @@
   --bg-secondary: #0d1424;
   --bg-elevated: #131c31;
   --bg-subtle: #19243d;
-  --text-primary: #f1f5f9;
-  --text-secondary: #cbd5e1;
+  --text-primary: #f8fafc;
+  --text-secondary: #c5d2d0;
   --text-muted: #94a3b8;
+  --text-nav: #e2e8f0;
+  --text-code: #e2e8f0;
   --border-subtle: rgba(148, 163, 184, 0.16);
   --border-strong: rgba(129, 140, 248, 0.38);
 }
@@ -23,6 +25,8 @@
   --text-primary: #0f172a;
   --text-secondary: #334155;
   --text-muted: #64748b;
+  --text-nav: #1e293b;
+  --text-code: #0f172a;
   --border-subtle: rgba(15, 23, 42, 0.11);
   --border-strong: rgba(79, 70, 229, 0.35);
 }
@@ -41,6 +45,28 @@ body {
 /* Transparent overlay backdrop letting animated particle-wave shine cleanly */
 .academy-grid-bg {
   background-color: transparent;
+}
+
+.btn-primary {
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: #ffffff;
+  background-image: linear-gradient(90deg, #6366f1 0%, #8b5cf6 100%);
+  transition: opacity 0.15s ease;
+}
+
+.btn-primary:hover:not(:disabled) {
+  opacity: 0.94;
+}
+
+.btn-secondary {
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-elevated);
 }
 
 /* Accessible keyboard focus indicator */

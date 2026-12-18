@@ -95,8 +95,10 @@ export default async function CourseDetailPage({
             <span className="font-mono text-xs text-emerald-400">+{course.xp_reward} XP</span>
           </div>
 
-          <h1 className="mt-3 font-display text-3xl font-bold">{course.title}</h1>
-          <p className="mt-2 max-w-3xl text-sm leading-relaxed text-text-secondary">
+          <h1 className="mt-3 font-sans text-2xl font-bold text-text-primary sm:text-[32px] sm:leading-tight">
+            {course.title}
+          </h1>
+          <p className="mt-2 max-w-3xl font-sans text-base font-normal leading-relaxed text-text-secondary sm:text-[17px]">
             {course.description}
           </p>
 
@@ -187,8 +189,8 @@ export default async function CourseDetailPage({
           <section className="space-y-4">
             <div className="flex items-center gap-2">
               <Layers className="h-5 w-5 text-cyan-400" />
-              <h2 className="font-display text-xl font-bold">
-                1. Complete Theory & Foundations (Learn from Scratch)
+              <h2 className="font-sans text-2xl font-bold text-text-primary sm:text-[32px] sm:leading-tight">
+                1. Complete Theory &amp; Foundations (Learn from Scratch)
               </h2>
             </div>
 
@@ -225,8 +227,8 @@ export default async function CourseDetailPage({
         <section className="space-y-4">
           <div className="flex items-center gap-2">
             <BookOpen className="h-5 w-5 text-indigo-400" />
-            <h2 className="font-display text-xl font-bold">
-              2. Interactive Programs & Coding Exercises
+            <h2 className="font-sans text-2xl font-bold text-text-primary sm:text-[32px] sm:leading-tight">
+              2. Interactive Programs &amp; Coding Exercises
             </h2>
           </div>
 
