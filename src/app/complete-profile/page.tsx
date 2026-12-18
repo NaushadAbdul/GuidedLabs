@@ -128,7 +128,7 @@ function CompleteProfileForm() {
   };
 
   return (
-    <div className="min-h-screen bg-bg-primary px-4 py-10 text-text-primary academy-grid-bg">
+    <div className="min-h-screen bg-transparent px-4 py-10 text-text-primary">
       <div className="mx-auto max-w-xl">
         <div className="mb-6 flex items-center justify-between">
           <Link href="/">

@@ -80,7 +80,7 @@ function VerifyEmailInner() {
   };
 
   return (
-    <div className="min-h-screen bg-bg-primary px-4 py-12 text-text-primary academy-grid-bg">
+    <div className="min-h-screen bg-transparent px-4 py-12 text-text-primary">
       <div className="mx-auto max-w-md rounded-2xl border border-border-subtle bg-bg-secondary p-6 shadow-card sm:p-8">
         <AcademyLogo size={34} />
         <div className="mt-6 flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-500/15 text-indigo-400">

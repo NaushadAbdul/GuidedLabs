@@ -38,10 +38,9 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Subtle dot-grid academy backdrop */
+/* Transparent overlay backdrop letting animated particle-wave shine cleanly */
 .academy-grid-bg {
-  background-image: radial-gradient(rgba(99, 102, 241, 0.13) 1px, transparent 1px);
-  background-size: 24px 24px;
+  background-color: transparent;
 }
 
 /* Accessible keyboard focus indicator */

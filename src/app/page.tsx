@@ -22,9 +22,9 @@ export default async function LandingPage() {
   const publishedCourses = getPublishedCourses();
 
   return (
-    <div className="min-h-screen bg-bg-primary text-text-primary academy-grid-bg">
+    <div className="min-h-screen bg-transparent text-text-primary">
       {/* Top Navbar */}
-      <header className="sticky top-0 z-30 border-b border-border-subtle bg-bg-primary/85 backdrop-blur-md">
+      <header className="sticky top-0 z-30 border-b border-border-subtle bg-bg-primary/65 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
           <Link href="/">
             <AcademyLogo size={36} />

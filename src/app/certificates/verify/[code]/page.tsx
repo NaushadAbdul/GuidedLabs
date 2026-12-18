@@ -36,7 +36,7 @@ export default async function CertificateVerifyPage({
   }
 
   return (
-    <div className="min-h-screen bg-bg-primary px-4 py-12 text-text-primary academy-grid-bg">
+    <div className="min-h-screen bg-transparent px-4 py-12 text-text-primary">
       <div className="mx-auto max-w-xl rounded-2xl border border-border-subtle bg-bg-secondary p-8 shadow-card">
         <Link href="/">
           <AcademyLogo size={34} />

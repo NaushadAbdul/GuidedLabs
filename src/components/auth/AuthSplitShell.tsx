@@ -22,7 +22,7 @@ export function AuthSplitShell({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#ebeff5] px-4 py-8 text-slate-900 sm:px-6 lg:py-12">
+    <div className="flex min-h-screen items-center justify-center bg-transparent px-4 py-8 text-slate-900 sm:px-6 lg:py-12">
       <div
         className={`relative grid w-full ${maxWidthClass} overflow-hidden rounded-[24px] bg-[#091526] p-3 shadow-[0_28px_80px_-18px_rgba(15,23,42,0.32)] sm:p-4 lg:grid-cols-12 lg:gap-4`}
       >

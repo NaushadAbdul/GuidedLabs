@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { JetBrains_Mono, Plus_Jakarta_Sans, Space_Grotesk } from 'next/font/google';
 import './globals.css';
+import { DotWaveBackground } from '@/components/theme/DotWaveBackground';
 import { ThemeProvider } from '@/components/theme/ThemeProvider';
 
 const sans = Plus_Jakarta_Sans({
@@ -37,7 +38,10 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <body className="min-h-screen font-sans antialiased">
-        <ThemeProvider>{children}</ThemeProvider>
+        <ThemeProvider>
+          <DotWaveBackground />
+          <div className="relative z-10 min-h-screen">{children}</div>
+        </ThemeProvider>
       </body>
     </html>
   );

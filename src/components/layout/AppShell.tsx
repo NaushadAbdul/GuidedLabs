@@ -81,7 +81,7 @@ export function AppShell({
   };
 
   return (
-    <div className="min-h-screen bg-bg-primary text-text-primary">
+    <div className="min-h-screen bg-transparent text-text-primary">
       {!backendConfigured && (
         <div
           role="status"
