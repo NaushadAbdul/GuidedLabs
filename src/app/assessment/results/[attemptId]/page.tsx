@@ -3,10 +3,10 @@ import { notFound } from 'next/navigation';
 import {
   AlertTriangle,
   ArrowRight,
+  BookOpen,
   CheckCircle2,
   Compass,
   RefreshCw,
-  Route,
   XCircle,
 } from 'lucide-react';
 import { AcademyPageFrame } from '@/components/layout/AcademyPageFrame';
@@ -63,10 +63,10 @@ export default async function AssessmentResultPage({
             </div>
             <div className="flex flex-wrap gap-2.5">
               <Link
-                href="/paths"
+                href="/courses"
                 className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-brand-indigo to-brand-violet px-4 py-2.5 text-xs font-semibold text-white shadow-glow"
               >
-                <Route className="h-4 w-4" /> View My Roadmap
+                <BookOpen className="h-4 w-4" /> Explore Courses
               </Link>
               <Link
                 href="/assessment"

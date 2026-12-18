@@ -78,7 +78,6 @@ export function calculateLevelFromXp(totalXp: number) {
 
 export const MAIN_NAV_ITEMS = [
   { href: '/dashboard', label: 'Dashboard', icon: 'LayoutDashboard' },
-  { href: '/paths', label: 'Learning Paths', icon: 'Route' },
   { href: '/courses', label: 'Explore Courses', icon: 'BookOpen' },
   { href: '/playground', label: 'Coding Playground', icon: 'Terminal' },
   { href: '/ai-lab', label: 'AI Lab', icon: 'Sparkles' },

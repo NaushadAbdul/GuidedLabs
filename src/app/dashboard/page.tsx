@@ -9,7 +9,6 @@ import {
   Flame,
   FolderGit2,
   Play,
-  Route,
   Sparkles,
   Trophy,
   Zap,
@@ -288,57 +287,6 @@ export default async function DashboardPage() {
 
             {/* Daily Challenge */}
             <DailyChallengeCard challenge={dailyChallenge} />
-
-            {/* Personalized Roadmap Preview */}
-            <div className="rounded-2xl border border-border-subtle bg-bg-secondary p-5">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <Route className="h-4 w-4 text-indigo-400" />
-                  <h2 className="font-display text-lg font-semibold">Your Learning Roadmap</h2>
-                </div>
-                <Link href="/paths" className="text-xs font-medium text-indigo-400 hover:underline">
-                  Full Roadmap →
-                </Link>
-              </div>
-              {data.roadmapItems.length === 0 ? (
-                <p className="mt-3 text-sm text-text-muted">
-                  Complete the{' '}
-                  <Link href="/assessment" className="text-indigo-400 underline">
-                    Initial Skill Assessment
-                  </Link>{' '}
-                  to generate your personalized roadmap.
-                </p>
-              ) : (
-                <div className="mt-4 space-y-2.5">
-                  {data.roadmapItems.slice(0, 5).map((item) => (
-                    <div
-                      key={item.course_slug}
-                      className="flex items-center justify-between rounded-xl border border-border-subtle bg-bg-primary px-3.5 py-2.5"
-                    >
-                      <div className="min-w-0">
-                        <p className="truncate text-sm font-medium">{item.title}</p>
-                        <p className="truncate text-xs text-text-muted">
-                          {item.recommendation_reason}
-                        </p>
-                      </div>
-                      <span
-                        className={`ml-3 shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold capitalize ${
-                          item.status === 'completed'
-                            ? 'bg-emerald-500/15 text-emerald-400'
-                            : item.status === 'in_progress'
-                              ? 'bg-indigo-500/15 text-indigo-300'
-                              : item.status === 'available'
-                                ? 'bg-cyan-500/15 text-cyan-300'
-                                : 'bg-bg-subtle text-text-muted'
-                        }`}
-                      >
-                        {item.status.replace('_', ' ')}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
           </div>
 
           {/* Right Column */}
