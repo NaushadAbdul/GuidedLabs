@@ -9,7 +9,22 @@ import {
   signOut,
   updateProfile,
 } from 'firebase/auth';
-import { AlertCircle, CheckCircle2, Eye, EyeOff, Info, Loader2, ShieldAlert } from 'lucide-react';
+import {
+  AlertCircle,
+  BookOpen,
+  Calendar,
+  CheckCircle2,
+  ChevronRight,
+  Eye,
+  EyeOff,
+  GraduationCap,
+  Info,
+  Loader2,
+  Lock,
+  Mail,
+  ShieldAlert,
+  User,
+} from 'lucide-react';
 import { AuthSplitShell } from '@/components/auth/AuthSplitShell';
 import { GoogleAuthButton } from '@/components/auth/GoogleAuthButton';
 import { ALLOWED_EMAIL_DOMAIN, COLLEGE_BRANCHES, STUDY_YEARS } from '@/lib/constants/academy';
@@ -131,29 +146,25 @@ export default function RegisterPage() {
   };
 
   return (
-    <AuthSplitShell
-      maxWidthClass="max-w-5xl"
-      headline="Join the Academy. Write Real Code. Level Up."
-      subheadline={`Register free with your @${ALLOWED_EMAIL_DOMAIN} college email or Google and start interactive Python, Web, SQL, and AI lessons.`}
-    >
-      <div className="mx-auto w-full max-w-md">
-        <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900">
+    <AuthSplitShell variant="register">
+      <div className="mx-auto w-full max-w-lg">
+        <h1 className="font-display text-2xl font-bold tracking-tight text-[#0A3566] sm:text-[28px]">
           Create Account
         </h1>
-        <p className="mt-1 text-xs text-slate-500 sm:text-sm">
+        <p className="mt-1 text-xs font-medium text-[#2A609C] sm:text-sm">
           Sign up with your Amrita Sai college Google account or roll number.
         </p>
 
-        <div className="mt-3.5 flex gap-2 rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-[11px] leading-relaxed text-slate-600">
-          <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-500" />
+        <div className="mt-3.5 flex gap-2.5 rounded-2xl border border-[#C9DDF1] bg-[#EDF5FC]/90 p-3 text-[11px] leading-relaxed text-[#2C4E73]">
+          <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#2872C0]" />
           <span>
-            <strong className="text-slate-800">College Email Only:</strong> Use your official{' '}
-            <span className="font-semibold text-slate-800">@{ALLOWED_EMAIL_DOMAIN}</span> email
+            <strong className="text-[#0A3566]">College Email Only:</strong> Use your official{' '}
+            <span className="font-semibold text-[#0A3566]">@{ALLOWED_EMAIL_DOMAIN}</span> email
             address. Personal email IDs are not permitted.
           </span>
         </div>
 
-        <div className="mt-4">
+        <div className="mt-3.5">
           <GoogleAuthButton
             nextPath="/paths"
             label="Continue with Google"
@@ -162,16 +173,16 @@ export default function RegisterPage() {
           />
         </div>
 
-        <div className="my-4 flex items-center gap-3 text-[11px] text-slate-400">
-          <span className="h-px flex-1 bg-slate-200" />
+        <div className="my-3.5 flex items-center gap-3 text-[11px] font-medium text-[#4D739B]">
+          <span className="h-px flex-1 bg-[#CFDFF0]" />
           <span>Or register with email</span>
-          <span className="h-px flex-1 bg-slate-200" />
+          <span className="h-px flex-1 bg-[#CFDFF0]" />
         </div>
 
         {error && (
           <div
             role="alert"
-            className="mb-4 flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs font-medium text-rose-700"
+            className="mb-3 flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs font-medium text-rose-700"
           >
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
             <span>{error}</span>
@@ -190,13 +201,13 @@ export default function RegisterPage() {
                 <div className="mt-4 flex flex-wrap gap-2.5">
                   <Link
                     href={`/verify-email?email=${encodeURIComponent(email)}`}
-                    className="rounded-full bg-[#111827] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1f2937]"
+                    className="rounded-full bg-[#1D70C6] px-4 py-2 text-xs font-semibold text-white hover:bg-[#16599F]"
                   >
                     Verification Guide
                   </Link>
                   <Link
                     href="/login"
-                    className="rounded-full border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50"
+                    className="rounded-full border border-[#C9DDF1] bg-white px-4 py-2 text-xs font-semibold text-[#0A3566] hover:bg-[#F2F7FD]"
                   >
                     Go to Login
                   </Link>
@@ -207,49 +218,87 @@ export default function RegisterPage() {
         ) : (
           <form onSubmit={handleSubmit} className="space-y-3">
             <div>
-              <label htmlFor="fullName" className="block text-xs font-medium text-slate-700">
+              <label htmlFor="fullName" className="mb-1 ml-11 block text-[11px] font-semibold text-[#173D66]">
                 Full Student Name *
               </label>
-              <input
-                id="fullName"
-                type="text"
-                required
-                value={fullName}
-                onChange={(e) => setFullName(e.target.value)}
-                placeholder="e.g., Sai Charan Reddy"
-                className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900"
-              />
+              <div className="flex items-center gap-2">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#E5F0FC] text-[#2872C0] shadow-sm">
+                  <User className="h-4 w-4" />
+                </span>
+                <input
+                  id="fullName"
+                  type="text"
+                  required
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  placeholder="e.g., Sai Charan Reddy"
+                  className="w-full rounded-full border border-[#D4E3F2] bg-white/95 px-4 py-2 text-sm text-[#0F2F57] placeholder:text-[#7E96AF] focus:border-[#3A84CE] focus:outline-none focus:ring-2 focus:ring-[#3A84CE]/20"
+                />
+              </div>
             </div>
 
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
-                <label htmlFor="rollNumber" className="block text-xs font-medium text-slate-700">
+                <label htmlFor="rollNumber" className="mb-1 ml-11 block text-[11px] font-semibold text-[#173D66]">
                   Roll Number *
                 </label>
-                <input
-                  id="rollNumber"
-                  type="text"
-                  required
-                  value={rollNumber}
-                  onChange={(e) => setRollNumber(e.target.value.toUpperCase())}
-                  placeholder="e.g., 23AS1A0501"
-                  className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 font-mono text-sm uppercase text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900"
-                />
+                <div className="flex items-center gap-2">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#E5F0FC] text-[#2872C0] shadow-sm">
+                    <GraduationCap className="h-4 w-4" />
+                  </span>
+                  <input
+                    id="rollNumber"
+                    type="text"
+                    required
+                    value={rollNumber}
+                    onChange={(e) => setRollNumber(e.target.value.toUpperCase())}
+                    placeholder="e.g., 23AS1A0501"
+                    className="w-full rounded-full border border-[#D4E3F2] bg-white/95 px-4 py-2 font-mono text-sm uppercase text-[#0F2F57] placeholder:text-[#7E96AF] focus:border-[#3A84CE] focus:outline-none focus:ring-2 focus:ring-[#3A84CE]/20"
+                  />
+                </div>
               </div>
 
               <div>
-                <label htmlFor="yearOfStudy" className="block text-xs font-medium text-slate-700">
+                <label htmlFor="yearOfStudy" className="mb-1 ml-11 block text-[11px] font-semibold text-[#173D66]">
                   Year of Study *
                 </label>
+                <div className="flex items-center gap-2">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#E5F0FC] text-[#2872C0] shadow-sm">
+                    <Calendar className="h-4 w-4" />
+                  </span>
+                  <select
+                    id="yearOfStudy"
+                    value={yearOfStudy}
+                    onChange={(e) => setYearOfStudy(Number(e.target.value))}
+                    className="w-full rounded-full border border-[#D4E3F2] bg-white/95 px-4 py-2 text-sm text-[#0F2F57] focus:border-[#3A84CE] focus:outline-none focus:ring-2 focus:ring-[#3A84CE]/20"
+                  >
+                    {STUDY_YEARS.map((y) => (
+                      <option key={y.value} value={y.value}>
+                        {y.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <label htmlFor="branch" className="mb-1 ml-11 block text-[11px] font-semibold text-[#173D66]">
+                Branch / Department *
+              </label>
+              <div className="flex items-center gap-2">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#E5F0FC] text-[#2872C0] shadow-sm">
+                  <BookOpen className="h-4 w-4" />
+                </span>
                 <select
-                  id="yearOfStudy"
-                  value={yearOfStudy}
-                  onChange={(e) => setYearOfStudy(Number(e.target.value))}
-                  className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900"
+                  id="branch"
+                  value={branch}
+                  onChange={(e) => setBranch(e.target.value)}
+                  className="w-full rounded-full border border-[#D4E3F2] bg-white/95 px-4 py-2 text-sm text-[#0F2F57] focus:border-[#3A84CE] focus:outline-none focus:ring-2 focus:ring-[#3A84CE]/20"
                 >
-                  {STUDY_YEARS.map((y) => (
-                    <option key={y.value} value={y.value}>
-                      {y.label}
+                  {COLLEGE_BRANCHES.map((b) => (
+                    <option key={b} value={b}>
+                      {b}
                     </option>
                   ))}
                 </select>
@@ -257,66 +306,58 @@ export default function RegisterPage() {
             </div>
 
             <div>
-              <label htmlFor="branch" className="block text-xs font-medium text-slate-700">
-                Branch / Department *
-              </label>
-              <select
-                id="branch"
-                value={branch}
-                onChange={(e) => setBranch(e.target.value)}
-                className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900"
-              >
-                {COLLEGE_BRANCHES.map((b) => (
-                  <option key={b} value={b}>
-                    {b}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label htmlFor="email" className="block text-xs font-medium text-slate-700">
+              <label htmlFor="email" className="mb-1 ml-11 block text-[11px] font-semibold text-[#173D66]">
                 College Email *
               </label>
-              <input
-                id="email"
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder={`student@${ALLOWED_EMAIL_DOMAIN}`}
-                className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900"
-              />
+              <div className="flex items-center gap-2">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#E5F0FC] text-[#2872C0] shadow-sm">
+                  <Mail className="h-4 w-4" />
+                </span>
+                <input
+                  id="email"
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder={`student@${ALLOWED_EMAIL_DOMAIN}`}
+                  className="w-full rounded-full border border-[#D4E3F2] bg-white/95 px-4 py-2 text-sm text-[#0F2F57] placeholder:text-[#7E96AF] focus:border-[#3A84CE] focus:outline-none focus:ring-2 focus:ring-[#3A84CE]/20"
+                />
+              </div>
             </div>
 
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
-                <label htmlFor="password" className="block text-xs font-medium text-slate-700">
+                <label htmlFor="password" className="mb-1 ml-11 block text-[11px] font-semibold text-[#173D66]">
                   Password *
                 </label>
-                <div className="relative mt-1">
-                  <input
-                    id="password"
-                    type={showPassword ? 'text' : 'password'}
-                    required
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="8+ mixed chars"
-                    className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 pr-9 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword((v) => !v)}
-                    className="absolute right-2.5 top-2.5 text-slate-400 hover:text-slate-700"
-                    aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  >
-                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                  </button>
+                <div className="flex items-center gap-2">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#E5F0FC] text-[#2872C0] shadow-sm">
+                    <Lock className="h-4 w-4" />
+                  </span>
+                  <div className="relative w-full">
+                    <input
+                      id="password"
+                      type={showPassword ? 'text' : 'password'}
+                      required
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      placeholder="8+ mixed chars"
+                      className="w-full rounded-full border border-[#D4E3F2] bg-white/95 px-4 py-2 pr-9 text-sm text-[#0F2F57] placeholder:text-[#7E96AF] focus:border-[#3A84CE] focus:outline-none focus:ring-2 focus:ring-[#3A84CE]/20"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((v) => !v)}
+                      className="absolute right-3 top-2.5 text-[#6B87A3] hover:text-[#0A3566]"
+                      aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    >
+                      {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    </button>
+                  </div>
                 </div>
               </div>
 
               <div>
-                <label htmlFor="confirmPassword" className="block text-xs font-medium text-slate-700">
+                <label htmlFor="confirmPassword" className="mb-1 ml-1 block text-[11px] font-semibold text-[#173D66]">
                   Confirm Password *
                 </label>
                 <input
@@ -326,15 +367,15 @@ export default function RegisterPage() {
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder="Re-enter password"
-                  className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900"
+                  className="w-full rounded-full border border-[#D4E3F2] bg-white/95 px-4 py-2 text-sm text-[#0F2F57] placeholder:text-[#7E96AF] focus:border-[#3A84CE] focus:outline-none focus:ring-2 focus:ring-[#3A84CE]/20"
                 />
               </div>
             </div>
 
             {password.length > 0 && (
-              <div className="rounded-xl border border-slate-200 bg-slate-50 p-2.5">
+              <div className="rounded-xl border border-[#D4E3F2] bg-white/80 p-2.5">
                 <div className="flex items-center justify-between text-[11px]">
-                  <span className="text-slate-500">Password strength</span>
+                  <span className="text-[#4D6D8C]">Password strength</span>
                   <span
                     className={`font-semibold ${
                       strength.score >= 4
@@ -352,7 +393,7 @@ export default function RegisterPage() {
                     <div
                       key={c.label}
                       className={`flex items-center gap-1 ${
-                        c.met ? 'text-emerald-600' : 'text-slate-400'
+                        c.met ? 'text-emerald-600' : 'text-[#7E96AF]'
                       }`}
                     >
                       <ShieldAlert className="h-3 w-3 shrink-0" />
@@ -366,17 +407,18 @@ export default function RegisterPage() {
             <button
               type="submit"
               disabled={loading}
-              className="mt-1 flex w-full items-center justify-center gap-2 rounded-lg bg-[#123B2A] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#0D2E21] disabled:opacity-60"
+              className="mt-1 flex w-full items-center justify-center gap-1.5 rounded-full bg-gradient-to-r from-[#4C9FE3] via-[#2878C5] to-[#135499] px-5 py-3 text-sm font-semibold text-white shadow-[0_12px_24px_-10px_rgba(25,95,168,0.6)] transition hover:brightness-105 disabled:opacity-60"
             >
               {loading && <Loader2 className="h-4 w-4 animate-spin" />}
-              {loading ? 'Creating Student Account...' : 'Create Account'}
+              <span>{loading ? 'Creating Student Account...' : 'Create Account'}</span>
+              {!loading && <ChevronRight className="h-4 w-4" />}
             </button>
           </form>
         )}
 
-        <p className="mt-5 text-center text-xs text-slate-500">
+        <p className="mt-4 text-center text-xs text-[#456382]">
           Already have an account?{' '}
-          <Link href="/login" className="font-semibold text-slate-900 hover:underline">
+          <Link href="/login" className="font-semibold text-[#1D70C6] hover:underline">
             Log in here
           </Link>
         </p>

@@ -4,7 +4,16 @@ import React, { Suspense, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { signInWithEmailAndPassword, signOut } from 'firebase/auth';
-import { AlertCircle, CheckCircle2, Eye, EyeOff, Loader2 } from 'lucide-react';
+import {
+  AlertCircle,
+  ArrowRight,
+  CheckCircle2,
+  Eye,
+  EyeOff,
+  Loader2,
+  Lock,
+  Mail,
+} from 'lucide-react';
 import { AuthSplitShell } from '@/components/auth/AuthSplitShell';
 import { GoogleAuthButton } from '@/components/auth/GoogleAuthButton';
 import { COLLEGE_EMAIL_ERROR, isCollegeEmail } from '@/lib/constants/academy';
@@ -97,16 +106,13 @@ function LoginForm() {
   };
 
   return (
-    <AuthSplitShell
-      headline="Code Smarter. Build Faster. Learn Anywhere."
-      subheadline="From coding fundamentals to interactive AI engineering labs, practice real code across desktop and mobile."
-    >
-      <div className="mx-auto w-full max-w-sm">
-        <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900">
-          Welcome Back!
+    <AuthSplitShell variant="login">
+      <div className="mx-auto w-full max-w-md">
+        <h1 className="font-display text-2xl font-bold tracking-tight text-[#0A3566] sm:text-[28px]">
+          Login to Your Account
         </h1>
-        <p className="mt-1 text-xs text-slate-500 sm:text-sm">
-          Log in to continue your coding journey at ASIST Guided labs.
+        <p className="mt-1 text-xs text-[#3F5E7E] sm:text-sm">
+          Access your courses, projects and more
         </p>
 
         {justVerified && (
@@ -134,9 +140,12 @@ function LoginForm() {
         )}
 
         <form onSubmit={handleLogin} className="mt-6 space-y-4">
-          <div>
-            <label htmlFor="loginEmail" className="block text-xs font-medium text-slate-700">
-              Email
+          <div className="relative flex items-center rounded-full border border-[#D4E3F2] bg-white/95 px-2 py-1.5 shadow-sm focus-within:border-[#3A84CE] focus-within:ring-2 focus-within:ring-[#3A84CE]/20">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#E5F0FC] text-[#2872C0]">
+              <Mail className="h-4 w-4" />
+            </span>
+            <label htmlFor="loginEmail" className="sr-only">
+              Email address
             </label>
             <input
               id="loginEmail"
@@ -144,43 +153,44 @@ function LoginForm() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="Input your email"
-              className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900"
+              placeholder="Enter your email address"
+              className="w-full bg-transparent px-3 py-1 text-sm text-[#0F2F57] placeholder:text-[#7E96AF] focus:outline-none"
             />
           </div>
 
-          <div>
-            <label htmlFor="loginPassword" className="block text-xs font-medium text-slate-700">
+          <div className="relative flex items-center rounded-full border border-[#D4E3F2] bg-white/95 px-2 py-1.5 shadow-sm focus-within:border-[#3A84CE] focus-within:ring-2 focus-within:ring-[#3A84CE]/20">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#E5F0FC] text-[#2872C0]">
+              <Lock className="h-4 w-4" />
+            </span>
+            <label htmlFor="loginPassword" className="sr-only">
               Password
             </label>
-            <div className="relative mt-1.5">
-              <input
-                id="loginPassword"
-                type={showPassword ? 'text' : 'password'}
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Input your password"
-                className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 pr-10 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900"
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword((v) => !v)}
-                aria-label={showPassword ? 'Hide password' : 'Show password'}
-                className="absolute right-3 top-2.5 text-slate-400 hover:text-slate-700"
-              >
-                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-              </button>
-            </div>
+            <input
+              id="loginPassword"
+              type={showPassword ? 'text' : 'password'}
+              required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Enter your password"
+              className="w-full bg-transparent px-3 py-1 pr-9 text-sm text-[#0F2F57] placeholder:text-[#7E96AF] focus:outline-none"
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword((v) => !v)}
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
+              className="mr-2 text-[#6B87A3] transition hover:text-[#0A3566]"
+            >
+              {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+            </button>
           </div>
 
-          <div className="flex items-center justify-between text-xs">
-            <label className="inline-flex cursor-pointer items-center gap-2 text-slate-500">
+          <div className="flex items-center justify-between px-1 text-xs">
+            <label className="inline-flex cursor-pointer items-center gap-2 font-medium text-[#2A4C72]">
               <input
                 type="checkbox"
                 checked={rememberMe}
                 onChange={(e) => setRememberMe(e.target.checked)}
-                className="h-3.5 w-3.5 rounded border-slate-300 text-slate-900 focus:ring-slate-900"
+                className="h-3.5 w-3.5 rounded border-[#9CBBD9] accent-[#1D70C6]"
               />
               Remember Me
             </label>
@@ -190,7 +200,7 @@ function LoginForm() {
                   ? `/forgot-password?email=${encodeURIComponent(email.trim())}`
                   : '/forgot-password'
               }
-              className="font-medium text-slate-500 hover:text-slate-900"
+              className="font-semibold text-[#1D70C6] hover:underline"
             >
               Forgot Password?
             </Link>
@@ -199,17 +209,22 @@ function LoginForm() {
           <button
             type="submit"
             disabled={loading}
-            className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#123B2A] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#0D2E21] disabled:opacity-60"
+            className="relative flex w-full items-center justify-center rounded-full bg-gradient-to-r from-[#4C9FE3] via-[#2878C5] to-[#135499] px-5 py-3 text-sm font-semibold text-white shadow-[0_12px_24px_-10px_rgba(25,95,168,0.6)] transition hover:brightness-105 disabled:opacity-60"
           >
-            {loading && <Loader2 className="h-4 w-4 animate-spin" />}
-            {loading ? 'Signing in...' : 'Login'}
+            {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+            <span>{loading ? 'Signing in...' : 'Login'}</span>
+            {!loading && (
+              <span className="absolute right-2 flex h-7 w-7 items-center justify-center rounded-full bg-white/20">
+                <ArrowRight className="h-4 w-4" />
+              </span>
+            )}
           </button>
         </form>
 
-        <div className="my-5 flex items-center gap-3 text-[11px] text-slate-400">
-          <span className="h-px flex-1 bg-slate-200" />
-          <span>Or continue with</span>
-          <span className="h-px flex-1 bg-slate-200" />
+        <div className="my-5 flex items-center gap-3 text-[11px] font-medium text-[#567494]">
+          <span className="h-px flex-1 bg-[#CFDFF0]" />
+          <span>or continue with</span>
+          <span className="h-px flex-1 bg-[#CFDFF0]" />
         </div>
 
         <GoogleAuthButton
@@ -219,9 +234,9 @@ function LoginForm() {
           onError={setError}
         />
 
-        <p className="mt-6 text-center text-xs text-slate-500">
+        <p className="mt-6 text-center text-xs text-[#456382]">
           Don&apos;t have an account?{' '}
-          <Link href="/register" className="font-semibold text-slate-900 hover:underline">
+          <Link href="/register" className="font-semibold text-[#1D70C6] hover:underline">
             Sign up here
           </Link>
         </p>
@@ -232,7 +247,7 @@ function LoginForm() {
 
 export default function LoginPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-[#ebeff5]" />}>
+    <Suspense fallback={<div className="min-h-screen bg-[#DCECF9]" />}>
       <LoginForm />
     </Suspense>
   );
