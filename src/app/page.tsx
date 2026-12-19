@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import { redirect } from 'next/navigation';
 import {
   CheckCircle2,
   Code2,
@@ -11,11 +10,10 @@ import { getAuthenticatedUser } from '@/lib/firebase/admin';
 import { isFirebaseAdminConfigured } from '@/lib/firebase/config';
 
 export default async function LandingPage() {
+  let isSignedIn = false;
   if (isFirebaseAdminConfigured()) {
     const user = await getAuthenticatedUser();
-    if (user?.emailVerified) {
-      redirect('/paths');
-    }
+    isSignedIn = Boolean(user?.emailVerified);
   }
 
   const publishedCourses = getPublishedCourses();
@@ -63,18 +61,29 @@ export default async function LandingPage() {
           </nav>
 
           <div className="flex items-center gap-2.5">
-            <Link
-              href="/login"
-              className="rounded-full border border-[#D4E2EE] bg-white px-4 py-2 font-sans text-sm font-medium text-[#1F4C75] transition hover:bg-[#EAF3FC]"
-            >
-              Sign In
-            </Link>
-            <Link
-              href="/register"
-              className="template-btn-blue rounded-full px-5 py-2 font-sans text-sm font-semibold"
-            >
-              Create Account
-            </Link>
+            {isSignedIn ? (
+              <Link
+                href="/paths"
+                className="template-btn-blue rounded-full px-5 py-2 font-sans text-sm font-semibold"
+              >
+                Go to Dashboard →
+              </Link>
+            ) : (
+              <>
+                <Link
+                  href="/login"
+                  className="rounded-full border border-[#D4E2EE] bg-white px-4 py-2 font-sans text-sm font-medium text-[#1F4C75] transition hover:bg-[#EAF3FC]"
+                >
+                  Sign In
+                </Link>
+                <Link
+                  href="/register"
+                  className="template-btn-blue rounded-full px-5 py-2 font-sans text-sm font-semibold"
+                >
+                  Create Account
+                </Link>
+              </>
+            )}
           </div>
         </div>
       </header>
@@ -100,7 +109,7 @@ export default async function LandingPage() {
 
               <div className="mt-8 flex flex-wrap items-center gap-3.5">
                 <Link
-                  href="/courses"
+                  href={isSignedIn ? '/paths' : '/login'}
                   className="template-btn-blue inline-flex items-center gap-2 rounded-full px-7 py-3 font-sans text-[15px] font-semibold"
                 >
                   Start Learning →

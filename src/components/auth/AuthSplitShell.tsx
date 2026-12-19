@@ -3,7 +3,7 @@
 import React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { BookOpen, Cpu, Trophy } from 'lucide-react';
+import { ArrowLeft, BookOpen, Cpu, Trophy } from 'lucide-react';
 
 /**
  * Glassmorphic sky-blue split authentication layout using the cropped
@@ -258,13 +258,20 @@ export function AuthSplitShell({
             boxShadow: 'inset 1px 1px 0 rgba(255,255,255,0.9)',
           }}
         >
-          {variant === 'login' && (
-            <div className="mb-3 hidden justify-end lg:flex">
-              <span className="border-b border-[#4A95D8]/55 pb-1 font-serif text-xs italic tracking-wide text-[#194A7A]">
+          <div className="mb-4 flex items-center justify-between gap-3">
+            <Link
+              href="/"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#C6DCF1] bg-white/80 px-3 py-1 text-[11px] font-semibold text-[#184B80] shadow-sm transition hover:bg-white"
+            >
+              <ArrowLeft className="h-3 w-3" />
+              Back to Website
+            </Link>
+            {variant === 'login' && (
+              <span className="hidden border-b border-[#4A95D8]/55 pb-1 font-serif text-xs italic tracking-wide text-[#194A7A] sm:inline">
                 Dream • Learn • Achieve
               </span>
-            </div>
-          )}
+            )}
+          </div>
           {children}
         </div>
       </div>
