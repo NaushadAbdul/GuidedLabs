@@ -466,7 +466,7 @@ export function PlaygroundClient({
             type="button"
             onClick={handleRun}
             disabled={running || isUnavailableRemote}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#123B2A] px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-[#0D2E21] disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#F2B8B5] px-4 py-1.5 text-xs font-semibold text-[#2B1918] transition hover:bg-[#EAA4A0] disabled:opacity-50"
           >
             {running ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -507,7 +507,7 @@ export function PlaygroundClient({
             showFlowchart ? 'lg:col-span-7 lg:border-r' : 'lg:col-span-12'
           }`}
         >
-          <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-border-subtle bg-[#131C18]">
+          <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-[#9FB4C2] bg-[#FAF9F7] shadow-sm">
             <div className="min-h-[180px] flex-1">
               <CodeEditor
                 language={language}
@@ -532,34 +532,34 @@ export function PlaygroundClient({
               onKeyDown={handleOutputResizeKey}
               onDoubleClick={() => setOutputHeight(240)}
               title="Drag up or down to resize output panel (double-click to reset)"
-              className="group flex h-2.5 shrink-0 cursor-row-resize touch-none items-center justify-center border-y border-white/10 bg-[#0D2E21]/75 transition-colors hover:bg-[#123B2A]"
+              className="group flex h-2.5 shrink-0 cursor-row-resize touch-none items-center justify-center border-y border-[#5F7E93] bg-[#6B8AA0] transition-colors hover:bg-[#5E7D93]"
             >
               <span
                 className={`h-0.5 w-12 rounded-full transition-colors ${
                   isDraggingOutput
-                    ? 'bg-[#4ADE80]'
-                    : 'bg-white/25 group-hover:bg-[#4ADE80]'
+                    ? 'bg-[#F2B8B5]'
+                    : 'bg-white/45 group-hover:bg-[#F2B8B5]'
                 }`}
               />
             </div>
 
             <div
               style={{ height: `${outputHeight}px` }}
-              className="flex shrink-0 flex-col bg-[#131C18] p-3"
+              className="flex shrink-0 flex-col bg-[#7C9BAE] p-3 text-[#F4F8FB]"
             >
-              <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-2 text-[11px] font-semibold">
+              <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-white/25 pb-2 text-[11px] font-semibold">
                 <div className="flex flex-wrap items-center gap-1.5">
                   <button
                     type="button"
                     onClick={() => setTerminalTab('output')}
-                    className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 transition ${
+                    className={`inline-flex items-center gap-1.5 rounded-t-md border-b-2 px-2.5 py-1 uppercase tracking-wide transition ${
                       terminalTab === 'output'
-                        ? 'bg-[#285640] text-white'
-                        : 'text-[#C5D2D0] hover:bg-white/5 hover:text-white'
+                        ? 'border-[#F2B8B5] bg-white/15 text-white'
+                        : 'border-transparent text-[#DFECF4] hover:bg-white/10 hover:text-white'
                     }`}
                   >
                     <Terminal className="h-3.5 w-3.5" />
-                    {language === 'html' ? 'Live Preview' : 'Terminal Output'}
+                    {language === 'html' ? 'Live Preview' : 'Terminal'}
                   </button>
                   <button
                     type="button"
@@ -567,10 +567,10 @@ export function PlaygroundClient({
                       setTerminalTab('flowchart');
                       setOutputHeight((h) => Math.max(h, 360));
                     }}
-                    className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 transition ${
+                    className={`inline-flex items-center gap-1.5 rounded-t-md border-b-2 px-2.5 py-1 uppercase tracking-wide transition ${
                       terminalTab === 'flowchart'
-                        ? 'bg-[#285640] text-white'
-                        : 'text-[#C5D2D0] hover:bg-white/5 hover:text-white'
+                        ? 'border-[#F2B8B5] bg-white/15 text-white'
+                        : 'border-transparent text-[#DFECF4] hover:bg-white/10 hover:text-white'
                     }`}
                   >
                     <GitBranch className="h-3.5 w-3.5" />
@@ -582,10 +582,10 @@ export function PlaygroundClient({
                       setTerminalTab('visualizer');
                       setOutputHeight((h) => Math.max(h, 420));
                     }}
-                    className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 transition ${
+                    className={`inline-flex items-center gap-1.5 rounded-t-md border-b-2 px-2.5 py-1 uppercase tracking-wide transition ${
                       terminalTab === 'visualizer'
-                        ? 'bg-[#285640] text-white'
-                        : 'text-[#C5D2D0] hover:bg-white/5 hover:text-white'
+                        ? 'border-[#F2B8B5] bg-white/15 text-white'
+                        : 'border-transparent text-[#DFECF4] hover:bg-white/10 hover:text-white'
                     }`}
                   >
                     <Play className="h-3 w-3" />
@@ -600,7 +600,7 @@ export function PlaygroundClient({
                       setLiveStatus(null);
                     }}
                     title="Clear terminal output"
-                    className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[#94A3B8] transition hover:bg-white/5 hover:text-white"
+                    className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[#DFECF4] transition hover:bg-white/10 hover:text-white"
                   >
                     <Trash2 className="h-3 w-3" />
                     Clear
@@ -612,12 +612,12 @@ export function PlaygroundClient({
                       type="button"
                       onClick={handleSendEof}
                       title="Send EOF (Ctrl+D)"
-                      className="rounded border border-white/15 bg-white/5 px-1.5 py-0.5 font-mono text-[10px] text-[#CBD5E1] transition hover:bg-white/10"
+                      className="rounded border border-white/30 bg-white/10 px-1.5 py-0.5 font-mono text-[10px] text-white transition hover:bg-white/20"
                     >
                       EOF (Ctrl+D)
                     </button>
                   )}
-                  <span className="font-mono text-[10px] text-[#94A3B8]">
+                  <span className="font-mono text-[10px] text-[#E3EFF6]">
                     {liveStatus
                       ? `Status: ${liveStatus}`
                       : result
@@ -640,7 +640,7 @@ export function PlaygroundClient({
                   />
                 </div>
               ) : terminalTab === 'flowchart' ? (
-                <div className="mt-2 min-h-0 flex-1 overflow-auto">
+                <div className="mt-2 min-h-0 flex-1 overflow-auto rounded-lg bg-[#FAF9F7] p-2 text-[#1E293B]">
                   <CodeVisualizerPane
                     language={language}
                     code={code}
@@ -653,7 +653,7 @@ export function PlaygroundClient({
                   title="Playground HTML Preview"
                   sandbox="allow-scripts"
                   srcDoc={code}
-                  className="mt-2 w-full flex-1 rounded-md border border-white/10 bg-white"
+                  className="mt-2 w-full flex-1 rounded-md border border-white/25 bg-white"
                 />
               ) : (
                 <div
@@ -661,17 +661,17 @@ export function PlaygroundClient({
                   onClick={() => {
                     if (isInteractiveActive) inputRef.current?.focus();
                   }}
-                  className={`relative mt-2 flex-1 overflow-auto whitespace-pre-wrap break-words font-mono text-xs leading-6 text-[#E2E8F0] ${
+                  className={`relative mt-2 flex-1 overflow-auto whitespace-pre-wrap break-words font-mono text-xs leading-6 text-[#F5F9FC] ${
                     isInteractiveActive ? 'cursor-text' : ''
                   }`}
                 >
                   {isInteractiveActive ? (
                     <>
                       <span>{liveOutput}</span>
-                      <span className="text-[#4ADE80]">{terminalInput}</span>
+                      <span className="text-[#CFF5D8]">{terminalInput}</span>
                       <span
                         aria-hidden="true"
-                        className="ml-px inline-block h-[14px] w-[7px] translate-y-[2px] animate-pulse bg-[#4ADE80]"
+                        className="ml-px inline-block h-[14px] w-[7px] translate-y-[2px] animate-pulse bg-[#F2B8B5]"
                       />
                       <input
                         ref={inputRef}
@@ -695,13 +695,13 @@ export function PlaygroundClient({
                       />
                     </>
                   ) : !result ? (
-                    <span className="text-[#94A3B8]">
+                    <span className="text-[#E6F1F7]">
                       $ Ready. Type your code above and press Run Code (Ctrl/Cmd + Enter).
                     </span>
                   ) : liveOutput ? (
                     <span>{liveOutput}</span>
                   ) : result.stderr ? (
-                    <span className="text-[#FCA5A5]">{`Error:\n${result.stderr}`}</span>
+                    <span className="rounded bg-[#8F595C]/50 px-1.5 py-0.5 text-[#FFE6E4]">{`Error:\n${result.stderr}`}</span>
                   ) : (
                     <span>{result.stdout || '(Finished with no output)'}</span>
                   )}

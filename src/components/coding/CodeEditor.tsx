@@ -8,7 +8,7 @@ import type { SupportedLanguage } from '@/types/database';
 const MonacoEditor = dynamic(() => import('@monaco-editor/react'), {
   ssr: false,
   loading: () => (
-    <div className="flex h-full min-h-[260px] items-center justify-center bg-[#131C18] font-mono text-xs text-[#94A3B8]">
+    <div className="flex h-full min-h-[260px] items-center justify-center bg-[#FAF9F7] font-mono text-xs text-[#647888]">
       Loading code editor...
     </div>
   ),
@@ -72,7 +72,7 @@ export function CodeEditor({
         range: new monaco.Range(highlightedLine, 1, highlightedLine, 1),
         options: {
           isWholeLine: true,
-          className: 'bg-indigo-500/20 border-l-2 border-indigo-400',
+          className: 'bg-[#F9E3E1] border-l-2 border-[#D9827C]',
           inlineClassName: 'font-semibold',
         },
       },
@@ -81,27 +81,29 @@ export function CodeEditor({
 
   return (
     <div
-      className={`flex flex-col overflow-hidden bg-[#131C18] ${
-        frameless ? '' : 'rounded-lg border border-border-subtle'
+      className={`flex flex-col overflow-hidden bg-[#FAF9F7] ${
+        frameless ? '' : 'rounded-lg border border-[#A9BCC9]'
       } ${isFullHeight ? 'h-full' : ''}`}
     >
-      <div className="flex shrink-0 items-center justify-between border-b border-white/10 bg-[#0D2E21] px-3 py-1.5 text-[11px] text-[#EAF2EC]">
-        <div className="flex items-center gap-2">
-          <span className="font-mono font-semibold uppercase">{language}</span>
+      <div className="flex shrink-0 items-center justify-between border-b border-[#B8CAD6] bg-[#C8D8E3] px-2 pt-1.5 text-[11px] text-[#2C4252]">
+        <div className="flex items-center gap-1.5">
+          <span className="rounded-t-md border border-b-0 border-[#B8CAD6] border-t-2 border-t-[#E8A09A] bg-[#FAF9F7] px-3 py-1 font-mono text-[11px] font-semibold uppercase text-[#243B4B]">
+            {language}
+          </span>
           {highlightedLine && (
-            <span className="rounded bg-[#285640] px-1.5 py-0.5 font-mono text-[10px] text-white">
+            <span className="mb-1 rounded bg-[#F2B8B5] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#2E1918]">
               Visualizing Line {highlightedLine}
             </span>
           )}
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 pb-1 pr-1">
           {onRunShortcut && (
-            <span className="hidden text-[#C5D2D0] sm:inline">Ctrl/Cmd + Enter to Run</span>
+            <span className="hidden text-[#445C6E] sm:inline">Ctrl/Cmd + Enter to Run</span>
           )}
           <button
             type="button"
             onClick={() => setPlainMode((v) => !v)}
-            className="inline-flex items-center gap-1 rounded px-2 py-0.5 text-[#EAF2EC] hover:bg-white/10"
+            className="inline-flex items-center gap-1 rounded px-2 py-0.5 text-[#2C4252] transition hover:bg-white/50"
             title="Toggle accessible plain-text editor (recommended for mobile or screen readers)"
           >
             <Keyboard className="h-3 w-3" />
@@ -123,7 +125,7 @@ export function CodeEditor({
           }}
           style={isFullHeight ? { minHeight: '260px' } : { height, minHeight: height }}
           spellCheck={false}
-          className={`w-full resize-y bg-[#131C18] p-4 font-mono text-[14.5px] font-normal leading-6 text-[#E2E8F0] focus:outline-none ${
+          className={`w-full resize-y bg-[#FAF9F7] p-4 font-mono text-[14.5px] font-normal leading-6 text-[#1E293B] focus:outline-none ${
             isFullHeight ? 'flex-1' : ''
           }`}
         />
@@ -135,18 +137,29 @@ export function CodeEditor({
           <MonacoEditor
             height={isFullHeight ? '100%' : height}
             language={MONACO_LANG_MAP[language] || 'plaintext'}
-            theme="asist-dark"
+            theme="asist-iris-light"
             value={value}
             onChange={(val) => onChange(val ?? '')}
             beforeMount={(monaco) => {
-              monaco.editor.defineTheme('asist-dark', {
-                base: 'vs-dark',
+              monaco.editor.defineTheme('asist-iris-light', {
+                base: 'vs',
                 inherit: true,
-                rules: [],
+                rules: [
+                  { token: 'comment', foreground: '6C8294', fontStyle: 'italic' },
+                  { token: 'keyword', foreground: '3B608C', fontStyle: 'bold' },
+                  { token: 'string', foreground: '5A7D3B' },
+                  { token: 'number', foreground: 'A8583B' },
+                  { token: 'type', foreground: '2F6D6E' },
+                  { token: 'delimiter', foreground: '4A5F70' },
+                ],
                 colors: {
-                  'editor.background': '#131C18',
-                  'editor.foreground': '#E2E8F0',
-                  'editorLineNumber.foreground': '#77847C',
+                  'editor.background': '#FAF9F7',
+                  'editor.foreground': '#1F2D3A',
+                  'editorLineNumber.foreground': '#8094A4',
+                  'editorLineNumber.activeForeground': '#3B576C',
+                  'editor.lineHighlightBackground': '#EFF4F7',
+                  'editor.selectionBackground': '#D2E2EE',
+                  'editorCursor.foreground': '#2C4252',
                 },
               });
             }}

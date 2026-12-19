@@ -986,12 +986,12 @@ export function LessonWorkspace({
                 type="button"
                 onClick={handleRun}
                 disabled={running || submitting}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-border-strong bg-bg-elevated px-3 py-1.5 text-xs font-semibold text-text-heading transition hover:bg-bg-subtle disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#F2B8B5] px-3.5 py-1.5 text-xs font-semibold text-[#2B1918] transition hover:bg-[#EAA4A0] disabled:opacity-50"
               >
                 {running ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
                 ) : (
-                  <Play className="h-3.5 w-3.5" />
+                  <Play className="h-3.5 w-3.5 fill-current" />
                 )}
                 Run Code
               </button>
@@ -1000,7 +1000,7 @@ export function LessonWorkspace({
                 type="button"
                 onClick={handleSubmit}
                 disabled={running || submitting}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[#123B2A] px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-[#0D2E21] disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#3A566B] px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-[#2F4759] disabled:opacity-50"
               >
                 {submitting ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -1047,7 +1047,7 @@ export function LessonWorkspace({
           )}
 
           {/* Unified Editor + Adjustable Output Terminal Container */}
-          <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-[#131C18]">
+          <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-[#FAF9F7]">
             {/* Interactive Code Editor (Full Remaining Height) */}
             <div className="min-h-[160px] flex-1">
               <CodeEditor
@@ -1073,13 +1073,13 @@ export function LessonWorkspace({
               onKeyDown={handleOutputResizeKey}
               onDoubleClick={() => setOutputHeight(275)}
               title="Drag up or down to resize output terminal (double-click to reset)"
-              className="group flex h-2.5 shrink-0 cursor-row-resize touch-none items-center justify-center border-y border-white/10 bg-[#0D2E21]/80 transition-colors hover:bg-[#123B2A]"
+              className="group flex h-2.5 shrink-0 cursor-row-resize touch-none items-center justify-center border-y border-[#5F7E93] bg-[#6B8AA0] transition-colors hover:bg-[#5E7D93]"
             >
               <span
                 className={`h-0.5 w-12 rounded-full transition-colors ${
                   isDraggingOutput
-                    ? 'bg-[#4ADE80]'
-                    : 'bg-white/25 group-hover:bg-[#4ADE80]'
+                    ? 'bg-[#F2B8B5]'
+                    : 'bg-white/45 group-hover:bg-[#F2B8B5]'
                 }`}
               />
             </div>
@@ -1087,17 +1087,17 @@ export function LessonWorkspace({
             {/* Bottom Output Terminal, Test Cases & Live Execution Flowchart */}
             <div
               style={{ height: `${outputHeight}px` }}
-              className="flex shrink-0 flex-col bg-[#131C18] text-[#E2E8F0]"
+              className="flex shrink-0 flex-col bg-[#7C9BAE] text-[#F4F8FB]"
             >
-            <div className="flex items-center justify-between border-b border-white/10 bg-[#0D2E21] px-4 py-2">
-              <div className="flex flex-wrap items-center gap-2">
+            <div className="flex items-center justify-between border-b border-white/25 bg-[#6E8EA3] px-4 py-1.5">
+              <div className="flex flex-wrap items-center gap-1.5">
                 <button
                   type="button"
                   onClick={() => setBottomTab('console')}
-                  className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition ${
+                  className={`inline-flex items-center gap-1.5 rounded-t-md border-b-2 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide transition ${
                     bottomTab === 'console'
-                      ? 'bg-[#285640] text-white'
-                      : 'text-[#C5D2D0] hover:text-white'
+                      ? 'border-[#F2B8B5] bg-white/15 text-white'
+                      : 'border-transparent text-[#DFECF4] hover:bg-white/10 hover:text-white'
                   }`}
                 >
                   {isHtmlPreview ? (
@@ -1105,16 +1105,16 @@ export function LessonWorkspace({
                   ) : (
                     <Terminal className="h-3.5 w-3.5" />
                   )}
-                  {isHtmlPreview ? 'Live Preview & Console' : 'Output Terminal'}
+                  {isHtmlPreview ? 'Live Preview' : 'Terminal'}
                 </button>
 
                 <button
                   type="button"
                   onClick={() => setBottomTab('tests')}
-                  className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition ${
+                  className={`inline-flex items-center gap-1.5 rounded-t-md border-b-2 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide transition ${
                     bottomTab === 'tests'
-                      ? 'bg-[#285640] text-white'
-                      : 'text-[#C5D2D0] hover:text-white'
+                      ? 'border-[#F2B8B5] bg-white/15 text-white'
+                      : 'border-transparent text-[#DFECF4] hover:bg-white/10 hover:text-white'
                   }`}
                 >
                   <FlaskConical className="h-3.5 w-3.5" />
@@ -1123,24 +1123,24 @@ export function LessonWorkspace({
                     <span
                       className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${
                         testSummary.passed === testSummary.total
-                          ? 'bg-[#287D46] text-white'
-                          : 'bg-[#9A6700] text-white'
+                          ? 'bg-[#3C7A5B] text-white'
+                          : 'bg-[#A66E36] text-white'
                       }`}
                     >
                       {testSummary.passed}/{testSummary.total}
                     </span>
                   ) : (
-                    <span className="text-[10px] text-[#94A3B8]">({testSummary.total})</span>
+                    <span className="text-[10px] text-[#E3EFF6]">({testSummary.total})</span>
                   )}
                 </button>
 
                 <button
                   type="button"
                   onClick={() => setBottomTab('flowchart')}
-                  className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition ${
+                  className={`inline-flex items-center gap-1.5 rounded-t-md border-b-2 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide transition ${
                     bottomTab === 'flowchart'
-                      ? 'bg-[#285640] text-white'
-                      : 'text-[#C5D2D0] hover:text-white'
+                      ? 'border-[#F2B8B5] bg-white/15 text-white'
+                      : 'border-transparent text-[#DFECF4] hover:bg-white/10 hover:text-white'
                   }`}
                 >
                   <GitBranch className="h-3.5 w-3.5" />
@@ -1153,10 +1153,10 @@ export function LessonWorkspace({
                     setBottomTab('visualizer');
                     setOutputHeight((h) => Math.max(h, 420));
                   }}
-                  className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition ${
+                  className={`inline-flex items-center gap-1.5 rounded-t-md border-b-2 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide transition ${
                     bottomTab === 'visualizer'
-                      ? 'bg-[#285640] text-white'
-                      : 'text-[#C5D2D0] hover:text-white'
+                      ? 'border-[#F2B8B5] bg-white/15 text-white'
+                      : 'border-transparent text-[#DFECF4] hover:bg-white/10 hover:text-white'
                   }`}
                 >
                   <Play className="h-3 w-3" />
@@ -1165,7 +1165,7 @@ export function LessonWorkspace({
               </div>
 
               {result && (
-                <span className="font-mono text-[11px] text-text-muted">
+                <span className="font-mono text-[11px] text-[#E3EFF6]">
                   {result.runner} · {result.durationMs}ms
                 </span>
               )}
@@ -1175,7 +1175,7 @@ export function LessonWorkspace({
               {bottomTab === 'console' ? (
                 <div className="space-y-3">
                   {isHtmlPreview && (
-                    <div className="overflow-hidden rounded-lg border border-border-subtle bg-white">
+                    <div className="overflow-hidden rounded-lg border border-white/30 bg-white">
                       <iframe
                         title="Sandboxed HTML Preview"
                         sandbox=""
@@ -1186,25 +1186,26 @@ export function LessonWorkspace({
                   )}
 
                   {!result ? (
-                    <p className="font-mono text-xs text-[#94A3B8]">
-                      Click <span className="text-[#93C5FD]">Run Code</span> to execute your
-                      solution or <span className="text-[#4ADE80]">Submit Code</span> to evaluate
+                    <p className="font-mono text-xs text-[#E8F2F8]">
+                      $ Click <span className="font-semibold text-[#FFE0DD]">Run Code</span> to
+                      execute your solution or{' '}
+                      <span className="font-semibold text-[#CFF5D8]">Submit Code</span> to evaluate
                       test cases and record XP.
                     </p>
                   ) : (
                     <>
                       {result.stdout && (
                         <div className="space-y-2">
-                          <pre className="whitespace-pre-wrap rounded-lg border border-white/10 bg-[#0F1714] p-3 font-mono text-xs text-[#4ADE80]">
+                          <pre className="whitespace-pre-wrap rounded-lg border border-white/25 bg-[#628094] p-3 font-mono text-xs text-[#F5FAF8]">
                             {result.stdout}
                           </pre>
                           {testCases[0]?.expected_output &&
                             testCases[0].test_type === 'stdout_exact' && (
-                              <div className="rounded-lg border border-white/10 bg-[#0F1714] px-3 py-2 text-[11px] text-[#CBD5E1]">
-                                <span className="font-semibold text-[#94A3B8]">
+                              <div className="rounded-lg border border-white/25 bg-[#628094] px-3 py-2 text-[11px] text-[#E9F2F7]">
+                                <span className="font-semibold text-[#DCEAF2]">
                                   Expected Exercise Output:{' '}
                                 </span>
-                                <code className="font-mono text-[#7DD3FC]">
+                                <code className="font-mono text-[#CFF5D8]">
                                   {testCases[0].expected_output}
                                 </code>
                               </div>
@@ -1212,15 +1213,15 @@ export function LessonWorkspace({
                         </div>
                       )}
                       {result.stderr && (
-                        <pre className="whitespace-pre-wrap rounded-lg border border-rose-500/35 bg-[#1F1215] p-3 font-mono text-xs text-[#FCA5A5]">
+                        <pre className="whitespace-pre-wrap rounded-lg border border-[#F2B8B5]/60 bg-[#7A4E52] p-3 font-mono text-xs text-[#FFE9E7]">
                           {result.stderr}
                         </pre>
                       )}
                       {result.sqlRows && result.sqlRows.length > 0 && (
-                        <div className="overflow-x-auto rounded-lg border border-white/10 bg-[#0F1714] p-2">
+                        <div className="overflow-x-auto rounded-lg border border-white/25 bg-[#628094] p-2">
                           <table className="w-full text-left font-mono text-xs">
                             <thead>
-                              <tr className="border-b border-white/10 text-[#93C5FD]">
+                              <tr className="border-b border-white/25 text-[#FFFFFF]">
                                 {result.sqlRows[0].columns.map((col) => (
                                   <th key={col} className="px-2 py-1">
                                     {col}
@@ -1230,9 +1231,9 @@ export function LessonWorkspace({
                             </thead>
                             <tbody>
                               {result.sqlRows[0].values.slice(0, 12).map((row, rIdx) => (
-                                <tr key={rIdx} className="border-b border-white/10">
+                                <tr key={rIdx} className="border-b border-white/15">
                                   {row.map((val, cIdx) => (
-                                    <td key={cIdx} className="px-2 py-1 text-[#CBD5E1]">
+                                    <td key={cIdx} className="px-2 py-1 text-[#EEF5F9]">
                                       {String(val)}
                                     </td>
                                   ))}
@@ -1243,7 +1244,7 @@ export function LessonWorkspace({
                         </div>
                       )}
                       {!result.stdout && !result.stderr && !isHtmlPreview && (
-                        <p className="font-mono text-xs text-[#94A3B8]">
+                        <p className="font-mono text-xs text-[#E8F2F8]">
                           (Program finished with no stdout output)
                         </p>
                       )}
@@ -1260,37 +1261,37 @@ export function LessonWorkspace({
                         className={`rounded-lg border px-3 py-2 text-xs ${
                           tr
                             ? tr.passed
-                              ? 'border-[#287D46]/50 bg-[#14261D]'
-                              : 'border-rose-500/40 bg-[#241316]'
-                            : 'border-white/10 bg-[#0F1714]'
+                              ? 'border-[#B8E6C6]/60 bg-[#4E7A67]'
+                              : 'border-[#F2B8B5]/60 bg-[#7A4E52]'
+                            : 'border-white/25 bg-[#628094]'
                         }`}
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <span className="font-medium text-[#E2E8F0]">{tc.label}</span>
+                          <span className="font-medium text-white">{tc.label}</span>
                           {tr ? (
                             tr.passed ? (
-                              <span className="inline-flex items-center gap-1 font-semibold text-[#4ADE80]">
+                              <span className="inline-flex items-center gap-1 font-semibold text-[#D6FFE1]">
                                 <CheckCircle2 className="h-3.5 w-3.5" /> Passed
                               </span>
                             ) : (
-                              <span className="inline-flex items-center gap-1 font-semibold text-[#FCA5A5]">
+                              <span className="inline-flex items-center gap-1 font-semibold text-[#FFE0DD]">
                                 <XCircle className="h-3.5 w-3.5" /> Failed
                               </span>
                             )
                           ) : (
-                            <span className="text-[11px] text-[#94A3B8]">Pending</span>
+                            <span className="text-[11px] text-[#E3EFF6]">Pending</span>
                           )}
                         </div>
                         {tr && !tr.passed && (
-                          <div className="mt-1.5 space-y-0.5 font-mono text-[11px] text-[#CBD5E1]">
+                          <div className="mt-1.5 space-y-0.5 font-mono text-[11px] text-[#F5ECEB]">
                             {tr.expected && (
                               <p>
-                                <span className="text-[#94A3B8]">Expected:</span> {tr.expected}
+                                <span className="text-[#E3D1CF]">Expected:</span> {tr.expected}
                               </p>
                             )}
                             {tr.actual && (
                               <p>
-                                <span className="text-[#94A3B8]">Actual:</span> {tr.actual}
+                                <span className="text-[#E3D1CF]">Actual:</span> {tr.actual}
                               </p>
                             )}
                           </div>
@@ -1310,12 +1311,14 @@ export function LessonWorkspace({
                   />
                 </div>
               ) : (
-                <CodeVisualizerPane
-                  language={lesson.exercise.language}
-                  code={code}
-                  execResult={result}
-                  onSelectLine={setHighlightedLine}
-                />
+                <div className="rounded-lg bg-[#FAF9F7] p-2 text-[#1E293B]">
+                  <CodeVisualizerPane
+                    language={lesson.exercise.language}
+                    code={code}
+                    execResult={result}
+                    onSelectLine={setHighlightedLine}
+                  />
+                </div>
               )}
             </div>
           </div>

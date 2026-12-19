@@ -141,15 +141,15 @@ export function TerminalVisualizerPanel({
         : 'Runtime Error';
 
   return (
-    <div className="flex h-full min-h-0 flex-col gap-2.5 text-[#E2E8F0]">
+    <div className="flex h-full min-h-0 flex-col gap-2.5 text-[#F4F8FB]">
       {/* Controls Bar */}
-      <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 rounded-lg border border-white/10 bg-[#0F1714] px-3 py-2">
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 rounded-lg border border-white/25 bg-[#628094] px-3 py-2">
         <div className="flex flex-wrap items-center gap-1.5">
           <button
             type="button"
             onClick={() => void runTrace()}
             disabled={loading}
-            className="inline-flex items-center gap-1.5 rounded-md bg-[#123B2A] px-2.5 py-1 text-xs font-semibold text-white transition hover:bg-[#1A513A] disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#F2B8B5] px-3 py-1 text-xs font-semibold text-[#2B1918] transition hover:bg-[#EAA4A0] disabled:opacity-50"
           >
             {loading ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -168,7 +168,7 @@ export function TerminalVisualizerPanel({
             disabled={loading || totalSteps === 0 || safeIndex === 0}
             aria-label="Step backward"
             title="Step Backward"
-            className="inline-flex items-center gap-1 rounded-md border border-white/15 bg-white/5 px-2 py-1 text-xs text-[#E2E8F0] transition hover:bg-white/10 disabled:opacity-35"
+            className="inline-flex items-center gap-1 rounded-md border border-white/25 bg-white/10 px-2 py-1 text-xs text-white transition hover:bg-white/20 disabled:opacity-35"
           >
             <ChevronLeft className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">Back</span>
@@ -182,7 +182,7 @@ export function TerminalVisualizerPanel({
             }}
             disabled={loading || totalSteps === 0}
             aria-label={playing ? 'Pause visualization' : 'Play visualization'}
-            className="inline-flex items-center gap-1 rounded-md border border-white/15 bg-white/5 px-2.5 py-1 text-xs font-medium text-[#4ADE80] transition hover:bg-white/10 disabled:opacity-35"
+            className="inline-flex items-center gap-1 rounded-md border border-white/25 bg-white/15 px-2.5 py-1 text-xs font-medium text-[#D6FFE1] transition hover:bg-white/25 disabled:opacity-35"
           >
             {playing ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5 fill-current" />}
             <span>{playing ? 'Pause' : 'Play'}</span>
@@ -197,7 +197,7 @@ export function TerminalVisualizerPanel({
             disabled={loading || totalSteps === 0 || safeIndex >= totalSteps - 1}
             aria-label="Step forward"
             title="Step Forward"
-            className="inline-flex items-center gap-1 rounded-md border border-white/15 bg-white/5 px-2 py-1 text-xs text-[#E2E8F0] transition hover:bg-white/10 disabled:opacity-35"
+            className="inline-flex items-center gap-1 rounded-md border border-white/25 bg-white/10 px-2 py-1 text-xs text-white transition hover:bg-white/20 disabled:opacity-35"
           >
             <span className="hidden sm:inline">Next</span>
             <ChevronRight className="h-3.5 w-3.5" />
@@ -212,14 +212,14 @@ export function TerminalVisualizerPanel({
             disabled={loading || totalSteps === 0 || safeIndex === 0}
             aria-label="Restart visualization"
             title="Restart"
-            className="inline-flex items-center gap-1 rounded-md border border-white/15 bg-white/5 px-2 py-1 text-xs text-[#CBD5E1] transition hover:bg-white/10 disabled:opacity-35"
+            className="inline-flex items-center gap-1 rounded-md border border-white/25 bg-white/10 px-2 py-1 text-xs text-[#E9F2F7] transition hover:bg-white/20 disabled:opacity-35"
           >
             <RotateCcw className="h-3 w-3" />
           </button>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center gap-1 rounded-md border border-white/10 bg-[#131C18] p-0.5 text-[10px]">
+          <div className="flex items-center gap-1 rounded-md border border-white/20 bg-[#567387] p-0.5 text-[10px]">
             {SPEED_OPTIONS.map((opt) => (
               <button
                 key={opt.label}
@@ -227,8 +227,8 @@ export function TerminalVisualizerPanel({
                 onClick={() => setSpeedMs(opt.ms)}
                 className={`rounded px-1.5 py-0.5 font-mono transition ${
                   speedMs === opt.ms
-                    ? 'bg-[#285640] text-white'
-                    : 'text-[#94A3B8] hover:text-white'
+                    ? 'bg-[#F2B8B5] font-semibold text-[#2B1918]'
+                    : 'text-[#DFECF4] hover:text-white'
                 }`}
               >
                 {opt.label}
@@ -237,13 +237,13 @@ export function TerminalVisualizerPanel({
           </div>
 
           {totalSteps > 0 && (
-            <span className="font-mono text-[11px] font-semibold text-[#4ADE80]">
+            <span className="font-mono text-[11px] font-semibold text-[#D6FFE1]">
               Step {safeIndex + 1} of {totalSteps}
             </span>
           )}
 
           {trace?.runner && (
-            <span className="hidden rounded border border-white/10 bg-white/5 px-1.5 py-0.5 font-mono text-[10px] text-[#94A3B8] md:inline">
+            <span className="hidden rounded border border-white/20 bg-white/10 px-1.5 py-0.5 font-mono text-[10px] text-[#E9F2F7] md:inline">
               {trace.runner}
             </span>
           )}
@@ -257,7 +257,7 @@ export function TerminalVisualizerPanel({
             }}
             aria-label="Close visualization"
             title="Close Visualization"
-            className="inline-flex items-center gap-1 rounded-md border border-white/15 bg-white/5 px-2 py-1 text-[11px] text-[#CBD5E1] transition hover:bg-white/10 hover:text-white"
+            className="inline-flex items-center gap-1 rounded-md border border-white/25 bg-white/10 px-2 py-1 text-[11px] text-white transition hover:bg-white/20"
           >
             <X className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">Close</span>
@@ -267,9 +267,9 @@ export function TerminalVisualizerPanel({
 
       {/* Progress bar */}
       {totalSteps > 0 && (
-        <div className="h-1 w-full shrink-0 overflow-hidden rounded-full bg-white/10">
+        <div className="h-1 w-full shrink-0 overflow-hidden rounded-full bg-white/20">
           <div
-            className="h-full bg-[#4ADE80] transition-all duration-200"
+            className="h-full bg-[#F2B8B5] transition-all duration-200"
             style={{ width: `${progressPct}%` }}
           />
         </div>
@@ -279,16 +279,16 @@ export function TerminalVisualizerPanel({
       {isStale && (
         <div
           role="status"
-          className="flex shrink-0 flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-500/35 bg-amber-500/10 px-3 py-1.5 text-[11px] text-amber-200"
+          className="flex shrink-0 flex-wrap items-center justify-between gap-2 rounded-lg border border-[#F5D2A3]/60 bg-[#8A6D46]/80 px-3 py-1.5 text-[11px] text-[#FFF5E6]"
         >
           <span className="inline-flex items-center gap-1.5">
-            <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-amber-400" />
+            <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-[#FFE2B8]" />
             Trace outdated — editor code or language changed after this snapshot was generated.
           </span>
           <button
             type="button"
             onClick={() => void runTrace()}
-            className="rounded bg-amber-500/20 px-2 py-0.5 font-semibold text-amber-100 hover:bg-amber-500/30"
+            className="rounded bg-white/20 px-2 py-0.5 font-semibold text-white hover:bg-white/30"
           >
             Regenerate Trace
           </button>
@@ -297,15 +297,15 @@ export function TerminalVisualizerPanel({
 
       {/* Limitation / truncation notice */}
       {trace?.notice && !hasError && (
-        <div className="shrink-0 rounded-lg border border-white/10 bg-[#0F1714] px-3 py-1.5 text-[11px] text-[#94A3B8]">
+        <div className="shrink-0 rounded-lg border border-white/20 bg-[#628094] px-3 py-1.5 text-[11px] text-[#E9F2F7]">
           {trace.notice}
         </div>
       )}
 
       {/* Main Content */}
       {loading ? (
-        <div className="flex flex-1 flex-col items-center justify-center gap-2 rounded-lg border border-white/10 bg-[#0F1714] p-6 text-center text-xs text-[#94A3B8]">
-          <Loader2 className="h-5 w-5 animate-spin text-[#4ADE80]" />
+        <div className="flex flex-1 flex-col items-center justify-center gap-2 rounded-lg border border-white/25 bg-[#628094] p-6 text-center text-xs text-[#E9F2F7]">
+          <Loader2 className="h-5 w-5 animate-spin text-[#F2B8B5]" />
           <p>
             {language === 'python'
               ? 'Running Python sys.settrace inside Pyodide WebAssembly Worker...'
@@ -313,28 +313,28 @@ export function TerminalVisualizerPanel({
           </p>
         </div>
       ) : !trace ? (
-        <div className="flex flex-1 items-center justify-center rounded-lg border border-white/10 bg-[#0F1714] p-6 text-xs text-[#94A3B8]">
-          Click <strong className="mx-1 text-[#4ADE80]">Start Visualization</strong> to trace your
+        <div className="flex flex-1 items-center justify-center rounded-lg border border-white/25 bg-[#628094] p-6 text-xs text-[#E9F2F7]">
+          Click <strong className="mx-1 text-[#FFE0DD]">Start Visualization</strong> to trace your
           program step by step.
         </div>
       ) : totalSteps === 0 && hasError ? (
-        <div className="flex-1 overflow-auto rounded-lg border border-amber-500/30 bg-[#1B1812] p-4">
-          <div className="mb-1.5 flex items-center gap-2 text-xs font-semibold text-amber-300">
+        <div className="flex-1 overflow-auto rounded-lg border border-[#F2B8B5]/60 bg-[#7A4E52] p-4">
+          <div className="mb-1.5 flex items-center gap-2 text-xs font-semibold text-[#FFE0DD]">
             <AlertTriangle className="h-4 w-4 shrink-0" />
             <span>{errorHeading}</span>
           </div>
-          <pre className="whitespace-pre-wrap font-mono text-xs leading-6 text-[#FDE68A]">
+          <pre className="whitespace-pre-wrap font-mono text-xs leading-6 text-[#FFF0EE]">
             {trace.stderr}
           </pre>
         </div>
       ) : (
         <div className="grid min-h-0 flex-1 grid-cols-1 gap-2.5 overflow-auto lg:grid-cols-12 lg:overflow-hidden">
           {/* LEFT: Synchronized Source Code */}
-          <div className="flex min-h-[160px] flex-col overflow-hidden rounded-lg border border-white/10 bg-[#0F1714] lg:col-span-5 lg:min-h-0">
-            <div className="flex shrink-0 items-center justify-between border-b border-white/10 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#94A3B8]">
+          <div className="flex min-h-[160px] flex-col overflow-hidden rounded-lg border border-[#B2C5D2] bg-[#FAF9F7] text-[#1F2D3A] lg:col-span-5 lg:min-h-0">
+            <div className="flex shrink-0 items-center justify-between border-b border-[#C6D5E0] bg-[#E3ECF2] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#3A5366]">
               <span>Source Trace ({tracedLang.toUpperCase()})</span>
               {currentStep && currentStep.line > 0 && (
-                <span className="font-mono text-[#4ADE80]">Line {currentStep.line}</span>
+                <span className="font-mono text-[#A84E48]">Line {currentStep.line}</span>
               )}
             </div>
             <div className="min-h-0 flex-1 overflow-auto py-1.5 font-mono text-[11px] leading-5">
@@ -347,14 +347,14 @@ export function TerminalVisualizerPanel({
                     ref={isActive ? activeLineRef : undefined}
                     className={`flex items-start gap-2 px-2.5 py-0.5 transition-colors ${
                       isActive
-                        ? 'border-l-2 border-[#4ADE80] bg-[#1E3B2E] text-white'
-                        : 'border-l-2 border-transparent text-[#94A3B8]'
+                        ? 'border-l-2 border-[#D9827C] bg-[#F9E3E1] font-medium text-[#1F2D3A]'
+                        : 'border-l-2 border-transparent text-[#4B6172]'
                     }`}
                   >
                     <span className="w-6 shrink-0 select-none text-right text-[10px] opacity-60">
                       {lineNum}
                     </span>
-                    <span className="w-3 shrink-0 select-none text-[#4ADE80]">
+                    <span className="w-3 shrink-0 select-none text-[#C96C66]">
                       {isActive ? '▸' : ''}
                     </span>
                     <code className="whitespace-pre">{lineText || ' '}</code>
@@ -368,37 +368,37 @@ export function TerminalVisualizerPanel({
           <div className="flex min-h-0 flex-col gap-2.5 overflow-auto pr-0.5 lg:col-span-7">
             {/* Step Explanation */}
             {currentStep && (
-              <div className="shrink-0 rounded-lg border border-white/10 bg-[#0F1714] px-3 py-2">
+              <div className="shrink-0 rounded-lg border border-white/25 bg-[#628094] px-3 py-2">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-semibold text-[#4ADE80]">
+                  <span className="text-[11px] font-semibold text-[#FFFFFF]">
                     {currentStep.label}
                   </span>
                   <span
                     className={`rounded px-1.5 py-0.5 text-[10px] font-medium uppercase ${
                       currentStep.status === 'error'
-                        ? 'bg-rose-500/20 text-rose-300'
+                        ? 'bg-[#8C4E52] text-[#FFE0DD]'
                         : currentStep.status === 'completed'
-                          ? 'bg-emerald-500/20 text-emerald-300'
-                          : 'bg-white/10 text-[#CBD5E1]'
+                          ? 'bg-[#467A62] text-[#DCFFE6]'
+                          : 'bg-white/15 text-[#F0F6FA]'
                     }`}
                   >
                     {currentStep.status ?? 'running'}
                   </span>
                 </div>
-                <p className="mt-1 text-xs leading-5 text-[#CBD5E1]">{currentStep.explanation}</p>
+                <p className="mt-1 text-xs leading-5 text-[#EDF4F8]">{currentStep.explanation}</p>
               </div>
             )}
 
             {/* Live Variable Inspector */}
-            <div className="shrink-0 overflow-hidden rounded-lg border border-white/10 bg-[#0F1714]">
-              <div className="border-b border-white/10 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#94A3B8]">
+            <div className="shrink-0 overflow-hidden rounded-lg border border-white/25 bg-[#628094]">
+              <div className="border-b border-white/20 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#E3EFF6]">
                 Live Variable Inspector
               </div>
               {currentStep && currentStep.variables.length > 0 ? (
                 <div className="overflow-x-auto">
                   <table className="w-full text-left font-mono text-[11px]">
                     <thead>
-                      <tr className="border-b border-white/10 text-[#94A3B8]">
+                      <tr className="border-b border-white/20 text-[#DCEAF2]">
                         <th className="px-3 py-1 font-medium">Variable</th>
                         <th className="px-3 py-1 font-medium">Current value</th>
                         <th className="px-3 py-1 font-medium">Type</th>
@@ -408,32 +408,32 @@ export function TerminalVisualizerPanel({
                       {currentStep.variables.map((v) => (
                         <tr
                           key={v.name}
-                          className={`border-b border-white/5 last:border-b-0 ${
-                            v.changed ? 'bg-[#193327]' : ''
+                          className={`border-b border-white/10 last:border-b-0 ${
+                            v.changed ? 'bg-[#4B7566]' : ''
                           }`}
                         >
-                          <td className="px-3 py-1 text-[#7DD3FC]">{v.name}</td>
-                          <td className="px-3 py-1 text-[#E2E8F0]">
+                          <td className="px-3 py-1 text-[#FFF3F2]">{v.name}</td>
+                          <td className="px-3 py-1 text-white">
                             {v.changed && v.previousValue !== undefined ? (
                               <span>
-                                <span className="text-[#94A3B8] line-through">
+                                <span className="text-[#D4E3EC] line-through">
                                   {v.previousValue}
                                 </span>
-                                <span className="mx-1 text-[#4ADE80]">→</span>
-                                <span className="font-semibold text-[#4ADE80]">{v.value}</span>
+                                <span className="mx-1 text-[#CFF5D8]">→</span>
+                                <span className="font-semibold text-[#D6FFE1]">{v.value}</span>
                               </span>
                             ) : (
                               <span>{v.value}</span>
                             )}
                           </td>
-                          <td className="px-3 py-1 text-[#94A3B8]">{v.type}</td>
+                          <td className="px-3 py-1 text-[#DCEAF2]">{v.type}</td>
                         </tr>
                       ))}
                     </tbody>
                   </table>
                 </div>
               ) : (
-                <p className="px-3 py-2 text-[11px] text-[#94A3B8]">
+                <p className="px-3 py-2 text-[11px] text-[#E3EFF6]">
                   No variables in scope at this step yet.
                 </p>
               )}
@@ -441,11 +441,11 @@ export function TerminalVisualizerPanel({
 
             {/* Conditional Array / List Visualization */}
             {hasArray && currentStep?.highlightArray && (
-              <div className="shrink-0 rounded-lg border border-white/10 bg-[#0F1714] p-2.5">
-                <div className="mb-2 flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider text-[#94A3B8]">
+              <div className="shrink-0 rounded-lg border border-white/25 bg-[#628094] p-2.5">
+                <div className="mb-2 flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider text-[#E3EFF6]">
                   <span>Array / List: {currentStep.highlightArray.name}</span>
                   {currentStep.highlightArray.activeIndex !== undefined && (
-                    <span className="font-mono text-[#4ADE80]">
+                    <span className="font-mono text-[#D6FFE1]">
                       index [{currentStep.highlightArray.activeIndex}]
                     </span>
                   )}
@@ -458,12 +458,12 @@ export function TerminalVisualizerPanel({
                         key={idx}
                         className={`flex min-w-[44px] flex-col items-center rounded-md border px-2 py-1 font-mono text-xs transition ${
                           active
-                            ? 'border-[#4ADE80] bg-[#1E3B2E] text-white'
-                            : 'border-white/15 bg-[#131C18] text-[#CBD5E1]'
+                            ? 'border-[#F2B8B5] bg-[#466478] text-white'
+                            : 'border-white/25 bg-[#587589] text-[#EDF4F8]'
                         }`}
                       >
                         <span className="font-semibold">{String(item)}</span>
-                        <span className="text-[9px] text-[#94A3B8]">[{idx}]</span>
+                        <span className="text-[9px] text-[#D8E7F0]">[{idx}]</span>
                       </div>
                     );
                   })}
@@ -473,8 +473,8 @@ export function TerminalVisualizerPanel({
 
             {/* Conditional Call Stack */}
             {hasCallStack && currentStep?.callStack && (
-              <div className="shrink-0 rounded-lg border border-white/10 bg-[#0F1714] p-2.5">
-                <div className="mb-1.5 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#94A3B8]">
+              <div className="shrink-0 rounded-lg border border-white/25 bg-[#628094] p-2.5">
+                <div className="mb-1.5 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#E3EFF6]">
                   <Layers className="h-3 w-3" />
                   <span>Call Stack</span>
                 </div>
@@ -484,15 +484,15 @@ export function TerminalVisualizerPanel({
                       key={`${frame.fnName}-${idx}`}
                       className={`flex flex-wrap items-center justify-between gap-2 rounded border px-2.5 py-1 font-mono text-[11px] ${
                         frame.active
-                          ? 'border-[#4ADE80]/60 bg-[#1A3328] text-white'
-                          : 'border-white/10 bg-[#131C18] text-[#CBD5E1]'
+                          ? 'border-[#F2B8B5] bg-[#466478] text-white'
+                          : 'border-white/20 bg-[#587589] text-[#EDF4F8]'
                       }`}
                     >
                       <span>
                         {frame.fnName}({frame.args})
                       </span>
                       {frame.returnValue !== undefined && (
-                        <span className="text-[10px] text-[#4ADE80]">
+                        <span className="text-[10px] text-[#D6FFE1]">
                           returns {frame.returnValue}
                         </span>
                       )}
@@ -504,10 +504,10 @@ export function TerminalVisualizerPanel({
 
             {/* Conditional Conceptual Memory (C pointers) */}
             {hasMemory && currentStep?.memory && (
-              <div className="shrink-0 rounded-lg border border-white/10 bg-[#0F1714] p-2.5">
-                <div className="mb-1.5 flex flex-wrap items-center justify-between gap-1 text-[10px] font-semibold uppercase tracking-wider text-[#94A3B8]">
+              <div className="shrink-0 rounded-lg border border-white/25 bg-[#628094] p-2.5">
+                <div className="mb-1.5 flex flex-wrap items-center justify-between gap-1 text-[10px] font-semibold uppercase tracking-wider text-[#E3EFF6]">
                   <span>Conceptual Memory View</span>
-                  <span className="text-[9px] font-normal normal-case text-amber-300">
+                  <span className="text-[9px] font-normal normal-case text-[#FFE2B8]">
                     Illustrative addresses only (not physical RAM)
                   </span>
                 </div>
@@ -517,15 +517,15 @@ export function TerminalVisualizerPanel({
                       key={`${cell.address}-${cell.label}`}
                       className={`rounded-md border px-2.5 py-1.5 font-mono text-[11px] ${
                         cell.highlight
-                          ? 'border-[#4ADE80] bg-[#1E3B2E] text-white'
-                          : 'border-white/15 bg-[#131C18] text-[#CBD5E1]'
+                          ? 'border-[#F2B8B5] bg-[#466478] text-white'
+                          : 'border-white/25 bg-[#587589] text-[#EDF4F8]'
                       }`}
                     >
-                      <div className="text-[9px] text-[#94A3B8]">{cell.address}</div>
-                      <div className="font-semibold text-[#7DD3FC]">{cell.label}</div>
-                      <div className="text-[#E2E8F0]">{cell.value}</div>
+                      <div className="text-[9px] text-[#D8E7F0]">{cell.address}</div>
+                      <div className="font-semibold text-[#FFF0EE]">{cell.label}</div>
+                      <div className="text-white">{cell.value}</div>
                       {cell.pointsTo && (
-                        <div className="text-[9px] text-[#4ADE80]">→ {cell.pointsTo}</div>
+                        <div className="text-[9px] text-[#D6FFE1]">→ {cell.pointsTo}</div>
                       )}
                     </div>
                   ))}
@@ -534,18 +534,18 @@ export function TerminalVisualizerPanel({
             )}
 
             {/* Separate Program Output / Error Panel */}
-            <div className="shrink-0 rounded-lg border border-white/10 bg-[#0F1714] p-2.5">
-              <div className="mb-1 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#94A3B8]">
-                <Terminal className="h-3 w-3 text-[#4ADE80]" />
+            <div className="shrink-0 rounded-lg border border-white/25 bg-[#628094] p-2.5">
+              <div className="mb-1 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#E3EFF6]">
+                <Terminal className="h-3 w-3 text-[#D6FFE1]" />
                 <span>Program Output</span>
               </div>
-              <pre className="whitespace-pre-wrap font-mono text-xs leading-5 text-[#4ADE80]">
+              <pre className="whitespace-pre-wrap font-mono text-xs leading-5 text-[#F5FAF8]">
                 {currentStep?.output ? currentStep.output : '(No output printed yet at this step)'}
               </pre>
               {hasError && (
-                <div className="mt-2 rounded border border-rose-500/35 bg-[#1F1215] px-2.5 py-1.5">
-                  <div className="text-[10px] font-semibold text-rose-300">{errorHeading}</div>
-                  <pre className="mt-0.5 whitespace-pre-wrap font-mono text-[11px] text-[#FCA5A5]">
+                <div className="mt-2 rounded border border-[#F2B8B5]/60 bg-[#7A4E52] px-2.5 py-1.5">
+                  <div className="text-[10px] font-semibold text-[#FFE0DD]">{errorHeading}</div>
+                  <pre className="mt-0.5 whitespace-pre-wrap font-mono text-[11px] text-[#FFF0EE]">
                     {trace.stderr}
                   </pre>
                 </div>
