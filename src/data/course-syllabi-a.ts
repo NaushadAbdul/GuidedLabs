@@ -226,7 +226,7 @@ export const COURSE_SYLLABI_A: Record<string, CourseSyllabusSupplement> = {
           starter_code:
             '<style>\n  .grid { display: block; gap: 12px; }\n</style>\n<section class="grid">\n  <article>C</article>\n</section>\n',
           solution_code:
-            '<style>\n  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }\n  article { padding: 12px; border: 1px solid #dce4de; border-radius: 8px; }\n</style>\n<section class="grid">\n  <article>C</article>\n  <article>Python</article>\n</section>\n',
+            '<style>\n  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }\n  article { padding: 12px; border: 1px solid #DBE3E9; border-radius: 8px; }\n</style>\n<section class="grid">\n  <article>C</article>\n  <article>Python</article>\n</section>\n',
           solution_explanation: 'Applies `display: grid` with two `<article>` cards.',
           hints: ['Change `display: block;` to `display: grid;` and add the second `<article>`.'],
           xp_reward: 50,
@@ -1416,7 +1416,7 @@ export const COURSE_SYLLABI_A: Record<string, CourseSyllabusSupplement> = {
           language: 'html',
           starter_code: '<div id="xp-card">\n  <span>Level 1</span>\n</div>\n',
           solution_code:
-            '<div id="xp-card" style="padding:12px;border:1px solid #dce4de;border-radius:8px">\n  <strong>Level 1</strong>\n  <button type="button">Earn XP</button>\n</div>\n',
+            '<div id="xp-card" style="padding:12px;border:1px solid #DBE3E9;border-radius:8px">\n  <strong>Level 1</strong>\n  <button type="button">Earn XP</button>\n</div>\n',
           solution_explanation: 'Renders accessible component markup with status and button.',
           hints: ['Add `<button type="button">Earn XP</button>`.'],
           xp_reward: 55,

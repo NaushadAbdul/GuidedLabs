@@ -28,14 +28,14 @@ export function AcademyLogo({
         <div className="flex flex-col leading-tight">
           <span
             className={`font-display text-base font-bold tracking-tight sm:text-lg ${
-              inverted ? 'text-white' : 'text-[#123B2A]'
+              inverted ? 'text-white' : 'text-[#2D6BA3]'
             }`}
           >
             Amrita Sai
           </span>
           <span
             className={`text-[11px] font-semibold uppercase tracking-wider ${
-              inverted ? 'text-[#EAF2EC]/80' : 'text-[#5D6B63]'
+              inverted ? 'text-[#DBE3E9]/80' : 'text-[#4F606E]'
             }`}
           >
             GUIDED LABS
@@ -65,7 +65,7 @@ export function StudentPixelAvatar({
         height: size,
         backgroundColor: preset.color,
       }}
-      className="relative inline-flex shrink-0 items-center justify-center rounded-lg border border-[#DCE4DE] font-mono font-bold text-white"
+      className="relative inline-flex shrink-0 items-center justify-center rounded-lg border border-[#DBE3E9] font-mono font-bold text-white"
       aria-label={`${name} avatar`}
     >
       <span style={{ fontSize: Math.max(13, Math.round(size * 0.42)) }}>{initial}</span>

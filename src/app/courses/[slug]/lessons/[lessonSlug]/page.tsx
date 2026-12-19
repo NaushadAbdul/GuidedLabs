@@ -104,7 +104,7 @@ export default async function LessonPage({
               {prevMod && (
                 <Link
                   href={`/courses/${slug}/exams/${prevMod.slug}`}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#123B2A] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#0D2E21]"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#2D6BA3] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#215382]"
                 >
                   <Lock className="h-3.5 w-3.5" /> Write Previous Module Exam
                 </Link>

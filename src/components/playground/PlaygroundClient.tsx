@@ -412,7 +412,7 @@ export function PlaygroundClient({
                 onClick={() => handleLanguageChange(spec.id)}
                 className={`rounded-lg border px-2.5 py-1 text-xs font-semibold transition ${
                   language === spec.id
-                    ? 'border-[#123B2A] bg-[#123B2A] text-white'
+                    ? 'border-[#2D6BA3] bg-[#2D6BA3] text-white'
                     : 'border-border-subtle bg-bg-primary text-text-primary hover:bg-bg-elevated'
                 }`}
               >
@@ -431,7 +431,7 @@ export function PlaygroundClient({
             aria-pressed={showFlowchart}
             className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition ${
               showFlowchart
-                ? 'border-[#123B2A] bg-[#123B2A] text-white'
+                ? 'border-[#2D6BA3] bg-[#2D6BA3] text-white'
                 : 'border-border-subtle bg-bg-elevated text-text-secondary hover:text-text-primary'
             }`}
           >

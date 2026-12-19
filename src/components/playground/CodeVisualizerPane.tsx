@@ -317,7 +317,7 @@ export function CodeVisualizerPane({
               type="button"
               onClick={() => setAutoPlay((v) => !v)}
               disabled={model.steps.length <= 1}
-              className="inline-flex items-center gap-1 rounded-lg bg-[#123B2A] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-[#1B4D38] disabled:opacity-40"
+              className="inline-flex items-center gap-1 rounded-lg bg-[#2D6BA3] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-[#1B4D38] disabled:opacity-40"
             >
               {autoPlay ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3 fill-current" />}
               <span>{autoPlay ? 'Pause' : 'Walkthrough'}</span>
@@ -435,7 +435,7 @@ export function CodeVisualizerPane({
 
         {/* Pinned Plain-English Explanation for Selected Node */}
         {activeStep && (
-          <div className="mt-2.5 rounded-lg border border-[#4ADE80]/30 bg-[#123B2A]/40 px-3 py-2 text-xs">
+          <div className="mt-2.5 rounded-lg border border-[#4ADE80]/30 bg-[#2D6BA3]/40 px-3 py-2 text-xs">
             <div className="flex items-center justify-between gap-2">
               <span className="font-semibold text-[#4ADE80]">
                 Step {activeIdx + 1}/{model.steps.length} • {NODE_COLORS[activeStep.kind].badge}
@@ -480,7 +480,7 @@ export function CodeVisualizerPane({
           className={`rounded-xl border p-3 text-xs ${
             execResult.stderr
               ? 'border-rose-500/35 bg-[#1F1215] text-[#FCA5A5]'
-              : 'border-[#287D46]/45 bg-[#14261D] text-[#4ADE80]'
+              : 'border-[#2D6BA3]/45 bg-[#14261D] text-[#4ADE80]'
           }`}
         >
           <p className="font-semibold">

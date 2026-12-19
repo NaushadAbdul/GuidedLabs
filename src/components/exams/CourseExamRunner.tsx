@@ -107,11 +107,11 @@ export function CourseExamRunner({
             <ArrowLeft className="h-3.5 w-3.5" /> Back to {courseTitle}
           </Link>
           <div className="mt-4 flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#EAF2EC] text-[#123B2A] dark:bg-emerald-500/15 dark:text-[#4ADE80]">
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#DBE3E9] text-[#2D6BA3] dark:bg-emerald-500/15 dark:text-[#4ADE80]">
               {isGrandTest ? <Award className="h-6 w-6" /> : <ShieldCheck className="h-6 w-6" />}
             </div>
             <div>
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-[#123B2A] dark:text-[#4ADE80]">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-[#2D6BA3] dark:text-[#4ADE80]">
                 {isGrandTest ? 'Final Course Grand Test' : 'Module Completion Exam'}
               </span>
               <h1 className="font-display text-2xl font-bold text-text-primary">{examTitle}</h1>
@@ -128,7 +128,7 @@ export function CourseExamRunner({
           </div>
           <div className="rounded-xl border border-border-subtle bg-bg-primary p-3">
             <p className="text-[11px] text-text-muted">Pass Score</p>
-            <p className="mt-0.5 font-mono text-lg font-bold text-[#123B2A] dark:text-[#4ADE80]">
+            <p className="mt-0.5 font-mono text-lg font-bold text-[#2D6BA3] dark:text-[#4ADE80]">
               {passingScore}%
             </p>
           </div>
@@ -141,7 +141,7 @@ export function CourseExamRunner({
         </div>
 
         {alreadyPassed && (
-          <div className="flex items-center gap-2 rounded-lg border border-[#287D46]/35 bg-[#EAF2EC] p-3 text-xs font-medium text-[#123B2A] dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300">
+          <div className="flex items-center gap-2 rounded-lg border border-[#2D6BA3]/35 bg-[#DBE3E9] p-3 text-xs font-medium text-[#2D6BA3] dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300">
             <CheckCircle2 className="h-4 w-4 shrink-0" />
             <span>
               You have already passed this {isGrandTest ? 'Grand Test' : 'module exam'} (Best:{' '}
@@ -150,7 +150,7 @@ export function CourseExamRunner({
           </div>
         )}
 
-        <div className="rounded-xl border border-[#B68A45]/35 bg-[#FEF7E6] p-4 text-xs text-[#9A6700] dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
+        <div className="rounded-xl border border-[#C5CA84]/35 bg-[#FEF7E6] p-4 text-xs text-[#9A6700] dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
           <p className="flex items-center gap-1.5 font-semibold">
             <Lock className="h-4 w-4" /> Locked Exam Rules
           </p>
@@ -165,7 +165,7 @@ export function CourseExamRunner({
         <button
           type="button"
           onClick={handleStart}
-          className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#123B2A] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#0D2E21]"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#2D6BA3] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#215382]"
         >
           <Lock className="h-4 w-4" />
           Start Locked {isGrandTest ? 'Grand Test' : 'Module Exam'}
@@ -180,7 +180,7 @@ export function CourseExamRunner({
         <div
           className={`rounded-2xl border p-6 sm:p-8 ${
             result.passed
-              ? 'border-[#287D46]/40 bg-[#EAF2EC] dark:border-emerald-500/35 dark:bg-emerald-500/10'
+              ? 'border-[#2D6BA3]/40 bg-[#DBE3E9] dark:border-emerald-500/35 dark:bg-emerald-500/10'
               : 'border-[#B42318]/35 bg-[#FEECEC] dark:border-rose-500/35 dark:bg-rose-500/10'
           }`}
         >
@@ -189,7 +189,7 @@ export function CourseExamRunner({
               <span
                 className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold uppercase ${
                   result.passed
-                    ? 'bg-[#287D46] text-white'
+                    ? 'bg-[#2D6BA3] text-white'
                     : 'bg-[#B42318] text-white'
                 }`}
               >
@@ -230,7 +230,7 @@ export function CourseExamRunner({
               </button>
               <Link
                 href={`/courses/${courseSlug}`}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[#123B2A] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#0D2E21]"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#2D6BA3] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#215382]"
               >
                 Back to Course <ArrowRight className="h-3.5 w-3.5" />
               </Link>
@@ -254,7 +254,7 @@ export function CourseExamRunner({
                     <p className="mt-0.5 text-sm font-medium text-text-primary">{item.prompt}</p>
                   </div>
                   {item.isCorrect ? (
-                    <CheckCircle2 className="h-5 w-5 shrink-0 text-[#287D46]" />
+                    <CheckCircle2 className="h-5 w-5 shrink-0 text-[#2D6BA3]" />
                   ) : (
                     <XCircle className="h-5 w-5 shrink-0 text-[#B42318]" />
                   )}
@@ -266,7 +266,7 @@ export function CourseExamRunner({
                     <>
                       {' '}
                       • Correct:{' '}
-                      <strong className="text-[#287D46] dark:text-emerald-300">
+                      <strong className="text-[#2D6BA3] dark:text-emerald-300">
                         {item.correctLabel}
                       </strong>
                     </>
@@ -297,7 +297,7 @@ export function CourseExamRunner({
       <div className="mx-auto max-w-3xl space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border-subtle bg-bg-secondary px-5 py-3.5">
           <div>
-            <span className="text-xs font-semibold uppercase tracking-wider text-[#123B2A] dark:text-[#4ADE80]">
+            <span className="text-xs font-semibold uppercase tracking-wider text-[#2D6BA3] dark:text-[#4ADE80]">
               {currentQuestion.moduleTitle}
             </span>
             <p className="text-xs text-text-muted">
@@ -311,7 +311,7 @@ export function CourseExamRunner({
 
         <div className="h-2 w-full overflow-hidden rounded-full bg-bg-subtle">
           <div
-            className="h-full rounded-full bg-[#123B2A] transition-all"
+            className="h-full rounded-full bg-[#2D6BA3] transition-all"
             style={{ width: `${Math.round(((currentIdx + 1) / questions.length) * 100)}%` }}
           />
         </div>
@@ -336,8 +336,8 @@ export function CourseExamRunner({
                   }
                   className={`flex w-full items-start gap-3 rounded-lg border px-4 py-3 text-left text-sm transition ${
                     selected
-                      ? 'border-[#123B2A] bg-[#EAF2EC] text-[#123B2A] dark:border-emerald-500/40 dark:bg-emerald-500/15 dark:text-text-primary'
-                      : 'border-border-subtle bg-bg-primary text-text-secondary hover:border-[#123B2A]/40'
+                      ? 'border-[#2D6BA3] bg-[#DBE3E9] text-[#2D6BA3] dark:border-emerald-500/40 dark:bg-emerald-500/15 dark:text-text-primary'
+                      : 'border-border-subtle bg-bg-primary text-text-secondary hover:border-[#2D6BA3]/40'
                   }`}
                 >
                   <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border border-border-strong font-mono text-xs uppercase">
@@ -369,7 +369,7 @@ export function CourseExamRunner({
               <button
                 type="button"
                 onClick={() => setCurrentIdx((i) => Math.min(questions.length - 1, i + 1))}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[#123B2A] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0D2E21]"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#2D6BA3] px-4 py-2 text-xs font-semibold text-white hover:bg-[#215382]"
               >
                 Next <ArrowRight className="h-3.5 w-3.5" />
               </button>
@@ -378,7 +378,7 @@ export function CourseExamRunner({
                 type="button"
                 disabled={submitting}
                 onClick={() => void handleSubmit()}
-                className="inline-flex items-center gap-2 rounded-lg bg-[#287D46] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#1E6236] disabled:opacity-60"
+                className="inline-flex items-center gap-2 rounded-lg bg-[#2D6BA3] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#1E6236] disabled:opacity-60"
               >
                 {submitting ? (
                   <Loader2 className="h-4 w-4 animate-spin" />

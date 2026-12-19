@@ -7,7 +7,7 @@ function renderInline(text: string): React.ReactNode[] {
       return (
         <code
           key={idx}
-          className="rounded border border-border-subtle bg-bg-primary px-1.5 py-0.5 font-mono text-[11px] font-medium text-[#123B2A] dark:text-[#4ADE80]"
+          className="rounded border border-border-subtle bg-bg-primary px-1.5 py-0.5 font-mono text-[11px] font-medium text-[#2D6BA3] dark:text-[#4ADE80]"
         >
           {part.slice(1, -1)}
         </code>
@@ -67,7 +67,7 @@ export function SimpleMarkdown({ content }: { content: string }) {
       const clean = trimmed.replace(/^(-\s+|\d+\.\s+)/, '');
       nodes.push(
         <div key={idx} className="flex items-start gap-2 text-xs leading-6 text-text-secondary">
-          <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#123B2A] dark:bg-[#4ADE80]" />
+          <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#2D6BA3] dark:bg-[#4ADE80]" />
           <span>{renderInline(clean)}</span>
         </div>
       );

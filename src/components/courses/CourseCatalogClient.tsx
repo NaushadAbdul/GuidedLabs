@@ -96,10 +96,10 @@ export function CourseCatalogClient({
 
                   <div className="mt-3 flex flex-wrap gap-2 text-[11px] text-text-muted">
                     <span className="inline-flex items-center gap-1 rounded bg-bg-primary px-2 py-0.5">
-                      <Layers className="h-3 w-3 text-[#285640]" /> {moduleCount} Modules
+                      <Layers className="h-3 w-3 text-[#6AA6DA]" /> {moduleCount} Modules
                     </span>
                     <span className="inline-flex items-center gap-1 rounded bg-bg-primary px-2 py-0.5">
-                      <BookOpen className="h-3 w-3 text-[#123B2A]" /> {totalLessons} Lessons
+                      <BookOpen className="h-3 w-3 text-[#2D6BA3]" /> {totalLessons} Lessons
                     </span>
                     <span className="inline-flex items-center gap-1 rounded bg-bg-primary px-2 py-0.5">
                       <FolderGit2 className="h-3 w-3 text-[#9A6700]" /> {projectCount} Projects
@@ -132,9 +132,9 @@ export function CourseCatalogClient({
                       <span
                         className={`font-mono font-semibold ${
                           progressPct === 100
-                            ? 'text-[#287D46]'
+                            ? 'text-[#2D6BA3]'
                             : progressPct > 0
-                              ? 'text-[#123B2A]'
+                              ? 'text-[#2D6BA3]'
                               : 'text-text-muted'
                         }`}
                       >
@@ -147,7 +147,7 @@ export function CourseCatalogClient({
                     >
                       <div
                         className={`h-full rounded-full transition-all duration-300 ${
-                          progressPct === 100 ? 'bg-[#287D46]' : 'bg-[#123B2A]'
+                          progressPct === 100 ? 'bg-[#2D6BA3]' : 'bg-[#2D6BA3]'
                         }`}
                         style={{ width: `${progressPct}%` }}
                       />
@@ -157,7 +157,7 @@ export function CourseCatalogClient({
                   <div className="flex items-center gap-2">
                     <Link
                       href={startHref}
-                      className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#123B2A] px-3 py-2 text-sm font-semibold text-white transition hover:bg-[#0D2E21]"
+                      className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#2D6BA3] px-3 py-2 text-sm font-semibold text-white transition hover:bg-[#215382]"
                     >
                       {doneCount >= totalLessons && totalLessons > 0 ? (
                         <CheckCircle2 className="h-3.5 w-3.5" />

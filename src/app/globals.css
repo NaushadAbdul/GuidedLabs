@@ -4,33 +4,43 @@
 
 :root,
 [data-theme='light'] {
-  --bg-primary: #f5f7f5;
+  --bg-primary: #fbfbf8;
   --bg-secondary: #ffffff;
-  --bg-elevated: #eaf2ec;
-  --bg-subtle: #e4ebe6;
-  --text-primary: #24332c;
-  --text-heading: #123b2a;
-  --text-secondary: #5d6b63;
-  --text-muted: #77847c;
-  --text-nav: #0d2e21;
-  --text-code: #e2e8f0;
-  --border-subtle: #dce4de;
-  --border-strong: #b8c7bd;
+  --bg-elevated: #dbe3e9;
+  --bg-subtle: #eef3f6;
+  --accent-cornflower: #6aa6da;
+  --accent-cornflower-deep: #2d6ba3;
+  --accent-cornflower-hover: #215382;
+  --accent-pear: #e1e5ac;
+  --accent-pear-ink: #2a331d;
+  --text-primary: #1f2a33;
+  --text-heading: #1b4368;
+  --text-secondary: #4f606e;
+  --text-muted: #6e7f8c;
+  --text-nav: #1b4368;
+  --text-code: #1f2d3a;
+  --border-subtle: #dbe3e9;
+  --border-strong: #b6c8d6;
 }
 
 [data-theme='dark'] {
-  --bg-primary: #0f1714;
-  --bg-secondary: #15211c;
-  --bg-elevated: #1c2c25;
-  --bg-subtle: #23372e;
-  --text-primary: #eef2ef;
-  --text-heading: #eaf2ec;
-  --text-secondary: #c2cec7;
-  --text-muted: #93a39b;
-  --text-nav: #e2ece7;
+  --bg-primary: #0f1720;
+  --bg-secondary: #15212e;
+  --bg-elevated: #1c2c3c;
+  --bg-subtle: #24374a;
+  --accent-cornflower: #6aa6da;
+  --accent-cornflower-deep: #6aa6da;
+  --accent-cornflower-hover: #83b8e4;
+  --accent-pear: #e1e5ac;
+  --accent-pear-ink: #1e2614;
+  --text-primary: #eef3f7;
+  --text-heading: #f5f9fc;
+  --text-secondary: #c2d0dc;
+  --text-muted: #8ea3b5;
+  --text-nav: #e2edf5;
   --text-code: #e2e8f0;
-  --border-subtle: #283b32;
-  --border-strong: #395547;
+  --border-subtle: #283b4d;
+  --border-strong: #39536b;
 }
 
 html {
@@ -70,34 +80,34 @@ samp {
   font-size: 0.9375rem;
   font-weight: 600;
   color: #ffffff;
-  background-color: #123b2a;
+  background-color: #2d6ba3;
   border-radius: 8px;
   transition: background-color 0.15s ease;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background-color: #0d2e21;
+  background-color: #215382;
 }
 
 .btn-secondary {
   font-family: var(--font-sans), 'Inter', system-ui, sans-serif;
   font-size: 0.9375rem;
   font-weight: 600;
-  color: #123b2a;
-  border: 1px solid #dce4de;
+  color: #1b4368;
+  border: 1px solid #dbe3e9;
   background-color: #ffffff;
   border-radius: 8px;
   transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
 .btn-secondary:hover:not(:disabled) {
-  background-color: #eaf2ec;
-  border-color: #b8c7bd;
+  background-color: #dbe3e9;
+  border-color: #b6c8d6;
 }
 
-/* Accessible keyboard focus indicator (#1769AA) */
+/* Accessible keyboard focus indicator (Cornflower Deep) */
 *:focus-visible {
-  outline: 2px solid #1769aa;
+  outline: 2px solid #2d6ba3;
   outline-offset: 2px;
 }
 
@@ -112,10 +122,10 @@ samp {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(119, 132, 124, 0.35);
+  background: rgba(106, 166, 218, 0.35);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(18, 59, 42, 0.55);
+  background: rgba(45, 107, 163, 0.6);
 }

@@ -33,9 +33,9 @@ export default async function LandingPage() {
     .filter((p): p is NonNullable<typeof p> => Boolean(p));
 
   return (
-    <div className="min-h-screen bg-[#F5F7F5] text-[#24332C]">
+    <div className="min-h-screen bg-[#FBFBF8] text-[#1F2A33]">
       {/* Section 4: Official Academic Website Header */}
-      <header className="sticky top-0 z-30 border-b border-[#DCE4DE] bg-white">
+      <header className="sticky top-0 z-30 border-b border-[#DBE3E9] bg-white">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
           <Link href="/" className="rounded-lg">
             <AcademyLogo size={36} />
@@ -44,31 +44,31 @@ export default async function LandingPage() {
           <nav aria-label="Primary site navigation" className="hidden items-center gap-6 md:flex">
             <Link
               href="/"
-              className="font-sans text-[14.5px] font-medium text-[#123B2A] transition hover:text-[#285640]"
+              className="font-sans text-[14.5px] font-medium text-[#2D6BA3] transition hover:text-[#6AA6DA]"
             >
               Home
             </Link>
             <Link
               href="/courses"
-              className="font-sans text-[14.5px] font-medium text-[#24332C] transition hover:text-[#123B2A]"
+              className="font-sans text-[14.5px] font-medium text-[#1F2A33] transition hover:text-[#2D6BA3]"
             >
               Courses
             </Link>
             <Link
               href="/paths"
-              className="font-sans text-[14.5px] font-medium text-[#24332C] transition hover:text-[#123B2A]"
+              className="font-sans text-[14.5px] font-medium text-[#1F2A33] transition hover:text-[#2D6BA3]"
             >
               Learning Paths
             </Link>
             <Link
               href="/projects"
-              className="font-sans text-[14.5px] font-medium text-[#24332C] transition hover:text-[#123B2A]"
+              className="font-sans text-[14.5px] font-medium text-[#1F2A33] transition hover:text-[#2D6BA3]"
             >
               Projects
             </Link>
             <a
               href="#about"
-              className="font-sans text-[14.5px] font-medium text-[#24332C] transition hover:text-[#123B2A]"
+              className="font-sans text-[14.5px] font-medium text-[#1F2A33] transition hover:text-[#2D6BA3]"
             >
               About
             </a>
@@ -77,13 +77,13 @@ export default async function LandingPage() {
           <div className="flex items-center gap-2.5">
             <Link
               href="/login"
-              className="rounded-lg border border-[#DCE4DE] bg-white px-3.5 py-2 font-sans text-sm font-medium text-[#123B2A] transition hover:bg-[#EAF2EC]"
+              className="rounded-lg border border-[#DBE3E9] bg-white px-3.5 py-2 font-sans text-sm font-medium text-[#2D6BA3] transition hover:bg-[#DBE3E9]"
             >
               Sign In
             </Link>
             <Link
               href="/register"
-              className="rounded-lg bg-[#123B2A] px-4 py-2 font-sans text-sm font-semibold text-white transition hover:bg-[#0D2E21]"
+              className="rounded-lg bg-[#2D6BA3] px-4 py-2 font-sans text-sm font-semibold text-white transition hover:bg-[#215382]"
             >
               Create Account
             </Link>
@@ -92,19 +92,19 @@ export default async function LandingPage() {
       </header>
 
       {/* Hero Section (Clean, Balanced Academic Minimalism) */}
-      <section className="border-b border-[#DCE4DE] bg-white py-14 sm:py-20">
+      <section className="border-b border-[#DBE3E9] bg-white py-14 sm:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <div className="grid items-center gap-12 lg:grid-cols-12">
             <div className="lg:col-span-6">
-              <p className="inline-block rounded-md border border-[#DCE4DE] bg-[#EAF2EC] px-3 py-1 font-sans text-xs font-semibold uppercase tracking-wider text-[#123B2A]">
+              <p className="inline-block rounded-md border border-[#C5CA84] bg-[#E1E5AC] px-3 py-1 font-sans text-xs font-semibold uppercase tracking-wider text-[#26301D]">
                 Interactive Programming Education
               </p>
 
-              <h1 className="mt-5 font-display text-3xl font-bold leading-[1.14] tracking-tight text-[#123B2A] sm:text-[44px] lg:text-[52px]">
+              <h1 className="mt-5 font-display text-3xl font-bold leading-[1.14] tracking-tight text-[#2D6BA3] sm:text-[44px] lg:text-[52px]">
                 Learn Programming. Build Skills. Create Your Future.
               </h1>
 
-              <p className="mt-5 max-w-xl font-sans text-base font-normal leading-relaxed text-[#5D6B63] sm:text-[17px]">
+              <p className="mt-5 max-w-xl font-sans text-base font-normal leading-relaxed text-[#4F606E] sm:text-[17px]">
                 A structured, hands-on learning platform designed to help students understand
                 programming fundamentals, practise coding, solve problems, and develop real-world
                 software projects.
@@ -113,54 +113,54 @@ export default async function LandingPage() {
               <div className="mt-8 flex flex-wrap items-center gap-3.5">
                 <Link
                   href="/courses"
-                  className="inline-flex items-center gap-2 rounded-lg bg-[#123B2A] px-5 py-3 font-sans text-[15px] font-semibold text-white transition hover:bg-[#0D2E21]"
+                  className="inline-flex items-center gap-2 rounded-lg bg-[#2D6BA3] px-5 py-3 font-sans text-[15px] font-semibold text-white transition hover:bg-[#215382]"
                 >
                   Explore Courses
                   <ArrowRight className="h-4 w-4" />
                 </Link>
                 <Link
                   href="/playground"
-                  className="inline-flex items-center gap-2 rounded-lg border border-[#DCE4DE] bg-white px-5 py-3 font-sans text-[15px] font-semibold text-[#123B2A] transition hover:bg-[#EAF2EC]"
+                  className="inline-flex items-center gap-2 rounded-lg border border-[#DBE3E9] bg-white px-5 py-3 font-sans text-[15px] font-semibold text-[#2D6BA3] transition hover:bg-[#DBE3E9]"
                 >
-                  <Terminal className="h-4 w-4 text-[#285640]" />
+                  <Terminal className="h-4 w-4 text-[#6AA6DA]" />
                   Open Coding Playground
                 </Link>
               </div>
 
-              <div className="mt-8 grid grid-cols-3 gap-4 border-t border-[#DCE4DE] pt-6">
+              <div className="mt-8 grid grid-cols-3 gap-4 border-t border-[#DBE3E9] pt-6">
                 <div>
-                  <p className="font-display text-lg font-bold text-[#123B2A]">
+                  <p className="font-display text-lg font-bold text-[#2D6BA3]">
                     {publishedCourses.length} Tracks
                   </p>
-                  <p className="text-xs text-[#77847C]">Published interactive courses</p>
+                  <p className="text-xs text-[#6E7F8C]">Published interactive courses</p>
                 </div>
                 <div>
-                  <p className="font-display text-lg font-bold text-[#123B2A]">Browser Lab</p>
-                  <p className="text-xs text-[#77847C]">Python, SQL, JS &amp; Web</p>
+                  <p className="font-display text-lg font-bold text-[#2D6BA3]">Browser Lab</p>
+                  <p className="text-xs text-[#6E7F8C]">Python, SQL, JS &amp; Web</p>
                 </div>
                 <div>
-                  <p className="font-display text-lg font-bold text-[#287D46]">₹0 Tuition</p>
-                  <p className="text-xs text-[#77847C]">Free student learning access</p>
+                  <p className="font-display text-lg font-bold text-[#2D6BA3]">₹0 Tuition</p>
+                  <p className="text-xs text-[#6E7F8C]">Free student learning access</p>
                 </div>
               </div>
             </div>
 
             {/* Restrained Right-Side Code Editor Preview */}
             <div className="lg:col-span-6">
-              <div className="overflow-hidden rounded-xl border border-[#DCE4DE] bg-[#131C18] shadow-card">
-                <div className="flex items-center justify-between border-b border-white/10 bg-[#0D2E21] px-4 py-3">
+              <div className="overflow-hidden rounded-xl border border-[#B6C8D6] bg-[#FBFBF8] shadow-card">
+                <div className="flex items-center justify-between border-b border-[#B6C8D6] bg-[#DBE3E9] px-4 py-3">
                   <div className="flex items-center gap-2">
-                    <Code2 className="h-4 w-4 text-[#B68A45]" />
-                    <span className="font-mono text-xs font-medium text-[#EAF2EC]">
+                    <Code2 className="h-4 w-4 text-[#2D6BA3]" />
+                    <span className="font-mono text-xs font-semibold text-[#1F2A33]">
                       student_marks_analyzer.py
                     </span>
                   </div>
-                  <span className="rounded bg-[#285640] px-2 py-0.5 font-mono text-[11px] font-medium text-white">
+                  <span className="rounded bg-[#E1E5AC] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#26301D]">
                     Python 3 • Pyodide Sandbox
                   </span>
                 </div>
 
-                <pre className="overflow-x-auto p-5 font-mono text-[14.5px] leading-6 text-[#E2E8F0]">
+                <pre className="overflow-x-auto bg-[#FBFBF8] p-5 font-mono text-[14.5px] leading-6 text-[#1F2D3A]">
                   <code>{`def compute_grade(marks):
     total = sum(marks)
     average = total / len(marks)
@@ -171,9 +171,13 @@ avg, verdict = compute_grade([78, 84, 90])
 print(f"Average: {avg}% | Status: {verdict}")`}</code>
                 </pre>
 
-                <div className="flex items-center justify-between border-t border-white/10 bg-[#0F1714] px-4 py-3 font-mono text-xs">
-                  <span className="text-[#4ADE80]">Output: Average: 84.0% | Status: Eligible</span>
-                  <span className="text-[#94A3B8]">Execution verified</span>
+                <div className="flex items-center justify-between border-t border-white/25 bg-[#6AA6DA] px-4 py-3 font-mono text-xs">
+                  <span className="font-semibold text-white">
+                    Output: Average: 84.0% | Status: Eligible
+                  </span>
+                  <span className="rounded bg-[#E1E5AC] px-2 py-0.5 text-[10px] font-semibold text-[#26301D]">
+                    Execution verified
+                  </span>
                 </div>
               </div>
             </div>
@@ -185,10 +189,10 @@ print(f"Average: {avg}% | Status: {verdict}")`}</code>
       <section className="py-14 sm:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <div className="max-w-2xl">
-            <p className="text-xs font-semibold uppercase tracking-wider text-[#285640]">
+            <p className="text-xs font-semibold uppercase tracking-wider text-[#6AA6DA]">
               Learning Methodology
             </p>
-            <h2 className="mt-1.5 font-display text-2xl font-bold text-[#123B2A] sm:text-[28px]">
+            <h2 className="mt-1.5 font-display text-2xl font-bold text-[#2D6BA3] sm:text-[28px]">
               A Clear Five-Step Study Workflow
             </h2>
           </div>
@@ -203,16 +207,16 @@ print(f"Average: {avg}% | Status: {verdict}")`}</code>
             ].map((phase) => (
               <div
                 key={phase.step}
-                className="flex flex-col justify-between rounded-xl border border-[#DCE4DE] bg-white p-5"
+                className="flex flex-col justify-between rounded-xl border border-[#DBE3E9] bg-white p-5"
               >
                 <div>
-                  <span className="font-mono text-xs font-semibold text-[#B68A45]">
+                  <span className="font-mono text-xs font-semibold text-[#6A7830]">
                     STEP {phase.step}
                   </span>
-                  <h3 className="mt-1.5 font-display text-base font-semibold text-[#123B2A]">
+                  <h3 className="mt-1.5 font-display text-base font-semibold text-[#2D6BA3]">
                     {phase.title}
                   </h3>
-                  <p className="mt-1.5 text-sm text-[#5D6B63]">{phase.desc}</p>
+                  <p className="mt-1.5 text-sm text-[#4F606E]">{phase.desc}</p>
                 </div>
               </div>
             ))}
@@ -221,20 +225,20 @@ print(f"Average: {avg}% | Status: {verdict}")`}</code>
       </section>
 
       {/* Projects Showcase */}
-      <section className="border-y border-[#DCE4DE] bg-white py-14 sm:py-16">
+      <section className="border-y border-[#DBE3E9] bg-white py-14 sm:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-[#285640]">
+              <p className="text-xs font-semibold uppercase tracking-wider text-[#6AA6DA]">
                 Applied Practice
               </p>
-              <h2 className="mt-1.5 font-display text-2xl font-bold text-[#123B2A] sm:text-[28px]">
+              <h2 className="mt-1.5 font-display text-2xl font-bold text-[#2D6BA3] sm:text-[28px]">
                 Representative Student Projects
               </h2>
             </div>
             <Link
               href="/projects"
-              className="rounded-lg border border-[#DCE4DE] bg-white px-4 py-2 text-sm font-semibold text-[#123B2A] transition hover:bg-[#EAF2EC]"
+              className="rounded-lg border border-[#DBE3E9] bg-white px-4 py-2 text-sm font-semibold text-[#2D6BA3] transition hover:bg-[#DBE3E9]"
             >
               Browse All Projects
             </Link>
@@ -244,26 +248,26 @@ print(f"Average: {avg}% | Status: {verdict}")`}</code>
             {showcaseProjects.map((project) => (
               <div
                 key={project.slug}
-                className="flex flex-col justify-between rounded-xl border border-[#DCE4DE] bg-[#F5F7F5] p-5"
+                className="flex flex-col justify-between rounded-xl border border-[#DBE3E9] bg-[#FBFBF8] p-5"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2 text-xs">
-                    <span className="rounded-md bg-white px-2 py-0.5 font-mono font-medium text-[#123B2A] border border-[#DCE4DE]">
+                    <span className="rounded-md bg-white px-2 py-0.5 font-mono font-medium text-[#2D6BA3] border border-[#DBE3E9]">
                       {project.language.toUpperCase()}
                     </span>
-                    <span className="capitalize text-[#77847C]">{project.difficulty}</span>
+                    <span className="capitalize text-[#6E7F8C]">{project.difficulty}</span>
                   </div>
-                  <h3 className="mt-3 font-display text-lg font-semibold text-[#24332C]">
+                  <h3 className="mt-3 font-display text-lg font-semibold text-[#1F2A33]">
                     {project.title}
                   </h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-[#5D6B63]">
+                  <p className="mt-1.5 text-sm leading-relaxed text-[#4F606E]">
                     {project.summary}
                   </p>
                   <div className="mt-3 flex flex-wrap gap-1.5">
                     {project.skills_required.slice(0, 3).map((sk) => (
                       <span
                         key={sk}
-                        className="rounded bg-white px-2 py-0.5 text-[11px] font-medium text-[#5D6B63] border border-[#DCE4DE]"
+                        className="rounded bg-white px-2 py-0.5 text-[11px] font-medium text-[#4F606E] border border-[#DBE3E9]"
                       >
                         {sk}
                       </span>
@@ -273,7 +277,7 @@ print(f"Average: {avg}% | Status: {verdict}")`}</code>
 
                 <Link
                   href={`/projects/${project.slug}`}
-                  className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-[#123B2A] hover:underline"
+                  className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-[#2D6BA3] hover:underline"
                 >
                   View Project <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
@@ -286,15 +290,15 @@ print(f"Average: {avg}% | Status: {verdict}")`}</code>
       {/* Academic Value Section */}
       <section id="about" className="py-14 sm:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <div className="grid gap-8 rounded-xl border border-[#DCE4DE] bg-white p-6 sm:p-10 lg:grid-cols-12">
+          <div className="grid gap-8 rounded-xl border border-[#DBE3E9] bg-white p-6 sm:p-10 lg:grid-cols-12">
             <div className="lg:col-span-5">
-              <p className="text-xs font-semibold uppercase tracking-wider text-[#285640]">
+              <p className="text-xs font-semibold uppercase tracking-wider text-[#6AA6DA]">
                 Academic Mission
               </p>
-              <h2 className="mt-1.5 font-display text-2xl font-bold text-[#123B2A] sm:text-[28px]">
+              <h2 className="mt-1.5 font-display text-2xl font-bold text-[#2D6BA3] sm:text-[28px]">
                 Building Technical Readiness Through Practical Study
               </h2>
-              <p className="mt-3 text-sm leading-relaxed text-[#5D6B63]">
+              <p className="mt-3 text-sm leading-relaxed text-[#4F606E]">
                 Amrita Sai provides a disciplined environment for engineering and technology learners
                 to move systematically from first syntax to structured software engineering habits.
               </p>
@@ -311,10 +315,10 @@ print(f"Average: {avg}% | Status: {verdict}")`}</code>
               ].map((pillar) => (
                 <div
                   key={pillar}
-                  className="flex items-center gap-3 rounded-lg border border-[#DCE4DE] bg-[#F5F7F5] px-4 py-3"
+                  className="flex items-center gap-3 rounded-lg border border-[#DBE3E9] bg-[#FBFBF8] px-4 py-3"
                 >
-                  <CheckCircle2 className="h-4 w-4 shrink-0 text-[#287D46]" />
-                  <span className="text-sm font-medium text-[#24332C]">{pillar}</span>
+                  <CheckCircle2 className="h-4 w-4 shrink-0 text-[#2D6BA3]" />
+                  <span className="text-sm font-medium text-[#1F2A33]">{pillar}</span>
                 </div>
               ))}
             </div>
@@ -323,11 +327,11 @@ print(f"Average: {avg}% | Status: {verdict}")`}</code>
       </section>
 
       {/* Minimal Academic Footer */}
-      <footer className="border-t border-[#DCE4DE] bg-[#0D2E21] py-12 text-[#EAF2EC]">
+      <footer className="border-t border-[#DBE3E9] bg-[#215382] py-12 text-[#DBE3E9]">
         <div className="mx-auto grid max-w-7xl gap-8 px-4 sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
           <div>
             <AcademyLogo size={32} inverted />
-            <p className="mt-3 text-xs leading-relaxed text-[#EAF2EC]/75">
+            <p className="mt-3 text-xs leading-relaxed text-[#DBE3E9]/75">
               Student Coding and Programming Learning Platform for structured academic study and
               hands-on software engineering practice.
             </p>
@@ -337,7 +341,7 @@ print(f"Average: {avg}% | Status: {verdict}")`}</code>
             <h3 className="text-xs font-semibold uppercase tracking-wider text-white">
               Learning
             </h3>
-            <ul className="mt-3 space-y-2 text-xs text-[#EAF2EC]/80">
+            <ul className="mt-3 space-y-2 text-xs text-[#DBE3E9]/80">
               <li>
                 <a href="#about" className="hover:text-white">
                   About the platform
@@ -365,7 +369,7 @@ print(f"Average: {avg}% | Status: {verdict}")`}</code>
             <h3 className="text-xs font-semibold uppercase tracking-wider text-white">
               Student Access
             </h3>
-            <ul className="mt-3 space-y-2 text-xs text-[#EAF2EC]/80">
+            <ul className="mt-3 space-y-2 text-xs text-[#DBE3E9]/80">
               <li>
                 <Link href="/register" className="hover:text-white">
                   Create Account
@@ -393,7 +397,7 @@ print(f"Average: {avg}% | Status: {verdict}")`}</code>
             <h3 className="text-xs font-semibold uppercase tracking-wider text-white">
               Policies &amp; Disclosure
             </h3>
-            <ul className="mt-3 space-y-2 text-xs text-[#EAF2EC]/80">
+            <ul className="mt-3 space-y-2 text-xs text-[#DBE3E9]/80">
               <li>Privacy policy: Private student records protected by authentication &amp; RLS.</li>
               <li>Terms of service: Core learning content is free for registered learners.</li>
               <li>

@@ -115,8 +115,8 @@ export function AppShell({
                   className="hidden items-center gap-3 rounded-lg border border-border-subtle bg-bg-primary px-3 py-1.5 md:flex"
                   title={`Level ${userSummary.level}: ${userSummary.levelTitle}`}
                 >
-                  <div className="flex items-center gap-1.5 text-xs font-semibold text-[#123B2A] dark:text-[#EAF2EC]">
-                    <Zap className="h-3.5 w-3.5 text-[#B68A45]" />
+                  <div className="flex items-center gap-1.5 text-xs font-semibold text-[#2D6BA3] dark:text-[#DBE3E9]">
+                    <Zap className="h-3.5 w-3.5 text-[#6A7830]" />
                     <span>{userSummary.totalXp} XP</span>
                   </div>
                   <div className="h-3.5 w-px bg-border-subtle" />
@@ -131,7 +131,7 @@ export function AppShell({
                     </span>
                     <div className="h-1.5 w-16 overflow-hidden rounded-full bg-border-subtle">
                       <div
-                        className="h-full rounded-full bg-[#123B2A] transition-all duration-300 dark:bg-[#287D46]"
+                        className="h-full rounded-full bg-[#2D6BA3] transition-all duration-300 dark:bg-[#2D6BA3]"
                         style={{ width: `${userSummary.progressPercent}%` }}
                       />
                     </div>
@@ -140,7 +140,7 @@ export function AppShell({
 
                 <Link
                   href={userSummary.continueHref}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#123B2A] px-3.5 py-2 font-sans text-sm font-semibold text-white transition hover:bg-[#0D2E21]"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#2D6BA3] px-3.5 py-2 font-sans text-sm font-semibold text-white transition hover:bg-[#215382]"
                 >
                   <Play className="h-3.5 w-3.5 fill-current" />
                   <span className="hidden sm:inline">{userSummary.continueLabel}</span>
@@ -169,7 +169,7 @@ export function AppShell({
                 </Link>
                 <Link
                   href="/register"
-                  className="rounded-lg bg-[#123B2A] px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-[#0D2E21]"
+                  className="rounded-lg bg-[#2D6BA3] px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-[#215382]"
                 >
                   Create Account
                 </Link>
@@ -204,7 +204,7 @@ export function AppShell({
                   href={item.href}
                   className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-[14.5px] font-medium transition ${
                     active
-                      ? 'bg-[#123B2A] text-white'
+                      ? 'bg-[#2D6BA3] text-white'
                       : 'text-text-primary hover:bg-bg-elevated hover:text-text-heading'
                   }`}
                 >
@@ -234,7 +234,7 @@ export function AppShell({
         {mobileOpen && (
           <div className="fixed inset-0 z-50 flex lg:hidden">
             <div
-              className="fixed inset-0 bg-[#0D2E21]/40 backdrop-blur-[1px]"
+              className="fixed inset-0 bg-[#215382]/40 backdrop-blur-[1px]"
               onClick={() => setMobileOpen(false)}
             />
             <div className="relative z-10 flex w-72 flex-col border-r border-border-subtle bg-bg-secondary p-4">
@@ -262,7 +262,7 @@ export function AppShell({
                       onClick={() => setMobileOpen(false)}
                       className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium ${
                         active
-                          ? 'bg-[#123B2A] text-white'
+                          ? 'bg-[#2D6BA3] text-white'
                           : 'text-text-primary hover:bg-bg-elevated'
                       }`}
                     >

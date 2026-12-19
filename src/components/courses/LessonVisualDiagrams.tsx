@@ -33,11 +33,11 @@ export function LessonVisualDiagrams({
         <div className="rounded-lg border border-border-subtle bg-bg-primary p-4">
           <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-text-heading">
             {visualDiagram.kind === 'oop' ? (
-              <Layers className="h-4 w-4 text-[#123B2A] dark:text-emerald-300" />
+              <Layers className="h-4 w-4 text-[#2D6BA3] dark:text-emerald-300" />
             ) : visualDiagram.kind === 'memory' ? (
               <Database className="h-4 w-4 text-[#245FA6]" />
             ) : (
-              <Cpu className="h-4 w-4 text-[#285640] dark:text-emerald-300" />
+              <Cpu className="h-4 w-4 text-[#6AA6DA] dark:text-emerald-300" />
             )}
             <span>{visualDiagram.title}</span>
           </div>
@@ -77,7 +77,7 @@ export function LessonVisualDiagrams({
               </div>
 
               <div className="rounded-lg border border-border-subtle bg-bg-secondary p-3">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-[#287D46]">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-[#2D6BA3]">
                   Output
                 </p>
                 <ul className="mt-1.5 space-y-1 font-mono text-xs text-text-primary">
@@ -91,7 +91,7 @@ export function LessonVisualDiagrams({
 
           {visualDiagram.kind === 'oop' && (
             <div className="mt-3 space-y-3">
-              <div className="mx-auto max-w-md rounded-lg border border-[#123B2A] bg-bg-secondary p-3.5">
+              <div className="mx-auto max-w-md rounded-lg border border-[#2D6BA3] bg-bg-secondary p-3.5">
                 <p className="border-b border-border-subtle pb-1.5 font-mono text-xs font-bold text-text-heading">
                   {visualDiagram.className ?? 'Class Blueprint'}
                 </p>
@@ -110,7 +110,7 @@ export function LessonVisualDiagrams({
                     <p className="text-[10px] font-semibold uppercase tracking-wider text-text-muted">
                       Methods
                     </p>
-                    <ul className="mt-1 space-y-0.5 font-mono text-[11px] text-[#287D46] dark:text-emerald-300">
+                    <ul className="mt-1 space-y-0.5 font-mono text-[11px] text-[#2D6BA3] dark:text-emerald-300">
                       {(visualDiagram.methods ?? []).map((method, idx) => (
                         <li key={idx}>{method}</li>
                       ))}
@@ -158,7 +158,7 @@ export function LessonVisualDiagrams({
                   key={idx}
                   className={`rounded-lg border p-2.5 text-center font-mono ${
                     cell.highlight
-                      ? 'border-[#123B2A] bg-bg-elevated ring-1 ring-[#123B2A]/25'
+                      ? 'border-[#2D6BA3] bg-bg-elevated ring-1 ring-[#2D6BA3]/25'
                       : 'border-border-subtle bg-bg-secondary'
                   }`}
                 >
@@ -179,7 +179,7 @@ export function LessonVisualDiagrams({
       {variableBoxes && variableBoxes.length > 0 && (
         <div className="rounded-lg border border-border-subtle bg-bg-primary p-4">
           <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-text-heading">
-            <Box className="h-4 w-4 text-[#285640]" />
+            <Box className="h-4 w-4 text-[#6AA6DA]" />
             <span>Variable Boxes (Before → After)</span>
           </div>
           <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
@@ -199,7 +199,7 @@ export function LessonVisualDiagrams({
                     {vb.before}
                   </span>
                   <ArrowRight className="h-3.5 w-3.5 text-text-heading" />
-                  <span className="rounded border border-[#287D46]/40 bg-bg-elevated px-2 py-0.5 font-semibold text-[#287D46] dark:text-emerald-300">
+                  <span className="rounded border border-[#2D6BA3]/40 bg-bg-elevated px-2 py-0.5 font-semibold text-[#2D6BA3] dark:text-emerald-300">
                     {vb.after}
                   </span>
                 </div>

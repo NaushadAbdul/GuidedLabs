@@ -44,12 +44,12 @@ export const CAREER_GOALS = [
 ] as const;
 
 export const AVATAR_SEEDS = [
-  { id: 'pixel-cadet', label: 'Forest Green', color: '#123B2A' },
-  { id: 'neural-spark', label: 'Sage Green', color: '#285640' },
+  { id: 'pixel-cadet', label: 'Forest Green', color: '#2D6BA3' },
+  { id: 'neural-spark', label: 'Sage Green', color: '#6AA6DA' },
   { id: 'byte-knight', label: 'Academic Blue', color: '#245FA6' },
-  { id: 'logic-owl', label: 'Deep Pine', color: '#0D2E21' },
+  { id: 'logic-owl', label: 'Deep Pine', color: '#215382' },
   { id: 'algo-fox', label: 'Muted Gold', color: '#9A6700' },
-  { id: 'quantum-jay', label: 'Emerald Leaf', color: '#287D46' },
+  { id: 'quantum-jay', label: 'Emerald Leaf', color: '#2D6BA3' },
 ] as const;
 
 export const LEVEL_TITLES = [

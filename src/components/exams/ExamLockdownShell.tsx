@@ -222,7 +222,7 @@ export function ExamLockdownShell({
       </div>
 
       {/* Minimal Lockdown Header (No navigation links allowed!) */}
-      <header className="relative z-10 flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-[#B42318]/30 bg-[#0D2E21] px-5 py-3 text-white">
+      <header className="relative z-10 flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-[#B42318]/30 bg-[#215382] px-5 py-3 text-white">
         <div className="flex items-center gap-2.5">
           <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/10">
             <Lock className="h-4 w-4 text-[#4ADE80]" />
@@ -294,7 +294,7 @@ export function ExamLockdownShell({
               <button
                 type="button"
                 onClick={() => void enterFullscreen()}
-                className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#287D46] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#1E6236]"
+                className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#2D6BA3] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#1E6236]"
               >
                 <Maximize2 className="h-4 w-4" />
                 Return to Exam (Fullscreen)

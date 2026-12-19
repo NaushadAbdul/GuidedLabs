@@ -79,7 +79,7 @@ export function QuickQuizWidget({
           </h3>
         </div>
         {bestScore !== null && (
-          <span className="rounded-md border border-[#287D46]/30 bg-bg-elevated px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#287D46]">
+          <span className="rounded-md border border-[#2D6BA3]/30 bg-bg-elevated px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#2D6BA3]">
             Best Score: {bestScore}/{questions.length}
           </span>
         )}
@@ -118,11 +118,11 @@ export function QuickQuizWidget({
                       }
                       className={`rounded-lg border px-3 py-2 text-left text-xs transition-colors ${
                         showRight
-                          ? 'border-[#287D46] bg-[#EAF2EC] font-medium text-[#123B2A]'
+                          ? 'border-[#2D6BA3] bg-[#DBE3E9] font-medium text-[#2D6BA3]'
                           : showWrong
                             ? 'border-[#B42318] bg-[#FEECEC] font-medium text-[#B42318]'
                             : isPicked
-                              ? 'border-[#123B2A] bg-bg-elevated font-medium text-text-heading'
+                              ? 'border-[#2D6BA3] bg-bg-elevated font-medium text-text-heading'
                               : 'border-border-subtle bg-bg-primary text-text-secondary hover:border-border-strong hover:text-text-primary'
                       }`}
                     >
@@ -139,12 +139,12 @@ export function QuickQuizWidget({
                 <div
                   className={`mt-2.5 flex items-start gap-2 rounded-lg p-2.5 text-xs ${
                     isCorrect
-                      ? 'bg-[#EAF2EC] text-[#123B2A]'
+                      ? 'bg-[#DBE3E9] text-[#2D6BA3]'
                       : 'bg-[#FEF7E6] text-[#9A6700]'
                   }`}
                 >
                   {isCorrect ? (
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#287D46]" />
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#2D6BA3]" />
                   ) : (
                     <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#9A6700]" />
                   )}
@@ -182,7 +182,7 @@ export function QuickQuizWidget({
               Retake Quiz
             </button>
             {saveMessage && (
-              <span className="text-[11px] font-medium text-[#287D46]">{saveMessage}</span>
+              <span className="text-[11px] font-medium text-[#2D6BA3]">{saveMessage}</span>
             )}
           </div>
         )}

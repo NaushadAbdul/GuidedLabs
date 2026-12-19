@@ -6,39 +6,39 @@ const CATEGORY_THEMES: Record<
   { from: string; to: string; accent: string; badge: string }
 > = {
   'Programming Fundamentals': {
-    from: '#123B2A',
-    to: '#0D2E21',
-    accent: '#B68A45',
+    from: '#2D6BA3',
+    to: '#215382',
+    accent: '#E1E5AC',
     badge: 'PROGRAMMING',
   },
   'Web Development': {
     from: '#164234',
-    to: '#0D2E21',
+    to: '#215382',
     accent: '#245FA6',
     badge: 'WEB SYSTEMS',
   },
   'Databases & Developer Tools': {
     from: '#1B4332',
-    to: '#0D2E21',
-    accent: '#287D46',
+    to: '#215382',
+    accent: '#2D6BA3',
     badge: 'DATABASES',
   },
   'Data Science & Machine Learning': {
     from: '#1F3A32',
-    to: '#123B2A',
-    accent: '#B68A45',
+    to: '#2D6BA3',
+    accent: '#E1E5AC',
     badge: 'DATA SCIENCE',
   },
   'Generative AI & AI Engineering': {
     from: '#17372B',
-    to: '#0D2E21',
-    accent: '#EAF2EC',
+    to: '#215382',
+    accent: '#DBE3E9',
     badge: 'AI SYSTEMS',
   },
   'Advanced & Career Tracks': {
     from: '#213B30',
-    to: '#123B2A',
-    accent: '#B68A45',
+    to: '#2D6BA3',
+    accent: '#E1E5AC',
     badge: 'ADVANCED',
   },
 };

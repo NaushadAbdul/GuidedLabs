@@ -82,10 +82,10 @@ export function AiLabClient({ aiConfigured }: { aiConfigured: boolean }) {
       <div className="rounded-xl border border-border-subtle bg-bg-secondary p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#123B2A] dark:text-[#4ADE80]">
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#2D6BA3] dark:text-[#4ADE80]">
               <Sparkles className="h-3.5 w-3.5" /> Interactive AI Engineering Lab
             </span>
-            <h1 className="mt-1 font-display text-2xl font-bold text-[#123B2A] dark:text-text-primary sm:text-[32px] sm:leading-tight">
+            <h1 className="mt-1 font-display text-2xl font-bold text-[#2D6BA3] dark:text-text-primary sm:text-[32px] sm:leading-tight">
               Explore Prompts, RAG Retrieval &amp; Safe AI Agents
             </h1>
             <p className="mt-1.5 font-sans text-base font-normal text-text-secondary sm:text-[17px]">
@@ -96,8 +96,8 @@ export function AiLabClient({ aiConfigured }: { aiConfigured: boolean }) {
           <span
             className={`rounded-md px-3 py-1 text-xs font-semibold ${
               aiConfigured
-                ? 'border border-[#287D46]/30 bg-[#EAF2EC] text-[#123B2A] dark:bg-emerald-500/15 dark:text-emerald-300'
-                : 'border border-[#B68A45]/35 bg-[#FEF7E6] text-[#9A6700] dark:bg-amber-500/15 dark:text-amber-300'
+                ? 'border border-[#2D6BA3]/30 bg-[#DBE3E9] text-[#2D6BA3] dark:bg-emerald-500/15 dark:text-emerald-300'
+                : 'border border-[#C5CA84]/35 bg-[#FEF7E6] text-[#9A6700] dark:bg-amber-500/15 dark:text-amber-300'
             }`}
           >
             {aiConfigured ? 'Live Gemini Mentor Connected' : 'Offline Deterministic Lab Mode'}
@@ -109,7 +109,7 @@ export function AiLabClient({ aiConfigured }: { aiConfigured: boolean }) {
         {/* Lab 1: RAG Cosine Similarity Explorer */}
         <div className="rounded-xl border border-border-subtle bg-bg-secondary p-5 lg:col-span-7">
           <div className="flex items-center gap-2">
-            <Database className="h-4 w-4 text-[#123B2A] dark:text-[#4ADE80]" />
+            <Database className="h-4 w-4 text-[#2D6BA3] dark:text-[#4ADE80]" />
             <h2 className="font-display text-lg font-semibold text-text-primary">
               Lab 1: RAG Similarity Search Inspector
             </h2>
@@ -133,7 +133,7 @@ export function AiLabClient({ aiConfigured }: { aiConfigured: boolean }) {
                 key={chunk.id}
                 className={`rounded-lg border p-3.5 ${
                   idx === 0 && chunk.score > 0
-                    ? 'border-[#287D46]/40 bg-[#EAF2EC] dark:border-emerald-500/40 dark:bg-emerald-500/10'
+                    ? 'border-[#2D6BA3]/40 bg-[#DBE3E9] dark:border-emerald-500/40 dark:bg-emerald-500/10'
                     : 'border-border-subtle bg-bg-primary'
                 }`}
               >
@@ -141,7 +141,7 @@ export function AiLabClient({ aiConfigured }: { aiConfigured: boolean }) {
                   <span className="text-xs font-semibold text-text-primary">
                     #{idx + 1} • {chunk.title}
                   </span>
-                  <span className="rounded border border-border-subtle bg-bg-elevated px-2 py-0.5 font-mono text-xs font-semibold text-[#123B2A] dark:text-[#4ADE80]">
+                  <span className="rounded border border-border-subtle bg-bg-elevated px-2 py-0.5 font-mono text-xs font-semibold text-[#2D6BA3] dark:text-[#4ADE80]">
                     cos = {chunk.score}
                   </span>
                 </div>
@@ -188,7 +188,7 @@ export function AiLabClient({ aiConfigured }: { aiConfigured: boolean }) {
 
           <div className="rounded-xl border border-border-subtle bg-bg-secondary p-5">
             <div className="flex items-center gap-2">
-              <Bot className="h-4 w-4 text-[#287D46]" />
+              <Bot className="h-4 w-4 text-[#2D6BA3]" />
               <h2 className="font-display text-base font-semibold text-text-primary">
                 Lab 3: Agent Tool-Call Allowlist Check
               </h2>
@@ -217,7 +217,7 @@ export function AiLabClient({ aiConfigured }: { aiConfigured: boolean }) {
             <div
               className={`mt-3 flex items-start gap-2 rounded-lg border p-3 text-xs ${
                 toolAllowed
-                  ? 'border-[#287D46]/30 bg-[#EAF2EC] text-[#123B2A] dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300'
+                  ? 'border-[#2D6BA3]/30 bg-[#DBE3E9] text-[#2D6BA3] dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300'
                   : 'border-[#B42318]/30 bg-[#FEECEC] text-[#B42318] dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300'
               }`}
             >

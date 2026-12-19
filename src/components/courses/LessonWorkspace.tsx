@@ -397,7 +397,7 @@ export function LessonWorkspace({
               <span className="rounded-md bg-bg-elevated px-2 py-0.5 text-[11px] font-medium capitalize text-text-heading">
                 {lesson.difficulty}
               </span>
-              <span className="rounded-md border border-[#B68A45]/40 bg-[#FEF7E6] px-2 py-0.5 text-[11px] font-medium text-[#9A6700]">
+              <span className="rounded-md border border-[#C5CA84]/40 bg-[#FEF7E6] px-2 py-0.5 text-[11px] font-medium text-[#9A6700]">
                 +{lesson.xp_reward + lesson.exercise.xp_reward} XP
               </span>
             </div>
@@ -413,7 +413,7 @@ export function LessonWorkspace({
             title={bookmarked ? 'Remove lesson bookmark' : 'Bookmark lesson for quick review'}
             className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition ${
               bookmarked
-                ? 'border-[#B68A45] bg-[#FEF7E6] text-[#9A6700]'
+                ? 'border-[#C5CA84] bg-[#FEF7E6] text-[#9A6700]'
                 : 'border-border-subtle bg-bg-elevated text-text-primary hover:border-border-strong'
             }`}
           >
@@ -422,7 +422,7 @@ export function LessonWorkspace({
           </button>
 
           {completed ? (
-            <span className="inline-flex items-center gap-1.5 rounded-md bg-[#EAF2EC] px-2.5 py-1 text-xs font-semibold text-[#287D46]">
+            <span className="inline-flex items-center gap-1.5 rounded-md bg-[#DBE3E9] px-2.5 py-1 text-xs font-semibold text-[#2D6BA3]">
               <CheckCircle2 className="h-3.5 w-3.5" />
               Completed
             </span>
@@ -435,7 +435,7 @@ export function LessonWorkspace({
           {completed && nextLesson ? (
             <Link
               href={`/courses/${course.slug}/lessons/${nextLesson.slug}`}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#123B2A] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[#0D2E21]"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#2D6BA3] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[#215382]"
             >
               Continue: {nextLesson.title}
               <ArrowRight className="h-3.5 w-3.5" />
@@ -443,7 +443,7 @@ export function LessonWorkspace({
           ) : completed ? (
             <Link
               href={`/courses/${course.slug}`}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#123B2A] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[#0D2E21]"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#2D6BA3] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[#215382]"
             >
               <Award className="h-3.5 w-3.5" />
               Course Overview
@@ -470,7 +470,7 @@ export function LessonWorkspace({
           >
             <div className="flex items-center justify-between border-b border-border-subtle px-4 py-3">
               <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-[#123B2A] dark:text-[#4ADE80]">
+                <p className="text-xs font-bold uppercase tracking-wider text-[#2D6BA3] dark:text-[#4ADE80]">
                   Syllabus Navigator
                 </p>
                 <p className="text-[11px] text-text-muted">
@@ -507,12 +507,12 @@ export function LessonWorkspace({
                               onClick={() => setSidebarOpen(false)}
                               className={`flex items-center gap-2 rounded-lg px-2.5 py-2 text-xs transition ${
                                 isCurrent
-                                  ? 'border border-[#123B2A] bg-[#EAF2EC] font-semibold text-[#123B2A] dark:border-emerald-500/40 dark:bg-emerald-500/15 dark:text-emerald-200'
+                                  ? 'border border-[#2D6BA3] bg-[#DBE3E9] font-semibold text-[#2D6BA3] dark:border-emerald-500/40 dark:bg-emerald-500/15 dark:text-emerald-200'
                                   : 'text-text-secondary hover:bg-bg-elevated hover:text-text-primary'
                               }`}
                             >
                               {isDone ? (
-                                <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#287D46] dark:text-emerald-400" />
+                                <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#2D6BA3] dark:text-emerald-400" />
                               ) : (
                                 <span className="h-2 w-2 shrink-0 rounded-full bg-border-strong" />
                               )}
@@ -546,7 +546,7 @@ export function LessonWorkspace({
                 </>
               ) : (
                 <>
-                  <BookOpen className="h-4 w-4 text-[#123B2A] dark:text-[#4ADE80]" />
+                  <BookOpen className="h-4 w-4 text-[#2D6BA3] dark:text-[#4ADE80]" />
                   <span className="text-xs font-semibold uppercase tracking-wide text-text-primary">
                     Interactive Lesson &amp; Task
                   </span>
@@ -562,8 +562,8 @@ export function LessonWorkspace({
               title={isFlipped ? `Back to task (${hintTimeLeft}s left)` : 'Show hint (30s timeout)'}
               className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition ${
                 isFlipped
-                  ? 'border border-[#123B2A]/30 bg-[#EAF2EC] text-[#123B2A] hover:bg-[#DCE9E0] dark:border-emerald-400/40 dark:bg-emerald-500/15 dark:text-emerald-200'
-                  : 'border border-[#B68A45]/40 bg-[#FEF7E6] text-[#9A6700] hover:bg-[#FDECC8] dark:border-amber-400/40 dark:bg-amber-500/15 dark:text-amber-300'
+                  ? 'border border-[#2D6BA3]/30 bg-[#DBE3E9] text-[#2D6BA3] hover:bg-[#CFDCE5] dark:border-emerald-400/40 dark:bg-emerald-500/15 dark:text-emerald-200'
+                  : 'border border-[#C5CA84]/40 bg-[#FEF7E6] text-[#9A6700] hover:bg-[#FDECC8] dark:border-amber-400/40 dark:bg-amber-500/15 dark:text-amber-300'
               }`}
             >
               {isFlipped ? (
@@ -610,13 +610,13 @@ export function LessonWorkspace({
                     {/* 1. What You Will Learn */}
                     <div className="rounded-xl border border-border-subtle bg-bg-secondary p-4">
                       <h2 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-text-heading">
-                        <ListChecks className="h-3.5 w-3.5 text-[#287D46]" />
+                        <ListChecks className="h-3.5 w-3.5 text-[#2D6BA3]" />
                         1. What You Will Learn
                       </h2>
                       <ul className="mt-2 space-y-1 text-xs text-text-secondary">
                         {pedagogy.what_you_will_learn.map((goal, idx) => (
                           <li key={idx} className="flex items-start gap-2">
-                            <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#287D46]" />
+                            <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#2D6BA3]" />
                             <span>{goal}</span>
                           </li>
                         ))}
@@ -696,7 +696,7 @@ export function LessonWorkspace({
                       )}
 
                       <div>
-                        <p className="text-[10px] font-semibold uppercase tracking-wider text-[#287D46]">
+                        <p className="text-[10px] font-semibold uppercase tracking-wider text-[#2D6BA3]">
                           Expected Example Output
                         </p>
                         <pre className="mt-1 overflow-x-auto rounded-lg border border-border-subtle bg-[#131C18] p-2.5 font-mono text-[11px] text-[#4ADE80]">
@@ -747,7 +747,7 @@ export function LessonWorkspace({
                 )}
 
                 {/* Try It Yourself: Graded Exercise Task */}
-                <div className="rounded-lg border border-[#123B2A]/35 bg-bg-elevated p-4">
+                <div className="rounded-lg border border-[#2D6BA3]/35 bg-bg-elevated p-4">
                   <div className="mb-2 flex items-center justify-between gap-2">
                     <span className="text-xs font-semibold uppercase tracking-wide text-text-heading">
                       Your Task: {lesson.exercise.title}
@@ -755,7 +755,7 @@ export function LessonWorkspace({
                     <button
                       type="button"
                       onClick={() => setIsFlipped(true)}
-                      className="inline-flex items-center gap-1 rounded-md border border-[#B68A45]/50 bg-[#FEF7E6] px-2.5 py-0.5 text-[11px] font-medium text-[#9A6700] transition hover:bg-[#FCEFD2]"
+                      className="inline-flex items-center gap-1 rounded-md border border-[#C5CA84]/50 bg-[#FEF7E6] px-2.5 py-0.5 text-[11px] font-medium text-[#9A6700] transition hover:bg-[#FCEFD2]"
                     >
                       <Lightbulb className="h-3 w-3" />
                       Need a Hint?
@@ -781,7 +781,7 @@ export function LessonWorkspace({
                             >
                               <p className="font-mono text-[#B42318]">Avoid: {mistake.wrong}</p>
                               <p className="mt-1 text-text-secondary">Why: {mistake.why}</p>
-                              <p className="mt-1 font-medium text-[#287D46]">Fix: {mistake.fix}</p>
+                              <p className="mt-1 font-medium text-[#2D6BA3]">Fix: {mistake.fix}</p>
                             </div>
                           ))}
                         </div>
@@ -800,13 +800,13 @@ export function LessonWorkspace({
                     <div className="rounded-lg border border-border-subtle bg-bg-secondary p-4">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-text-heading">
-                          <Trophy className="h-3.5 w-3.5 text-[#B68A45]" />
+                          <Trophy className="h-3.5 w-3.5 text-[#6A7830]" />
                           Challenge: {pedagogy.challenge_problem.title}
                         </span>
                         <button
                           type="button"
                           onClick={handleLoadChallenge}
-                          className="rounded-md bg-[#123B2A] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-[#0D2E21]"
+                          className="rounded-md bg-[#2D6BA3] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-[#215382]"
                         >
                           Load Challenge in Editor
                         </button>
@@ -821,7 +821,7 @@ export function LessonWorkspace({
 
                     {/* Lesson Summary */}
                     <div className="rounded-lg border border-border-subtle bg-bg-secondary p-4">
-                      <h3 className="text-xs font-semibold uppercase tracking-wide text-[#287D46]">
+                      <h3 className="text-xs font-semibold uppercase tracking-wide text-[#2D6BA3]">
                         Lesson Summary
                       </h3>
                       <ul className="mt-2 list-disc space-y-1 pl-4 text-xs text-text-secondary">
@@ -845,11 +845,11 @@ export function LessonWorkspace({
                   transform: 'rotateY(180deg)',
                 }}
               >
-                <div className="flex items-center justify-between gap-2 rounded-xl border border-[#B68A45]/35 bg-[#FEF7E6] px-4 py-3 dark:border-amber-500/30 dark:bg-amber-500/10">
+                <div className="flex items-center justify-between gap-2 rounded-xl border border-[#C5CA84]/35 bg-[#FEF7E6] px-4 py-3 dark:border-amber-500/30 dark:bg-amber-500/10">
                   <div>
                     <p className="text-xs font-semibold text-[#9A6700] dark:text-amber-300">
                       Hint Mode{' '}
-                      <span className="ml-1.5 rounded bg-[#B68A45]/20 px-1.5 py-0.5 font-mono text-[10px]">
+                      <span className="ml-1.5 rounded bg-[#E1E5AC]/20 px-1.5 py-0.5 font-mono text-[10px]">
                         {hintTimeLeft}s left
                       </span>
                     </p>
@@ -860,7 +860,7 @@ export function LessonWorkspace({
                   <button
                     type="button"
                     onClick={() => setIsFlipped(false)}
-                    className="shrink-0 rounded-lg border border-border-subtle bg-bg-secondary px-2.5 py-1.5 text-xs font-medium text-text-primary transition hover:border-[#123B2A]"
+                    className="shrink-0 rounded-lg border border-border-subtle bg-bg-secondary px-2.5 py-1.5 text-xs font-medium text-text-primary transition hover:border-[#2D6BA3]"
                   >
                     Back to Task
                   </button>
@@ -887,7 +887,7 @@ export function LessonWorkspace({
                       {lesson.exercise.hints.slice(0, revealedHints).map((hint, idx) => (
                         <div
                           key={idx}
-                          className="rounded-lg border border-[#B68A45]/30 bg-[#FEF7E6] p-3 text-xs leading-relaxed text-text-primary dark:border-amber-500/25 dark:bg-amber-500/10 dark:text-amber-100"
+                          className="rounded-lg border border-[#C5CA84]/30 bg-[#FEF7E6] p-3 text-xs leading-relaxed text-text-primary dark:border-amber-500/25 dark:bg-amber-500/10 dark:text-amber-100"
                         >
                           <span className="font-semibold text-[#9A6700] dark:text-amber-300">Hint #{idx + 1}:</span>{' '}
                           {hint}
@@ -902,7 +902,7 @@ export function LessonWorkspace({
                               Math.min(lesson.exercise.hints.length, n + 1)
                             )
                           }
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-[#B68A45]/40 bg-[#FEF7E6] px-3 py-1.5 text-xs font-medium text-[#9A6700] transition hover:bg-[#FDECC8] dark:border-amber-400/35 dark:bg-amber-500/10 dark:text-amber-300"
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-[#C5CA84]/40 bg-[#FEF7E6] px-3 py-1.5 text-xs font-medium text-[#9A6700] transition hover:bg-[#FDECC8] dark:border-amber-400/35 dark:bg-amber-500/10 dark:text-amber-300"
                         >
                           <Sparkles className="h-3.5 w-3.5" />
                           Reveal Next Hint ({revealedHints}/{lesson.exercise.hints.length})
@@ -915,7 +915,7 @@ export function LessonWorkspace({
                 {/* Solution Walkthrough (after attempt) */}
                 <div className="rounded-xl border border-border-subtle bg-bg-secondary p-4">
                   <div className="mb-2 flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold uppercase tracking-wide text-[#287D46] dark:text-emerald-300">
+                    <span className="text-xs font-semibold uppercase tracking-wide text-[#2D6BA3] dark:text-emerald-300">
                       Solution Walkthrough
                     </span>
                     {!attempted && (
@@ -964,7 +964,7 @@ export function LessonWorkspace({
           {/* Editor Action Toolbar */}
           <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-border-subtle bg-bg-secondary px-4 py-2">
             <div className="flex items-center gap-2">
-              <span className="rounded-md border border-border-subtle bg-[#EAF2EC] px-2 py-0.5 font-mono text-xs font-semibold uppercase text-[#123B2A] dark:bg-emerald-500/15 dark:text-emerald-300">
+              <span className="rounded-md border border-border-subtle bg-[#DBE3E9] px-2 py-0.5 font-mono text-xs font-semibold uppercase text-[#2D6BA3] dark:bg-emerald-500/15 dark:text-emerald-300">
                 {lesson.exercise.language}
               </span>
               <span className="hidden text-xs text-text-muted sm:inline">
@@ -1028,7 +1028,7 @@ export function LessonWorkspace({
               role="status"
               className={`flex shrink-0 flex-wrap items-center justify-between gap-2 border-b px-4 py-2 text-xs font-medium ${
                 submitBanner.type === 'success'
-                  ? 'border-[#287D46]/30 bg-[#EAF2EC] text-[#123B2A] dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-200'
+                  ? 'border-[#2D6BA3]/30 bg-[#DBE3E9] text-[#2D6BA3] dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-200'
                   : submitBanner.type === 'info'
                     ? 'border-[#9A6700]/30 bg-[#FEF7E6] text-[#9A6700] dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-200'
                     : 'border-[#B42318]/30 bg-[#FEECEC] text-[#B42318] dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-200'

@@ -44,10 +44,10 @@ export default async function CertificateVerifyPage({
 
         {cert ? (
           <div className="mt-6 space-y-4">
-            <div className="inline-flex items-center gap-2 rounded-md border border-[#287D46]/25 bg-[#EAF2EC] px-3 py-1 text-xs font-semibold text-[#123B2A] dark:bg-emerald-500/15 dark:text-emerald-300">
+            <div className="inline-flex items-center gap-2 rounded-md border border-[#2D6BA3]/25 bg-[#DBE3E9] px-3 py-1 text-xs font-semibold text-[#2D6BA3] dark:bg-emerald-500/15 dark:text-emerald-300">
               <CheckCircle2 className="h-4 w-4" /> Verified Platform Certificate
             </div>
-            <h1 className="font-display text-2xl font-bold text-[#123B2A] dark:text-text-primary">{cert.course_title}</h1>
+            <h1 className="font-display text-2xl font-bold text-[#2D6BA3] dark:text-text-primary">{cert.course_title}</h1>
             <p className="text-sm text-text-secondary">
               Awarded to <strong className="text-text-primary">{cert.student_name}</strong> on{' '}
               {new Date(cert.issued_at).toLocaleDateString('en-IN', {
@@ -58,7 +58,7 @@ export default async function CertificateVerifyPage({
               .
             </p>
             <div className="rounded-lg border border-border-subtle bg-bg-primary p-4 font-mono text-xs">
-              <div className="flex items-center gap-2 font-semibold text-[#287D46] dark:text-emerald-300">
+              <div className="flex items-center gap-2 font-semibold text-[#2D6BA3] dark:text-emerald-300">
                 <Award className="h-4 w-4" />
                 <span>Certificate ID: {cert.certificate_code}</span>
               </div>
@@ -69,7 +69,7 @@ export default async function CertificateVerifyPage({
             </div>
             <a
               href={`/api/certificates/${cert.certificate_code}/pdf`}
-              className="inline-flex items-center gap-2 rounded-lg bg-[#123B2A] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#0D2E21]"
+              className="inline-flex items-center gap-2 rounded-lg bg-[#2D6BA3] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#215382]"
             >
               <Download className="h-4 w-4" /> Download PDF Certificate
             </a>

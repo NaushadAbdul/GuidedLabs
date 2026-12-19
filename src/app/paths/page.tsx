@@ -36,7 +36,7 @@ export default async function MyLearningPage() {
           <div className="mt-4 flex flex-wrap gap-3">
             <Link
               href="/courses"
-              className="rounded-lg bg-[#123B2A] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0D2E21]"
+              className="rounded-lg bg-[#2D6BA3] px-4 py-2 text-xs font-semibold text-white hover:bg-[#215382]"
             >
               Browse Courses
             </Link>
@@ -74,7 +74,7 @@ export default async function MyLearningPage() {
                 <h1 className="font-display text-2xl font-bold text-text-heading sm:text-[32px] sm:leading-tight">
                   Welcome back, {profile.full_name}
                 </h1>
-                <span className="inline-flex items-center rounded-lg border border-[#B68A45]/60 bg-[#123B2A] px-3 py-1 font-mono text-xs font-bold tracking-wider text-white shadow-sm">
+                <span className="inline-flex items-center rounded-lg border border-[#C5CA84]/60 bg-[#2D6BA3] px-3 py-1 font-mono text-xs font-bold tracking-wider text-white shadow-sm">
                   Roll No: {profile.roll_number}
                 </span>
               </div>
@@ -89,7 +89,7 @@ export default async function MyLearningPage() {
             <div className="flex flex-wrap items-center gap-3">
               <Link
                 href="/assessment"
-                className="inline-flex items-center gap-2 rounded-lg bg-[#123B2A] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#0D2E21]"
+                className="inline-flex items-center gap-2 rounded-lg bg-[#2D6BA3] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#215382]"
               >
                 <Compass className="h-4 w-4" />
                 {data.hasCompletedAssessment ? 'Retake Skill Assessment' : 'Take Skill Assessment'}
@@ -100,7 +100,7 @@ export default async function MyLearningPage() {
           {!data.hasCompletedAssessment && (
             <div className="mt-5 flex flex-col justify-between gap-4 rounded-lg border border-border-strong bg-bg-elevated p-4 sm:flex-row sm:items-center">
               <div className="flex items-start gap-3">
-                <Sparkles className="mt-0.5 h-5 w-5 shrink-0 text-[#123B2A] dark:text-emerald-300" />
+                <Sparkles className="mt-0.5 h-5 w-5 shrink-0 text-[#2D6BA3] dark:text-emerald-300" />
                 <div>
                   <h2 className="text-sm font-semibold text-text-heading">
                     Start with your skill assessment or jump into a course
@@ -112,7 +112,7 @@ export default async function MyLearningPage() {
               </div>
               <Link
                 href="/assessment"
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-[#123B2A] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#0D2E21]"
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-[#2D6BA3] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#215382]"
               >
                 Begin Assessment <ArrowRight className="h-3.5 w-3.5" />
               </Link>
@@ -125,14 +125,14 @@ export default async function MyLearningPage() {
           <div className="rounded-xl border border-border-subtle bg-bg-secondary p-4">
             <div className="flex items-center justify-between text-xs text-text-muted">
               <span>XP &amp; Academic Level</span>
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-bg-elevated text-[#123B2A] dark:text-emerald-300">
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-bg-elevated text-[#2D6BA3] dark:text-emerald-300">
                 <Zap className="h-4 w-4" />
               </span>
             </div>
             <p className="mt-2 font-display text-2xl font-bold text-text-primary">{data.totalXp} XP</p>
             <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-bg-subtle">
               <div
-                className="h-full rounded-full bg-[#123B2A] dark:bg-[#287D46]"
+                className="h-full rounded-full bg-[#2D6BA3] dark:bg-[#2D6BA3]"
                 style={{ width: `${data.levelInfo.progressPercent}%` }}
               />
             </div>
@@ -157,7 +157,7 @@ export default async function MyLearningPage() {
           <div className="rounded-xl border border-border-subtle bg-bg-secondary p-4">
             <div className="flex items-center justify-between text-xs text-text-muted">
               <span>Curriculum Progress</span>
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-bg-elevated text-[#287D46]">
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-bg-elevated text-[#2D6BA3]">
                 <BookOpen className="h-4 w-4" />
               </span>
             </div>
@@ -206,7 +206,7 @@ export default async function MyLearningPage() {
                 <div className="mt-4">
                   <Link
                     href={`/courses/${data.recommendedNextLesson.courseSlug}/lessons/${data.recommendedNextLesson.lessonSlug}`}
-                    className="inline-flex items-center gap-2 rounded-lg bg-[#123B2A] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#0D2E21]"
+                    className="inline-flex items-center gap-2 rounded-lg bg-[#2D6BA3] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#215382]"
                   >
                     Open Interactive Lesson <ArrowRight className="h-3.5 w-3.5" />
                   </Link>
@@ -219,14 +219,14 @@ export default async function MyLearningPage() {
                 <h2 className="font-display text-[20px] font-semibold text-text-primary">
                   Enrolled &amp; Started Courses
                 </h2>
-                <Link href="/courses" className="text-xs font-semibold text-[#123B2A] hover:underline dark:text-emerald-300">
+                <Link href="/courses" className="text-xs font-semibold text-[#2D6BA3] hover:underline dark:text-emerald-300">
                   Explore catalog
                 </Link>
               </div>
               {data.coursesInProgress.length === 0 ? (
                 <p className="mt-3 text-sm text-text-muted">
                   You have not started a course yet. Open your recommended lesson or browse the{' '}
-                  <Link href="/courses" className="font-semibold text-[#123B2A] underline dark:text-[#4ADE80]">
+                  <Link href="/courses" className="font-semibold text-[#2D6BA3] underline dark:text-[#4ADE80]">
                     Course Catalog
                   </Link>
                   .
@@ -243,7 +243,7 @@ export default async function MyLearningPage() {
                         <div className="flex items-center justify-between gap-2">
                           <Link
                             href={`/courses/${c.slug}`}
-                            className="font-display text-sm font-semibold text-text-primary hover:text-[#123B2A] dark:hover:text-[#4ADE80]"
+                            className="font-display text-sm font-semibold text-text-primary hover:text-[#2D6BA3] dark:hover:text-[#4ADE80]"
                           >
                             {c.title}
                           </Link>
@@ -253,14 +253,14 @@ export default async function MyLearningPage() {
                         </div>
                         <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-bg-subtle">
                           <div
-                            className="h-full rounded-full bg-[#287D46]"
+                            className="h-full rounded-full bg-[#2D6BA3]"
                             style={{ width: `${pct}%` }}
                           />
                         </div>
                         <div className="mt-3 flex justify-end">
                           <Link
                             href={`/courses/${c.slug}/lessons/${c.nextLessonSlug}`}
-                            className="text-xs font-semibold text-[#123B2A] hover:underline dark:text-[#4ADE80]"
+                            className="text-xs font-semibold text-[#2D6BA3] hover:underline dark:text-[#4ADE80]"
                           >
                             Resume: {c.nextLessonTitle} →
                           </Link>
@@ -280,12 +280,12 @@ export default async function MyLearningPage() {
             <div className="rounded-xl border border-border-subtle bg-bg-secondary p-5">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <Trophy className="h-4 w-4 text-[#B68A45]" />
+                  <Trophy className="h-4 w-4 text-[#6A7830]" />
                   <h2 className="font-display text-lg font-semibold text-text-primary">Recent Achievements</h2>
                 </div>
                 <Link
                   href="/achievements"
-                  className="text-xs font-medium text-[#123B2A] hover:underline dark:text-[#4ADE80]"
+                  className="text-xs font-medium text-[#2D6BA3] hover:underline dark:text-[#4ADE80]"
                 >
                   All Badges
                 </Link>
@@ -331,7 +331,7 @@ export default async function MyLearningPage() {
                 </div>
                 <Link
                   href="/projects"
-                  className="text-xs font-medium text-[#123B2A] hover:underline dark:text-[#4ADE80]"
+                  className="text-xs font-medium text-[#2D6BA3] hover:underline dark:text-[#4ADE80]"
                 >
                   Project Studio
                 </Link>
@@ -339,7 +339,7 @@ export default async function MyLearningPage() {
               {data.projectsInProgress.length === 0 ? (
                 <p className="mt-3 text-sm text-text-muted">
                   Start a guided build in the{' '}
-                  <Link href="/projects" className="font-semibold text-[#123B2A] underline dark:text-[#4ADE80]">
+                  <Link href="/projects" className="font-semibold text-[#2D6BA3] underline dark:text-[#4ADE80]">
                     Project Studio
                   </Link>{' '}
                   to construct your portfolio.
@@ -352,7 +352,7 @@ export default async function MyLearningPage() {
                       <Link
                         key={p.project_slug}
                         href={`/projects/${p.project_slug}`}
-                        className="flex items-center justify-between rounded-lg border border-border-subtle bg-bg-primary p-3 hover:border-[#123B2A]/40"
+                        className="flex items-center justify-between rounded-lg border border-border-subtle bg-bg-primary p-3 hover:border-[#2D6BA3]/40"
                       >
                         <span className="text-sm font-medium text-text-primary">{def?.title ?? p.project_slug}</span>
                         <span className="text-xs font-medium capitalize text-[#245FA6] dark:text-[#60A5FA]">

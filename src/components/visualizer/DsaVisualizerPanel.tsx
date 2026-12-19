@@ -111,7 +111,7 @@ export function DsaVisualizerPanel() {
             onClick={() => setCategory(t.id)}
             className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
               category === t.id
-                ? 'border-[#123B2A] bg-[#123B2A] text-white'
+                ? 'border-[#2D6BA3] bg-[#2D6BA3] text-white'
                 : 'border-border-subtle bg-bg-secondary text-text-secondary hover:bg-bg-elevated hover:text-text-heading'
             }`}
           >
@@ -245,7 +245,7 @@ export function DsaVisualizerPanel() {
       <div className="rounded-xl border border-border-subtle bg-bg-secondary p-5 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-[#285640]">
+            <p className="text-xs font-semibold uppercase tracking-wider text-[#6AA6DA]">
               Step {stepIdx + 1} of {steps.length}
             </p>
             <h2 className="font-display text-lg font-bold text-text-heading">
@@ -280,11 +280,11 @@ export function DsaVisualizerPanel() {
                 const boxColor = isFound
                   ? 'border-[#4ADE80] bg-[#14532D] text-white'
                   : isActive
-                    ? 'border-[#B68A45] bg-[#4A3B19] text-white'
+                    ? 'border-[#C5CA84] bg-[#4A3B19] text-white'
                     : isCompared
                       ? 'border-[#60A5FA] bg-[#1E3A5F] text-white'
                       : isSorted
-                        ? 'border-[#287D46] bg-[#14261D] text-[#4ADE80]'
+                        ? 'border-[#2D6BA3] bg-[#14261D] text-[#4ADE80]'
                         : inRange
                           ? 'border-white/30 bg-[#1E2B25] text-white'
                           : 'border-white/15 bg-[#0F1714] text-[#CBD5E1]';
@@ -338,7 +338,7 @@ export function DsaVisualizerPanel() {
                         isFront
                           ? 'border-[#4ADE80] bg-[#14532D] text-white'
                           : isRear
-                            ? 'border-[#B68A45] bg-[#4A3B19] text-white'
+                            ? 'border-[#C5CA84] bg-[#4A3B19] text-white'
                             : 'border-white/20 bg-[#0F1714] text-[#E2E8F0]'
                       }`}
                     >
@@ -418,7 +418,7 @@ export function DsaVisualizerPanel() {
                         visited
                           ? 'border-[#4ADE80] bg-[#14532D] text-white'
                           : inFrontier
-                            ? 'border-[#B68A45] bg-[#4A3B19] text-white'
+                            ? 'border-[#C5CA84] bg-[#4A3B19] text-white'
                             : 'border-white/20 bg-[#0F1714] text-[#94A3B8]'
                       }`}
                     >
@@ -446,7 +446,7 @@ export function DsaVisualizerPanel() {
         <div className="rounded-lg border border-border-subtle bg-bg-primary p-4">
           <p className="text-sm leading-relaxed text-text-primary">{current.explanation}</p>
           {current.resultText && (
-            <p className="mt-2 font-mono text-xs font-semibold text-[#123B2A] dark:text-[#4ADE80]">
+            <p className="mt-2 font-mono text-xs font-semibold text-[#2D6BA3] dark:text-[#4ADE80]">
               {current.resultText}
             </p>
           )}
@@ -456,7 +456,7 @@ export function DsaVisualizerPanel() {
         <div className="space-y-3">
           <div className="h-2 w-full overflow-hidden rounded-full bg-bg-subtle">
             <div
-              className="h-full rounded-full bg-[#123B2A] transition-all duration-300"
+              className="h-full rounded-full bg-[#2D6BA3] transition-all duration-300"
               style={{ width: `${progressPct}%` }}
             />
           </div>
@@ -480,7 +480,7 @@ export function DsaVisualizerPanel() {
                 if (stepIdx >= steps.length - 1) setStepIdx(0);
                 setPlaying((p) => !p);
               }}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#123B2A] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0D2E21]"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#2D6BA3] px-4 py-2 text-xs font-semibold text-white hover:bg-[#215382]"
             >
               {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4 fill-current" />}
               {playing ? 'Pause' : stepIdx >= steps.length - 1 ? 'Replay' : 'Play'}

@@ -86,7 +86,7 @@ export function AiMentorDrawer({
     <div className="rounded-xl border border-border-subtle bg-bg-secondary p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#EAF2EC] text-[#123B2A] dark:bg-emerald-500/15 dark:text-emerald-300">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#DBE3E9] text-[#2D6BA3] dark:bg-emerald-500/15 dark:text-emerald-300">
             <Bot className="h-4 w-4" />
           </div>
           <div>
@@ -131,7 +131,7 @@ export function AiMentorDrawer({
             }}
             className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition ${
               action === btn.id
-                ? 'border-[#123B2A] bg-[#EAF2EC] text-[#123B2A] dark:border-emerald-500/40 dark:bg-emerald-500/15 dark:text-emerald-300'
+                ? 'border-[#2D6BA3] bg-[#DBE3E9] text-[#2D6BA3] dark:border-emerald-500/40 dark:bg-emerald-500/15 dark:text-emerald-300'
                 : 'border-border-subtle bg-bg-elevated text-text-secondary hover:text-text-primary'
             }`}
           >
@@ -158,7 +158,7 @@ export function AiMentorDrawer({
         <button
           type="submit"
           disabled={loading}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-[#123B2A] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#0D2E21] disabled:opacity-50"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-[#2D6BA3] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#215382] disabled:opacity-50"
         >
           {loading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}
           <span>Ask</span>
@@ -173,7 +173,7 @@ export function AiMentorDrawer({
 
       {response && (
         <div className="mt-3 rounded-lg border border-border-subtle bg-bg-primary p-3.5 text-xs leading-relaxed text-text-secondary">
-          <div className="mb-2 flex items-center gap-1.5 text-[11px] font-medium text-[#123B2A] dark:text-[#4ADE80]">
+          <div className="mb-2 flex items-center gap-1.5 text-[11px] font-medium text-[#2D6BA3] dark:text-[#4ADE80]">
             <Sparkles className="h-3.5 w-3.5" />
             <span>{response.available ? 'AI Mentor Response' : 'Built-in Fallback Guidance'}</span>
           </div>

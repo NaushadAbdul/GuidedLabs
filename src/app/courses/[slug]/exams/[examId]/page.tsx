@@ -111,7 +111,7 @@ export default async function CourseExamPage({
           </p>
           <Link
             href={`/courses/${slug}`}
-            className="mt-5 inline-flex items-center justify-center rounded-lg bg-[#123B2A] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#0D2E21]"
+            className="mt-5 inline-flex items-center justify-center rounded-lg bg-[#2D6BA3] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#215382]"
           >
             Back to Course
           </Link>

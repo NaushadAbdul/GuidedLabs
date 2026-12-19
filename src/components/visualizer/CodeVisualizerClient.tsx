@@ -88,7 +88,7 @@ export function CodeVisualizerClient({
           {safeReturnTo && (
             <Link
               href={safeReturnTo}
-              className="mb-2 inline-flex items-center gap-1.5 text-xs font-semibold text-[#123B2A] hover:underline dark:text-[#4ADE80]"
+              className="mb-2 inline-flex items-center gap-1.5 text-xs font-semibold text-[#2D6BA3] hover:underline dark:text-[#4ADE80]"
             >
               <ArrowLeft className="h-3.5 w-3.5" /> Back to Lesson
             </Link>
@@ -108,7 +108,7 @@ export function CodeVisualizerClient({
             onClick={() => setActiveTab('code')}
             className={`inline-flex items-center gap-1.5 rounded-md px-3.5 py-2 text-xs font-semibold transition ${
               activeTab === 'code'
-                ? 'bg-[#123B2A] text-white'
+                ? 'bg-[#2D6BA3] text-white'
                 : 'text-text-secondary hover:text-text-primary'
             }`}
           >
@@ -119,7 +119,7 @@ export function CodeVisualizerClient({
             onClick={() => setActiveTab('dsa')}
             className={`inline-flex items-center gap-1.5 rounded-md px-3.5 py-2 text-xs font-semibold transition ${
               activeTab === 'dsa'
-                ? 'bg-[#123B2A] text-white'
+                ? 'bg-[#2D6BA3] text-white'
                 : 'text-text-secondary hover:text-text-primary'
             }`}
           >
@@ -147,7 +147,7 @@ export function CodeVisualizerClient({
                     }}
                     className={`rounded-md px-3 py-1.5 font-mono text-xs font-semibold uppercase transition ${
                       language === lang
-                        ? 'bg-[#123B2A] text-white'
+                        ? 'bg-[#2D6BA3] text-white'
                         : 'text-text-secondary hover:text-text-primary'
                     }`}
                   >
@@ -186,7 +186,7 @@ export function CodeVisualizerClient({
                   setStepIdx(0);
                   setPlaying(false);
                 }}
-                className="rounded-lg bg-[#123B2A] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#0D2E21]"
+                className="rounded-lg bg-[#2D6BA3] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#215382]"
               >
                 Visualize Execution
               </button>
@@ -218,13 +218,13 @@ export function CodeVisualizerClient({
           {/* Split Workspace */}
           <div className="grid gap-5 lg:grid-cols-12">
             {/* Left: Line-Numbered Highlighted Code Panel */}
-            <div className="flex flex-col overflow-hidden rounded-xl border border-[#DCE4DE] bg-[#131C18] text-[#E2E8F0] lg:col-span-6">
-              <div className="flex items-center justify-between border-b border-white/10 bg-[#0D2E21] px-4 py-2.5">
+            <div className="flex flex-col overflow-hidden rounded-xl border border-[#DBE3E9] bg-[#131C18] text-[#E2E8F0] lg:col-span-6">
+              <div className="flex items-center justify-between border-b border-white/10 bg-[#215382] px-4 py-2.5">
                 <div className="flex items-center gap-2">
-                  <Terminal className="h-4 w-4 text-[#B68A45]" />
+                  <Terminal className="h-4 w-4 text-[#6A7830]" />
                   <span className="font-mono text-xs font-semibold text-white">{program.title}</span>
                 </div>
-                <span className="rounded bg-[#285640] px-2 py-0.5 font-mono text-[10px] uppercase text-white">
+                <span className="rounded bg-[#6AA6DA] px-2 py-0.5 font-mono text-[10px] uppercase text-white">
                   {language}
                 </span>
               </div>
@@ -308,7 +308,7 @@ export function CodeVisualizerClient({
                         if (stepIdx >= program.steps.length - 1) setStepIdx(0);
                         setPlaying((p) => !p);
                       }}
-                      className="inline-flex items-center gap-1 rounded-md bg-[#287D46] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#1E6236]"
+                      className="inline-flex items-center gap-1 rounded-md bg-[#2D6BA3] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#1E6236]"
                     >
                       {playing ? (
                         <Pause className="h-3.5 w-3.5" />
@@ -347,7 +347,7 @@ export function CodeVisualizerClient({
             <div className="space-y-4 lg:col-span-6">
               {/* Explanation Card */}
               <div className="rounded-xl border border-border-subtle bg-bg-secondary p-4">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#285640]">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#6AA6DA]">
                   Line {currentStep.line} Explanation
                 </p>
                 <p className="mt-1.5 text-sm leading-relaxed text-text-primary">
@@ -358,7 +358,7 @@ export function CodeVisualizerClient({
               {/* Variables Table */}
               <div className="rounded-xl border border-border-subtle bg-bg-secondary p-4">
                 <h2 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-heading">
-                  <Cpu className="h-3.5 w-3.5 text-[#123B2A]" /> Variable Inspector
+                  <Cpu className="h-3.5 w-3.5 text-[#2D6BA3]" /> Variable Inspector
                 </h2>
                 {currentStep.variables.length === 0 ? (
                   <p className="mt-2 text-xs text-text-muted">No active variables at this line yet.</p>
@@ -377,7 +377,7 @@ export function CodeVisualizerClient({
                           <tr
                             key={v.name}
                             className={`border-b border-border-subtle/50 ${
-                              v.changed ? 'bg-[#EAF2EC] dark:bg-emerald-500/10' : ''
+                              v.changed ? 'bg-[#DBE3E9] dark:bg-emerald-500/10' : ''
                             }`}
                           >
                             <td className="py-2 pr-3 font-semibold text-text-heading">{v.name}</td>
@@ -388,7 +388,7 @@ export function CodeVisualizerClient({
                                   {v.previousValue}
                                 </span>
                               )}
-                              <span className={v.changed ? 'font-bold text-[#123B2A] dark:text-[#4ADE80]' : ''}>
+                              <span className={v.changed ? 'font-bold text-[#2D6BA3] dark:text-[#4ADE80]' : ''}>
                                 {v.value}
                               </span>
                             </td>
@@ -414,7 +414,7 @@ export function CodeVisualizerClient({
                           <div
                             className={`flex h-10 w-10 items-center justify-center rounded-lg border font-mono text-xs font-bold ${
                               active
-                                ? 'border-[#123B2A] bg-[#123B2A] text-white'
+                                ? 'border-[#2D6BA3] bg-[#2D6BA3] text-white'
                                 : 'border-border-subtle bg-bg-primary text-text-primary'
                             }`}
                           >
@@ -440,7 +440,7 @@ export function CodeVisualizerClient({
                         key={i}
                         className={`rounded-lg border px-3 py-2 font-mono text-xs ${
                           frame.active
-                            ? 'border-[#123B2A] bg-[#EAF2EC] text-[#123B2A]'
+                            ? 'border-[#2D6BA3] bg-[#DBE3E9] text-[#2D6BA3]'
                             : 'border-border-subtle bg-bg-primary text-text-secondary'
                         }`}
                       >
@@ -449,7 +449,7 @@ export function CodeVisualizerClient({
                             {frame.fnName}({frame.args})
                           </span>
                           {frame.returnValue && (
-                            <span className="rounded bg-[#287D46] px-1.5 py-0.5 text-[10px] text-white">
+                            <span className="rounded bg-[#2D6BA3] px-1.5 py-0.5 text-[10px] text-white">
                               returns {frame.returnValue}
                             </span>
                           )}
@@ -477,7 +477,7 @@ export function CodeVisualizerClient({
                         key={cell.address}
                         className={`rounded-lg border p-2.5 font-mono text-xs ${
                           cell.highlight
-                            ? 'border-[#123B2A] bg-[#EAF2EC] text-[#123B2A]'
+                            ? 'border-[#2D6BA3] bg-[#DBE3E9] text-[#2D6BA3]'
                             : 'border-border-subtle bg-bg-primary text-text-primary'
                         }`}
                       >
@@ -487,7 +487,7 @@ export function CodeVisualizerClient({
                         </div>
                         <div className="mt-1 font-bold">{cell.value}</div>
                         {cell.pointsTo && (
-                          <div className="mt-0.5 text-[10px] text-[#285640]">
+                          <div className="mt-0.5 text-[10px] text-[#6AA6DA]">
                             points to → {cell.pointsTo}
                           </div>
                         )}

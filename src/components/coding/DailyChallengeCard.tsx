@@ -67,7 +67,7 @@ export function DailyChallengeCard({ challenge }: { challenge: DailyChallenge })
             <p className="text-xs text-text-muted">{challenge.dateKey}</p>
           </div>
         </div>
-        <span className="rounded-md border border-[#B68A45]/30 bg-[#FEF7E6] px-2.5 py-0.5 text-xs font-semibold text-[#9A6700] dark:bg-amber-500/15 dark:text-amber-300">
+        <span className="rounded-md border border-[#C5CA84]/30 bg-[#FEF7E6] px-2.5 py-0.5 text-xs font-semibold text-[#9A6700] dark:bg-amber-500/15 dark:text-amber-300">
           +{challenge.xpReward} XP
         </span>
       </div>
@@ -88,7 +88,7 @@ export function DailyChallengeCard({ challenge }: { challenge: DailyChallenge })
           type="button"
           onClick={handleRunAndVerify}
           disabled={running}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-[#123B2A] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0D2E21] disabled:opacity-60"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-[#2D6BA3] px-4 py-2 text-xs font-semibold text-white hover:bg-[#215382] disabled:opacity-60"
         >
           {running ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Play className="h-3.5 w-3.5" />}
           {running ? 'Running in Pyodide...' : 'Run & Claim XP'}
@@ -96,7 +96,7 @@ export function DailyChallengeCard({ challenge }: { challenge: DailyChallenge })
 
         {output && (
           <span className="font-mono text-xs text-text-secondary">
-            Output: <code className="font-semibold text-[#123B2A] dark:text-[#4ADE80]">{output}</code>
+            Output: <code className="font-semibold text-[#2D6BA3] dark:text-[#4ADE80]">{output}</code>
           </span>
         )}
       </div>
@@ -105,7 +105,7 @@ export function DailyChallengeCard({ challenge }: { challenge: DailyChallenge })
         <div
           className={`mt-3 flex items-center gap-2 rounded-lg border p-2.5 text-xs ${
             statusMsg.ok
-              ? 'border-[#287D46]/30 bg-[#EAF2EC] text-[#123B2A] dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300'
+              ? 'border-[#2D6BA3]/30 bg-[#DBE3E9] text-[#2D6BA3] dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300'
               : 'border-[#B42318]/30 bg-[#FEECEC] text-[#B42318] dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300'
           }`}
         >
