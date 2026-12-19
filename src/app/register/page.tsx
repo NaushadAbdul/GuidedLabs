@@ -222,7 +222,7 @@ export default function RegisterPage() {
                 Full Student Name *
               </label>
               <div className="flex items-center gap-2">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#E5F0FC] text-[#2872C0] shadow-sm">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#E5F0FC] text-[#1D70C6] ring-4 ring-white/80 shadow-sm">
                   <User className="h-4 w-4" />
                 </span>
                 <input
@@ -243,7 +243,7 @@ export default function RegisterPage() {
                   Roll Number *
                 </label>
                 <div className="flex items-center gap-2">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#E5F0FC] text-[#2872C0] shadow-sm">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#E5F0FC] text-[#1D70C6] ring-4 ring-white/80 shadow-sm">
                     <GraduationCap className="h-4 w-4" />
                   </span>
                   <input
@@ -263,7 +263,7 @@ export default function RegisterPage() {
                   Year of Study *
                 </label>
                 <div className="flex items-center gap-2">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#E5F0FC] text-[#2872C0] shadow-sm">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#E5F0FC] text-[#1D70C6] ring-4 ring-white/80 shadow-sm">
                     <Calendar className="h-4 w-4" />
                   </span>
                   <select
@@ -287,7 +287,7 @@ export default function RegisterPage() {
                 Branch / Department *
               </label>
               <div className="flex items-center gap-2">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#E5F0FC] text-[#2872C0] shadow-sm">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#E5F0FC] text-[#1D70C6] ring-4 ring-white/80 shadow-sm">
                   <BookOpen className="h-4 w-4" />
                 </span>
                 <select
@@ -310,7 +310,7 @@ export default function RegisterPage() {
                 College Email *
               </label>
               <div className="flex items-center gap-2">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#E5F0FC] text-[#2872C0] shadow-sm">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#E5F0FC] text-[#1D70C6] ring-4 ring-white/80 shadow-sm">
                   <Mail className="h-4 w-4" />
                 </span>
                 <input
@@ -331,7 +331,7 @@ export default function RegisterPage() {
                   Password *
                 </label>
                 <div className="flex items-center gap-2">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#E5F0FC] text-[#2872C0] shadow-sm">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#E5F0FC] text-[#1D70C6] ring-4 ring-white/80 shadow-sm">
                     <Lock className="h-4 w-4" />
                   </span>
                   <div className="relative w-full">
@@ -357,18 +357,23 @@ export default function RegisterPage() {
               </div>
 
               <div>
-                <label htmlFor="confirmPassword" className="mb-1 ml-1 block text-[11px] font-semibold text-[#173D66]">
+                <label htmlFor="confirmPassword" className="mb-1 ml-11 block text-[11px] font-semibold text-[#173D66]">
                   Confirm Password *
                 </label>
-                <input
-                  id="confirmPassword"
-                  type="password"
-                  required
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  placeholder="Re-enter password"
-                  className="w-full rounded-full border border-white/85 bg-white/72 backdrop-blur-md shadow-[inset_0_1px_2px_rgba(255,255,255,0.8)] px-4 py-2 text-sm text-[#0F2F57] placeholder:text-[#7E96AF] focus:border-[#3A84CE] focus:outline-none focus:ring-2 focus:ring-[#3A84CE]/20"
-                />
+                <div className="flex items-center gap-2">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#E5F0FC] text-[#1D70C6] ring-4 ring-white/80 shadow-sm">
+                    <Lock className="h-4 w-4" />
+                  </span>
+                  <input
+                    id="confirmPassword"
+                    type="password"
+                    required
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    placeholder="Re-enter password"
+                    className="w-full rounded-full border border-white/85 bg-white/72 px-4 py-2 text-sm text-[#0F2F57] placeholder:text-[#7E96AF] shadow-[inset_0_1px_2px_rgba(255,255,255,0.8)] backdrop-blur-md focus:border-[#3A84CE] focus:outline-none focus:ring-2 focus:ring-[#3A84CE]/20"
+                  />
+                </div>
               </div>
             </div>
 

@@ -140,8 +140,8 @@ function LoginForm() {
         )}
 
         <form onSubmit={handleLogin} className="mt-6 space-y-4">
-          <div className="relative flex items-center rounded-full border border-white/90 bg-white/72 px-2 py-1.5 shadow-[inset_0_1px_2px_rgba(255,255,255,0.85),0_6px_16px_-8px_rgba(18,75,140,0.2)] backdrop-blur-md focus-within:border-[#3A84CE] focus-within:bg-white/90 focus-within:ring-2 focus-within:ring-[#3A84CE]/20">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#E5F0FC] text-[#2872C0]">
+          <div className="relative flex items-center rounded-full border border-white/90 bg-white/75 px-2.5 py-1.5 shadow-[inset_0_1px_2px_rgba(255,255,255,0.9),0_6px_18px_-8px_rgba(18,75,140,0.2)] backdrop-blur-md focus-within:border-[#3A84CE] focus-within:bg-white/95 focus-within:ring-2 focus-within:ring-[#3A84CE]/20">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#E5F0FC] text-[#1D70C6] ring-1 ring-[#CFE3F8]">
               <Mail className="h-4 w-4" />
             </span>
             <label htmlFor="loginEmail" className="sr-only">
@@ -158,8 +158,8 @@ function LoginForm() {
             />
           </div>
 
-          <div className="relative flex items-center rounded-full border border-white/90 bg-white/72 px-2 py-1.5 shadow-[inset_0_1px_2px_rgba(255,255,255,0.85),0_6px_16px_-8px_rgba(18,75,140,0.2)] backdrop-blur-md focus-within:border-[#3A84CE] focus-within:bg-white/90 focus-within:ring-2 focus-within:ring-[#3A84CE]/20">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#E5F0FC] text-[#2872C0]">
+          <div className="relative flex items-center rounded-full border border-white/90 bg-white/75 px-2.5 py-1.5 shadow-[inset_0_1px_2px_rgba(255,255,255,0.9),0_6px_18px_-8px_rgba(18,75,140,0.2)] backdrop-blur-md focus-within:border-[#3A84CE] focus-within:bg-white/95 focus-within:ring-2 focus-within:ring-[#3A84CE]/20">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#E5F0FC] text-[#1D70C6] ring-1 ring-[#CFE3F8]">
               <Lock className="h-4 w-4" />
             </span>
             <label htmlFor="loginPassword" className="sr-only">

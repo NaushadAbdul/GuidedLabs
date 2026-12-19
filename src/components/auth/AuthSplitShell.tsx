@@ -6,13 +6,12 @@ import Link from 'next/link';
 import { BookOpen, Cpu, Trophy } from 'lucide-react';
 
 /**
- * Sky-blue frosted glassmorphic split authentication shell featuring the
- * Amrita Sai campus building (lower crop — zero baked-in sky banner text)
- * and institute crest.
+ * Glassmorphic sky-blue split authentication layout using the cropped
+ * Amrita Sai campus building (`campus-building.jpg`) with zero sky text bleed.
  */
 export function AuthSplitShell({
   variant = 'login',
-  maxWidthClass = 'max-w-[1040px]',
+  maxWidthClass,
   children,
 }: {
   variant?: 'login' | 'register';
@@ -21,36 +20,64 @@ export function AuthSplitShell({
   maxWidthClass?: string;
   children: React.ReactNode;
 }) {
+  const widthCls = maxWidthClass ?? (variant === 'login' ? 'max-w-[980px]' : 'max-w-[1040px]');
+
   return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-gradient-to-b from-[#69B5F2] via-[#AED8F9] to-[#DCECF9] px-4 py-8 text-[#0F2F57] sm:px-6 lg:py-10">
-      {/* Soft Sunlit Sky Clouds Layer (Upper Backdrop) */}
+    <div
+      className="relative flex min-h-screen items-center justify-center overflow-hidden px-4 py-8 text-[#0A3566] sm:px-6 lg:py-10"
+      style={{
+        background:
+          'linear-gradient(180deg, #54A9ED 0%, #86CAF7 34%, #BFE3FC 58%, #E4F2FD 100%)',
+      }}
+    >
+      {/* Natural Sunlit Cloud Canopy Behind Card */}
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div className="absolute -left-24 top-6 h-72 w-[46rem] rounded-full bg-white/45 blur-3xl" />
-        <div className="absolute right-0 top-0 h-80 w-[40rem] rounded-full bg-white/55 blur-3xl" />
-        <div className="absolute left-1/3 top-20 h-64 w-[38rem] rounded-full bg-[#EBF6FF]/60 blur-3xl" />
-        <div className="absolute -right-20 top-44 h-64 w-96 rounded-full bg-white/45 blur-3xl" />
+        <div
+          className="absolute -left-16 -top-12 h-80 w-[44rem] rounded-full opacity-75 blur-3xl"
+          style={{ background: 'radial-gradient(circle, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0) 70%)' }}
+        />
+        <div
+          className="absolute right-[-6%] top-[-4%] h-96 w-[46rem] rounded-full opacity-85 blur-3xl"
+          style={{ background: 'radial-gradient(circle, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0) 72%)' }}
+        />
+        <div
+          className="absolute left-[22%] top-[12%] h-72 w-[42rem] rounded-full opacity-70 blur-3xl"
+          style={{ background: 'radial-gradient(circle, rgba(255,255,255,0.85) 0%, rgba(255,255,255,0) 70%)' }}
+        />
+        <div
+          className="absolute -left-10 top-[34%] h-64 w-[30rem] rounded-full opacity-65 blur-2xl"
+          style={{ background: 'radial-gradient(circle, rgba(255,255,255,0.85) 0%, rgba(255,255,255,0) 72%)' }}
+        />
       </div>
 
-      {/* Lower-Only Cropped Campus Building Backdrop (hides upper sky text completely) */}
+      {/* Blurred Campus Building Along Lower Viewport (Clean File — Zero Sky Text) */}
       <div
         aria-hidden="true"
         className="pointer-events-none fixed inset-x-0 bottom-0 h-[56vh] overflow-hidden"
+        style={{
+          WebkitMaskImage: 'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.8) 26%, black 55%, black 100%)',
+          maskImage: 'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.8) 26%, black 55%, black 100%)',
+        }}
       >
-        <div className="relative h-[200%] w-full -translate-y-[48%]">
-          <Image
-            src="/images/campus-bg.jpg"
-            alt=""
-            fill
-            priority
-            quality={95}
-            sizes="100vw"
-            className="scale-105 select-none object-cover object-bottom blur-[2.5px]"
-          />
-        </div>
-        <div className="absolute inset-0 bg-gradient-to-b from-[#AED8F9] via-[#D8ECF9]/25 to-[#E5F2FB]/55" />
+        <Image
+          src="/images/campus-building.jpg"
+          alt=""
+          fill
+          priority
+          quality={95}
+          sizes="100vw"
+          className="scale-[1.03] select-none object-cover object-center blur-[2.5px]"
+        />
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'linear-gradient(180deg, rgba(183,222,250,0.35) 0%, rgba(218,239,254,0.18) 65%, rgba(235,246,255,0.72) 100%)',
+          }}
+        />
       </div>
 
-      {/* Crisp Decorative Sky-Blue & Soft-Pear Corner Wave Ribbons */}
+      {/* Sweeping Glossy Blue Top-Left & Pear/Blue Bottom-Right Corner Ribbons */}
       <svg
         aria-hidden="true"
         viewBox="0 0 1440 900"
@@ -58,68 +85,93 @@ export function AuthSplitShell({
         className="pointer-events-none fixed inset-0 h-full w-full"
       >
         <defs>
-          <linearGradient id="glassTopWaveOuter" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#2B84DC" stopOpacity="0.92" />
-            <stop offset="100%" stopColor="#77C0F7" stopOpacity="0.45" />
+          <linearGradient id="cornerTopBlue" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#1D75CE" stopOpacity="0.92" />
+            <stop offset="65%" stopColor="#4CA1EA" stopOpacity="0.65" />
+            <stop offset="100%" stopColor="#8FD0FA" stopOpacity="0" />
           </linearGradient>
-          <linearGradient id="glassTopWaveInner" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.6" />
-            <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0.0" />
+          <linearGradient id="cornerBottomLime" x1="0%" y1="100%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#D7EB9C" stopOpacity="0.9" />
+            <stop offset="100%" stopColor="#7DC4F4" stopOpacity="0.25" />
           </linearGradient>
-          <linearGradient id="glassBottomPear" x1="0%" y1="100%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#D7EA9B" stopOpacity="0.88" />
-            <stop offset="100%" stopColor="#7EC3F2" stopOpacity="0.35" />
-          </linearGradient>
-          <linearGradient id="glassBottomBlue" x1="0%" y1="100%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#1E6CC2" stopOpacity="0.95" />
-            <stop offset="100%" stopColor="#5AA9E8" stopOpacity="0.8" />
+          <linearGradient id="cornerBottomDeep" x1="0%" y1="100%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#1E6EC4" stopOpacity="0.96" />
+            <stop offset="100%" stopColor="#60B0EC" stopOpacity="0.85" />
           </linearGradient>
         </defs>
-        <path d="M0,0 L410,0 C245,70 115,155 0,295 Z" fill="url(#glassTopWaveOuter)" />
-        <path d="M0,0 L445,0 C275,90 135,190 0,340" fill="none" stroke="url(#glassTopWaveInner)" strokeWidth="3" />
-        <path d="M1440,900 L970,900 C1120,820 1265,765 1440,680 Z" fill="url(#glassBottomPear)" />
-        <path d="M1440,900 L1085,900 C1215,840 1325,805 1440,730 Z" fill="url(#glassBottomBlue)" />
-        <path d="M1440,900 L1215,900 C1310,860 1380,835 1440,795 Z" fill="#1859A5" opacity="0.88" />
+        <path d="M0,0 L430,0 C255,68 122,162 0,315 Z" fill="url(#cornerTopBlue)" />
+        <path d="M0,0 L465,0 C285,82 140,188 0,350" fill="none" stroke="rgba(255,255,255,0.55)" strokeWidth="2.5" />
+        <path d="M1440,900 L965,900 C1120,818 1272,762 1440,678 Z" fill="url(#cornerBottomLime)" />
+        <path d="M1440,900 L1085,900 C1218,838 1330,802 1440,728 Z" fill="url(#cornerBottomDeep)" />
+        <path d="M1440,900 L1215,900 C1312,860 1384,835 1440,795 Z" fill="#1759A3" opacity="0.92" />
       </svg>
 
-      {/* Centered Frosted Glassmorphism Split Card */}
+      {/* Main Frosted Glassmorphism Split Container */}
       <div
-        className={`relative z-10 grid w-full ${maxWidthClass} overflow-hidden rounded-[26px] border border-white/80 bg-white/35 shadow-[0_30px_80px_-20px_rgba(10,60,120,0.38),inset_0_1px_1px_rgba(255,255,255,0.88)] backdrop-blur-2xl lg:grid-cols-12`}
+        className={`relative z-10 grid w-full ${widthCls} overflow-hidden rounded-[26px] border-[1.5px] border-white/85 shadow-[0_32px_85px_-22px_rgba(11,64,126,0.42),inset_0_1px_1px_rgba(255,255,255,0.95)] backdrop-blur-2xl lg:grid-cols-12`}
+        style={{ backgroundColor: 'rgba(255, 255, 255, 0.28)' }}
       >
-        {/* Left Translucent Sky-Blue Campus Panel */}
-        <div className="relative flex min-h-[380px] flex-col justify-between overflow-hidden bg-gradient-to-b from-[#2A82D6] via-[#4CA0E8] to-[#87C3F3] px-7 py-8 text-white sm:px-9 lg:col-span-5 lg:min-h-[550px]">
-          {/* Soft Translucent Glass Arc Sheen */}
-          <div
+        {/* LEFT PANEL: Translucent Sky-Blue + Curved Glass Arcs + Campus Building */}
+        <div
+          className="relative flex min-h-[380px] flex-col justify-between overflow-hidden px-7 py-7 text-white sm:px-8 lg:col-span-5 lg:min-h-[540px]"
+          style={{
+            background:
+              'linear-gradient(175deg, rgba(35,123,210,0.94) 0%, rgba(67,154,230,0.88) 54%, rgba(124,193,244,0.82) 100%)',
+          }}
+        >
+          {/* Decorative Diagonal Translucent Glass Waves Inside Left Panel */}
+          <svg
             aria-hidden="true"
-            className="pointer-events-none absolute -right-24 -top-20 h-96 w-96 rounded-full bg-white/15 blur-2xl"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -left-20 top-1/3 h-80 w-80 rounded-full bg-[#1C63B0]/30 blur-2xl"
-          />
-
-          {/* Clean Lower-Only Cropped Campus Building inside Card (ZERO baked-in text) */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-[52%] overflow-hidden"
+            viewBox="0 0 420 620"
+            preserveAspectRatio="none"
+            className="pointer-events-none absolute inset-0 h-full w-full"
           >
-            <div className="relative h-[220%] w-full -translate-y-[47%]">
-              <Image
-                src="/images/campus-bg.jpg"
-                alt="Amrita Sai Institute of Science and Technology campus"
-                fill
-                priority
-                sizes="(max-width: 1024px) 100vw, 45vw"
-                className="select-none object-cover object-bottom"
-              />
-            </div>
-            <div className="absolute inset-0 bg-gradient-to-b from-[#69B0EC] via-[#69B0EC]/25 to-[#1E64AD]/70" />
+            <path
+              d="M170,0 C240,140 190,260 0,340 L0,0 Z"
+              fill="rgba(255,255,255,0.08)"
+            />
+            <path
+              d="M285,0 C395,175 290,390 15,520 L0,620 L420,620 L420,0 Z"
+              fill="rgba(255,255,255,0.11)"
+            />
+          </svg>
+
+          {/* Clean Campus Building Anchored Bottom with Smooth Sky Mask */}
+          <div
+            aria-hidden="true"
+            className={`pointer-events-none absolute inset-x-0 bottom-0 overflow-hidden ${
+              variant === 'login' ? 'h-[47%]' : 'h-[52%]'
+            }`}
+            style={{
+              WebkitMaskImage:
+                'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.75) 26%, black 52%, black 100%)',
+              maskImage:
+                'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.75) 26%, black 52%, black 100%)',
+            }}
+          >
+            <Image
+              src="/images/campus-building.jpg"
+              alt="Amrita Sai Institute of Science and Technology campus"
+              fill
+              priority
+              sizes="(max-width: 1024px) 100vw, 45vw"
+              className="scale-[1.08] select-none object-cover object-center"
+            />
+            <div
+              className="absolute inset-0"
+              style={{
+                background:
+                  variant === 'login'
+                    ? 'linear-gradient(180deg, rgba(66,154,230,0.18) 0%, rgba(28,101,179,0.22) 60%, rgba(19,82,150,0.88) 100%)'
+                    : 'linear-gradient(180deg, rgba(66,154,230,0.12) 0%, rgba(28,101,179,0.15) 65%, rgba(23,90,162,0.78) 100%)',
+              }}
+            />
           </div>
 
-          {/* Crest + Institute Title */}
+          {/* Top Crest & Institute Header */}
           <div className="relative z-10">
             <Link href="/" className="inline-flex items-center gap-3.5 rounded-xl">
-              <div className="relative h-16 w-16 shrink-0 rounded-full bg-white/20 p-1 ring-1 ring-white/50 shadow-sm sm:h-[72px] sm:w-[72px]">
+              <div className="relative h-16 w-16 shrink-0 rounded-full bg-white/15 p-1 ring-1 ring-white/55 shadow-md sm:h-[72px] sm:w-[72px]">
                 <Image
                   src="/images/asist-crest.png"
                   alt="Amrita Sai logo"
@@ -130,26 +182,26 @@ export function AuthSplitShell({
                 />
               </div>
               <div className="leading-tight">
-                <p className="font-display text-lg font-bold tracking-tight text-white sm:text-xl">
+                <p className="font-display text-lg font-bold tracking-tight text-white sm:text-[21px]">
                   Amrita Sai
                 </p>
-                <p className="text-xs font-semibold text-white/95 sm:text-[13px]">
+                <p className="text-[12.5px] font-semibold text-white sm:text-[13.5px]">
                   Institute of Science &amp; Technology
                 </p>
-                <p className="mt-0.5 text-[11px] font-medium text-white/90">
+                <p className="mt-0.5 text-[11px] font-medium tracking-wide text-white/90">
                   Learn • Innovate • Excel
                 </p>
               </div>
             </Link>
 
-            <div className="mt-6 h-px w-32 bg-white/45" />
+            <div className="mt-5 h-px w-36 bg-white/45" />
 
             {variant === 'login' && (
               <div className="mt-6">
-                <h2 className="font-display text-3xl font-bold tracking-tight text-white drop-shadow-sm sm:text-[36px]">
-                  Welcome <span className="text-[#D4F0FF]">Back!</span>
+                <h2 className="font-display text-3xl font-bold tracking-tight text-white sm:text-[36px]">
+                  Welcome <span className="text-[#BCE7FF]">Back!</span>
                 </h2>
-                <p className="mt-2.5 max-w-[260px] text-sm leading-relaxed text-white/95 drop-shadow-sm">
+                <p className="mt-2.5 max-w-[260px] text-sm leading-relaxed text-white/95">
                   Log in to continue your learning journey at Amrita Sai.
                 </p>
               </div>
@@ -159,45 +211,56 @@ export function AuthSplitShell({
           {/* Bottom Frosted Feature Bar (Login) / Footer (Register) */}
           <div className="relative z-10 mt-10">
             {variant === 'login' ? (
-              <div className="grid grid-cols-3 divide-x divide-white/25 rounded-2xl border border-white/30 bg-[#1B60A7]/45 py-3 text-center backdrop-blur-md shadow-inner">
-                <div className="flex flex-col items-center gap-1 px-2">
-                  <BookOpen className="h-4 w-4 text-white" />
-                  <span className="text-[11px] font-medium leading-tight text-white">
-                    Quality
-                    <br />
-                    Education
-                  </span>
-                </div>
-                <div className="flex flex-col items-center gap-1 px-2">
-                  <Cpu className="h-4 w-4 text-white" />
-                  <span className="text-[11px] font-medium leading-tight text-white">
-                    Innovation
-                    <br />
-                    Driven
-                  </span>
-                </div>
-                <div className="flex flex-col items-center gap-1 px-2">
-                  <Trophy className="h-4 w-4 text-white" />
-                  <span className="text-[11px] font-medium leading-tight text-white">
-                    Bright
-                    <br />
-                    Future
-                  </span>
+              <div className="-mx-7 -mb-7 border-t border-white/25 bg-[#1B60AA]/55 px-4 py-3.5 backdrop-blur-md sm:-mx-8">
+                <div className="grid grid-cols-3 divide-x divide-white/25 text-center">
+                  <div className="flex flex-col items-center gap-1 px-2">
+                    <BookOpen className="h-4 w-4 text-white" />
+                    <span className="text-[11px] font-medium leading-tight text-white/95">
+                      Quality
+                      <br />
+                      Education
+                    </span>
+                  </div>
+                  <div className="flex flex-col items-center gap-1 px-2">
+                    <Cpu className="h-4 w-4 text-white" />
+                    <span className="text-[11px] font-medium leading-tight text-white/95">
+                      Innovation
+                      <br />
+                      Driven
+                    </span>
+                  </div>
+                  <div className="flex flex-col items-center gap-1 px-2">
+                    <Trophy className="h-4 w-4 text-white" />
+                    <span className="text-[11px] font-medium leading-tight text-white/95">
+                      Bright
+                      <br />
+                      Future
+                    </span>
+                  </div>
                 </div>
               </div>
             ) : (
-              <p className="border-t border-white/35 pt-4 text-center text-[11px] font-medium text-white drop-shadow-sm">
-                Amrita Sai • Coding &amp; Technology Learning Platform
-              </p>
+              <div className="border-t border-white/35 pt-3.5 text-center">
+                <p className="text-[11px] font-medium text-white/95">
+                  Amrita Sai • Coding &amp; Technology Learning Platform
+                </p>
+              </div>
             )}
           </div>
         </div>
 
-        {/* Right True Frosted-Glass Form Panel */}
-        <div className="relative flex flex-col justify-center border-t border-white/60 bg-gradient-to-br from-white/78 via-[#EEF6FD]/68 to-[#DCEBF9]/62 px-6 py-8 text-[#0F2F57] backdrop-blur-xl sm:px-10 sm:py-9 lg:col-span-7 lg:border-l lg:border-t-0">
+        {/* RIGHT PANEL: True Luminous Frosted Glass Form */}
+        <div
+          className="relative flex flex-col justify-center border-t border-white/75 px-6 py-7 text-[#0A3566] backdrop-blur-2xl sm:px-10 sm:py-8 lg:col-span-7 lg:border-l lg:border-t-0"
+          style={{
+            background:
+              'linear-gradient(135deg, rgba(255,255,255,0.82) 0%, rgba(239,246,253,0.74) 55%, rgba(220,236,250,0.68) 100%)',
+            boxShadow: 'inset 1px 1px 0 rgba(255,255,255,0.9)',
+          }}
+        >
           {variant === 'login' && (
-            <div className="mb-4 hidden justify-end lg:flex">
-              <span className="border-b border-[#4A95D8]/60 pb-1 font-serif text-xs italic tracking-wide text-[#1E4A79]">
+            <div className="mb-3 hidden justify-end lg:flex">
+              <span className="border-b border-[#4A95D8]/55 pb-1 font-serif text-xs italic tracking-wide text-[#194A7A]">
                 Dream • Learn • Achieve
               </span>
             </div>
