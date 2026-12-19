@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
   ArrowDown,
@@ -15,15 +15,21 @@ import {
   ListChecks,
   Loader2,
   Play,
+  RotateCcw,
   Save,
   Sparkles,
   Terminal,
   X,
 } from 'lucide-react';
+import { AcademyLogo } from '@/components/brand/AcademyLogo';
 import { CodeEditor } from '@/components/coding/CodeEditor';
+import { CodeVisualizerPane } from '@/components/playground/CodeVisualizerPane';
+import { TerminalVisualizerPanel } from '@/components/playground/TerminalVisualizerPanel';
 import { BEGINNER_PROJECT_ENRICHMENTS } from '@/data/projects-beginner';
 import { executeStudentCode, type ExtendedExecutionResult } from '@/lib/execution/runner';
 import type { ProjectDefinition } from '@/types/database';
+
+type BottomTab = 'terminal' | 'flowchart' | 'visualizer';
 
 export function ProjectWorkspaceClient({
   project,
@@ -50,6 +56,22 @@ export function ProjectWorkspaceClient({
   const [execResult, setExecResult] = useState<ExtendedExecutionResult | null>(null);
   const [saveFeedback, setSaveFeedback] = useState<string | null>(null);
 
+  const [bottomTab, setBottomTab] = useState<BottomTab>('terminal');
+  const [highlightedLine, setHighlightedLine] = useState<number | null>(null);
+  const [outputHeight, setOutputHeight] = useState(260);
+  const [isDraggingOutput, setIsDraggingOutput] = useState(false);
+  const rightColRef = useRef<HTMLElement | null>(null);
+  const dragStartRef = useRef<{ y: number; height: number } | null>(null);
+
+  const enriched = BEGINNER_PROJECT_ENRICHMENTS[project.slug];
+  const problemStatement = project.problem_statement ?? enriched?.problem_statement;
+  const requirements = project.requirements ?? enriched?.requirements;
+  const stepPlan = project.step_plan ?? enriched?.step_plan;
+  const flowchartSteps = project.flowchart_steps ?? enriched?.flowchart_steps;
+  const lineExplanations = project.line_explanations ?? enriched?.line_explanations;
+  const sampleIo = project.sample_io ?? enriched?.sample_io;
+  const extensionChallenges = project.extension_challenges ?? enriched?.extension_challenges;
+
   const defaultExt =
     project.language === 'python'
       ? 'py'
@@ -75,6 +97,63 @@ export function ProjectWorkspaceClient({
   const [ghStatus, setGhStatus] = useState<{ ok: boolean; msg: string; url?: string } | null>(null);
   const [copiedCmd, setCopiedCmd] = useState(false);
 
+  useEffect(() => {
+    if (!isDraggingOutput) return;
+
+    const handlePointerMove = (e: PointerEvent) => {
+      if (!dragStartRef.current) return;
+      const deltaY = dragStartRef.current.y - e.clientY;
+      const colHeight = rightColRef.current?.clientHeight ?? 760;
+      const maxHeight = Math.max(220, colHeight - 190);
+      setOutputHeight(Math.min(maxHeight, Math.max(140, dragStartRef.current.height + deltaY)));
+    };
+
+    const handlePointerUp = () => {
+      dragStartRef.current = null;
+      setIsDraggingOutput(false);
+    };
+
+    document.body.style.userSelect = 'none';
+    document.body.style.cursor = 'row-resize';
+    window.addEventListener('pointermove', handlePointerMove);
+    window.addEventListener('pointerup', handlePointerUp);
+    window.addEventListener('pointercancel', handlePointerUp);
+    return () => {
+      document.body.style.userSelect = '';
+      document.body.style.cursor = '';
+      window.removeEventListener('pointermove', handlePointerMove);
+      window.removeEventListener('pointerup', handlePointerUp);
+      window.removeEventListener('pointercancel', handlePointerUp);
+    };
+  }, [isDraggingOutput]);
+
+  const handleOutputResizeStart = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      e.preventDefault();
+      dragStartRef.current = { y: e.clientY, height: outputHeight };
+      setIsDraggingOutput(true);
+    },
+    [outputHeight]
+  );
+
+  const toggleMilestone = (key: string) => {
+    setCompletedMilestones((prev) =>
+      prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key]
+    );
+  };
+
+  const handleRun = useCallback(async () => {
+    setRunning(true);
+    setBottomTab('terminal');
+    const res = await executeStudentCode({
+      language: project.language,
+      code,
+      stdin,
+    });
+    setExecResult(res);
+    setRunning(false);
+  }, [project.language, code, stdin]);
+
   const handleDownloadFile = () => {
     const blob = new Blob([code], { type: 'text/plain;charset=utf-8' });
     const url = URL.createObjectURL(blob);
@@ -89,7 +168,11 @@ export function ProjectWorkspaceClient({
   };
 
   const handlePushToGitHub = async () => {
-    const repo = ghRepo.trim().replace(/^https?:\/\/github\.com\//i, '').replace(/\.git$/i, '').replace(/\/$/, '');
+    const repo = ghRepo
+      .trim()
+      .replace(/^https?:\/\/github\.com\//i, '')
+      .replace(/\.git$/i, '')
+      .replace(/\/$/, '');
     const filePath = ghPath.trim().replace(/^\/+/, '');
     if (!repo.includes('/')) {
       setGhStatus({ ok: false, msg: 'Enter repository as owner/repo (e.g., yourname/coding-projects).' });
@@ -114,7 +197,6 @@ export function ProjectWorkspaceClient({
         'Content-Type': 'application/json',
       };
 
-      // Check existing file SHA so re-pushes update cleanly instead of failing with 422
       let sha: string | undefined;
       const checkRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(ghBranch.trim() || 'main')}`, {
         headers,
@@ -164,32 +246,6 @@ export function ProjectWorkspaceClient({
 
   const gitCliSnippet = `git init\ngit add ${ghPath || defaultFileName}\ngit commit -m "${ghMessage || `Add ${project.title}`}"\ngit branch -M ${ghBranch || 'main'}\ngit remote add origin https://github.com/${ghRepo.trim() || '<your-username>/<your-repo>'}.git\ngit push -u origin ${ghBranch || 'main'}`;
 
-  const enriched = BEGINNER_PROJECT_ENRICHMENTS[project.slug];
-  const problemStatement = project.problem_statement ?? enriched?.problem_statement;
-  const requirements = project.requirements ?? enriched?.requirements;
-  const stepPlan = project.step_plan ?? enriched?.step_plan;
-  const flowchartSteps = project.flowchart_steps ?? enriched?.flowchart_steps;
-  const lineExplanations = project.line_explanations ?? enriched?.line_explanations;
-  const sampleIo = project.sample_io ?? enriched?.sample_io;
-  const extensionChallenges = project.extension_challenges ?? enriched?.extension_challenges;
-
-  const toggleMilestone = (key: string) => {
-    setCompletedMilestones((prev) =>
-      prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key]
-    );
-  };
-
-  const handleRun = async () => {
-    setRunning(true);
-    const res = await executeStudentCode({
-      language: project.language,
-      code,
-      stdin,
-    });
-    setExecResult(res);
-    setRunning(false);
-  };
-
   const handleSaveProgress = async () => {
     setSaving(true);
     setSaveFeedback(null);
@@ -229,174 +285,223 @@ export function ProjectWorkspaceClient({
   };
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border-subtle bg-bg-secondary p-5">
-        <div>
+    <div className="flex min-h-screen w-full flex-col bg-bg-primary text-text-primary lg:h-screen lg:overflow-hidden">
+      {/* Full-Screen Project Studio Top Bar */}
+      <header className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-border-subtle bg-bg-secondary px-3 py-2 sm:px-5">
+        <div className="flex min-w-0 items-center gap-3">
           <Link
             href="/projects"
-            className="inline-flex items-center gap-1 text-xs text-text-muted hover:text-text-primary"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-border-subtle bg-bg-subtle px-3 py-1 text-xs font-medium text-text-secondary hover:text-text-heading"
           >
-            <ArrowLeft className="h-3.5 w-3.5" /> Back to Project Studio
+            <ArrowLeft className="h-3.5 w-3.5" />
+            <span>Projects</span>
           </Link>
-          <h1 className="mt-1.5 font-display text-2xl font-bold">{project.title}</h1>
-          <p className="mt-1 text-sm text-text-secondary">{project.summary}</p>
+          <AcademyLogo size={26} showWordmark={false} />
+          <div className="min-w-0">
+            <h1 className="truncate font-display text-sm font-bold text-text-heading sm:text-base">
+              {project.title}
+            </h1>
+            <p className="hidden truncate text-[11px] text-text-muted sm:block">
+              {project.language.toUpperCase()} • {project.difficulty} • +{project.xp_reward} XP
+            </p>
+          </div>
         </div>
 
-        <div className="flex items-center gap-2.5">
-          <span className="rounded-md border border-border-subtle bg-bg-elevated px-3 py-1 text-xs font-semibold capitalize text-text-primary">
-            Status: {status.replace('_', ' ')}
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="hidden rounded-full border border-border-subtle bg-bg-subtle px-2.5 py-1 text-[11px] font-semibold capitalize text-text-secondary md:inline">
+            {status.replace('_', ' ')}
           </span>
-          <span className="rounded-md border border-[#2D6BA3]/25 bg-[#DBE3E9] px-3 py-1 font-mono text-xs font-semibold text-[#2D6BA3] dark:bg-emerald-500/15 dark:text-emerald-300">
-            +{project.xp_reward} XP
-          </span>
+          <button
+            type="button"
+            onClick={() => setCode(project.starter_code)}
+            className="inline-flex items-center gap-1 rounded-full border border-border-subtle bg-white px-2.5 py-1.5 text-xs font-medium text-text-secondary hover:text-text-primary"
+          >
+            <RotateCcw className="h-3 w-3" /> Reset
+          </button>
+          <button
+            type="button"
+            onClick={handleDownloadFile}
+            className="inline-flex items-center gap-1.5 rounded-full border border-border-subtle bg-white px-3 py-1.5 text-xs font-semibold text-text-heading transition hover:bg-bg-elevated"
+          >
+            <Download className="h-3.5 w-3.5" /> Save File
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setShowGithubModal((v) => !v);
+              setGhStatus(null);
+            }}
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#C6DAEB] bg-[#EAF3FC] px-3 py-1.5 text-xs font-semibold text-[#1E4B73] transition hover:bg-[#D9EAF9]"
+          >
+            <Github className="h-3.5 w-3.5" /> Push to GitHub
+          </button>
+          <button
+            type="button"
+            onClick={handleRun}
+            disabled={running}
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#F2B8B5] px-4 py-1.5 text-xs font-semibold text-[#2B1918] transition hover:bg-[#EAA4A0] disabled:opacity-60"
+          >
+            {running ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Play className="h-3.5 w-3.5 fill-current" />}
+            {running ? 'Running...' : 'Run Code'}
+          </button>
         </div>
-      </div>
+      </header>
 
-      <div className="grid gap-6 lg:grid-cols-12">
-        {/* Left: Structured Guide, Milestones, Acceptance Criteria & Reflection */}
-        <div className="space-y-5 lg:col-span-5">
-          {(problemStatement ||
-            (requirements && requirements.length > 0) ||
-            (stepPlan && stepPlan.length > 0) ||
-            (flowchartSteps && flowchartSteps.length > 0)) && (
-            <div className="rounded-xl border border-border-subtle bg-bg-secondary p-5 space-y-4">
-              {problemStatement && (
-                <div>
-                  <h2 className="font-display text-sm font-semibold uppercase tracking-wider text-[#2D6BA3] dark:text-[#4ADE80]">
-                    Problem Statement
-                  </h2>
-                  <p className="mt-1.5 text-xs leading-relaxed text-text-secondary">
-                    {problemStatement}
-                  </p>
-                </div>
-              )}
+      {/* Main Split Full-Screen Workspace (Matches Course Catalog Lesson Workspace) */}
+      <div className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-12">
+        {/* LEFT PANE: Scrollable Step-by-Step Instructions, Logic & Milestones */}
+        <section
+          aria-label="Project instructions and milestones"
+          className="flex min-h-0 flex-col border-b border-border-subtle bg-bg-secondary lg:col-span-5 lg:border-b-0 lg:border-r"
+        >
+          <div className="min-h-0 flex-1 space-y-5 overflow-y-auto p-4 sm:p-5">
+            {saveFeedback && (
+              <div className="flex items-center gap-2 rounded-xl border border-[#C6DAEB] bg-[#EAF3FC] p-3 text-xs font-medium text-[#1E4B73]">
+                <CheckCircle2 className="h-4 w-4 shrink-0" />
+                <span>{saveFeedback}</span>
+              </div>
+            )}
 
-              {requirements && requirements.length > 0 && (
-                <div className="border-t border-border-subtle pt-3">
-                  <h3 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#245FA6] dark:text-[#60A5FA]">
-                    <ListChecks className="h-3.5 w-3.5" /> Requirements
-                  </h3>
-                  <ul className="mt-1.5 space-y-1 text-xs text-text-secondary">
-                    {requirements.map((req, idx) => (
-                      <li key={idx} className="flex items-start gap-2">
-                        <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-[#245FA6]" />
-                        <span>{req}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
+            {problemStatement && (
+              <div>
+                <h2 className="font-display text-xs font-semibold uppercase tracking-wider text-[#3583C6]">
+                  Problem Statement
+                </h2>
+                <p className="mt-1.5 text-sm leading-relaxed text-text-secondary">
+                  {problemStatement}
+                </p>
+              </div>
+            )}
 
-              {stepPlan && stepPlan.length > 0 && (
-                <div className="border-t border-border-subtle pt-3">
-                  <h3 className="text-xs font-semibold uppercase tracking-wider text-[#2D6BA3] dark:text-emerald-300">
-                    Step-by-Step Build Plan
-                  </h3>
-                  <ul className="mt-1.5 space-y-1 text-xs text-text-secondary">
-                    {stepPlan.map((step, idx) => (
-                      <li key={idx}>{step}</li>
-                    ))}
-                  </ul>
-                </div>
-              )}
+            {requirements && requirements.length > 0 && (
+              <div className="border-t border-border-subtle pt-4">
+                <h3 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#245FA6]">
+                  <ListChecks className="h-3.5 w-3.5" /> Requirements
+                </h3>
+                <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-text-secondary">
+                  {requirements.map((req, idx) => (
+                    <li key={idx} className="flex items-start gap-2">
+                      <span className="mt-0.5 font-mono font-bold text-[#3583C6]">•</span>
+                      <span>{req}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
 
-              {flowchartSteps && flowchartSteps.length > 0 && (
-                <div className="border-t border-border-subtle pt-3">
-                  <h3 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#2D6BA3] dark:text-[#4ADE80]">
-                    <GitBranch className="h-3.5 w-3.5" /> Logic Flowchart
-                  </h3>
-                  <div className="mt-2 flex flex-col items-stretch gap-1">
-                    {flowchartSteps.map((node, idx) => (
-                      <React.Fragment key={idx}>
-                        <div className="rounded-lg border border-[#2D6BA3]/25 bg-bg-primary px-3 py-1.5 font-mono text-[11px] text-text-primary">
-                          {node}
-                        </div>
-                        {idx < flowchartSteps.length - 1 && (
-                          <div className="flex justify-center text-[#6AA6DA]">
-                            <ArrowDown className="h-3.5 w-3.5" />
-                          </div>
-                        )}
-                      </React.Fragment>
-                    ))}
-                  </div>
-                </div>
-              )}
+            {stepPlan && stepPlan.length > 0 && (
+              <div className="border-t border-border-subtle pt-4">
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-[#3583C6]">
+                  Step-by-Step Build Process
+                </h3>
+                <ol className="mt-2.5 space-y-2 text-xs leading-relaxed text-text-primary">
+                  {stepPlan.map((step, idx) => (
+                    <li
+                      key={idx}
+                      className="flex items-start gap-2.5 rounded-xl border border-border-subtle bg-bg-primary p-3"
+                    >
+                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#3583C6] font-mono text-[10px] font-bold text-white">
+                        {idx + 1}
+                      </span>
+                      <span>{step}</span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            )}
 
-              {sampleIo && (
-                <div className="border-t border-border-subtle pt-3">
-                  <h3 className="text-xs font-semibold uppercase tracking-wider text-[#9A6700] dark:text-amber-300">
-                    Sample Input / Output
-                  </h3>
-                  <div className="mt-1.5 rounded-lg border border-white/10 bg-[#131C18] p-2.5 font-mono text-[11px]">
-                    <p className="text-[#94A3B8]">In: {sampleIo.input}</p>
-                    <p className="mt-1 whitespace-pre-wrap text-[#4ADE80]">
-                      Out: {sampleIo.output}
-                    </p>
-                  </div>
-                </div>
-              )}
-
-              {lineExplanations && lineExplanations.length > 0 && (
-                <div className="border-t border-border-subtle pt-3">
-                  <h3 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#2D6BA3] dark:text-[#4ADE80]">
-                    <Code2 className="h-3.5 w-3.5" /> Line-by-Line Explanation
-                  </h3>
-                  <div className="mt-1.5 space-y-1.5">
-                    {lineExplanations.map((le, idx) => (
-                      <div key={idx} className="rounded-lg border border-border-subtle bg-bg-primary p-2 text-xs">
-                        <code className="font-mono font-semibold text-[#2D6BA3] dark:text-[#4ADE80]">{le.line}</code>
-                        <p className="mt-0.5 text-[11px] text-text-secondary">{le.explanation}</p>
+            {flowchartSteps && flowchartSteps.length > 0 && (
+              <div className="border-t border-border-subtle pt-4">
+                <h3 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#3583C6]">
+                  <GitBranch className="h-3.5 w-3.5" /> Execution Flowchart
+                </h3>
+                <div className="mt-2.5 flex flex-col items-center">
+                  {flowchartSteps.map((step, idx) => (
+                    <React.Fragment key={idx}>
+                      <div className="w-full max-w-sm rounded-xl border border-border-subtle bg-bg-primary px-3 py-2 text-center text-xs font-medium text-text-heading">
+                        {step}
                       </div>
-                    ))}
+                      {idx < flowchartSteps.length - 1 && (
+                        <ArrowDown className="my-1 h-3.5 w-3.5 text-[#5BA8E2]" />
+                      )}
+                    </React.Fragment>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {sampleIo && (
+              <div className="border-t border-border-subtle pt-4">
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-[#3583C6]">
+                  Expected Sample I/O
+                </h3>
+                <div className="mt-2 space-y-2 font-mono text-[11px]">
+                  <div className="rounded-lg border border-border-subtle bg-bg-primary p-2.5">
+                    <span className="font-semibold text-text-muted">Input: </span>
+                    <span className="text-text-primary">{sampleIo.input}</span>
                   </div>
+                  <pre className="whitespace-pre-wrap rounded-lg border border-border-subtle bg-[#FAF9F7] p-2.5 text-[#1F2D3A]">
+                    {sampleIo.output}
+                  </pre>
                 </div>
-              )}
+              </div>
+            )}
 
-              {extensionChallenges && extensionChallenges.length > 0 && (
-                <div className="border-t border-border-subtle pt-3">
-                  <h3 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#9A6700] dark:text-amber-300">
-                    <Sparkles className="h-3.5 w-3.5" /> Extension Challenges
-                  </h3>
-                  <ul className="mt-1.5 list-disc space-y-1 pl-4 text-xs text-text-secondary">
-                    {extensionChallenges.map((ext, idx) => (
-                      <li key={idx}>{ext}</li>
-                    ))}
-                  </ul>
+            {lineExplanations && lineExplanations.length > 0 && (
+              <div className="border-t border-border-subtle pt-4">
+                <h3 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#3583C6]">
+                  <Code2 className="h-3.5 w-3.5" /> Line-by-Line Walkthrough
+                </h3>
+                <div className="mt-2 space-y-2">
+                  {lineExplanations.map((le, idx) => (
+                    <div key={idx} className="rounded-lg border border-border-subtle bg-bg-primary p-2.5 text-xs">
+                      <code className="font-mono font-semibold text-[#2D6BA3]">{le.line}</code>
+                      <p className="mt-0.5 text-text-secondary">{le.explanation}</p>
+                    </div>
+                  ))}
                 </div>
-              )}
-            </div>
-          )}
+              </div>
+            )}
 
-          <div className="rounded-xl border border-border-subtle bg-bg-secondary p-5 space-y-4">
-            <div>
-              <h2 className="font-display text-base font-semibold text-text-primary">Project Milestones</h2>
-              <p className="mt-0.5 text-xs text-text-muted">
-                Verify each acceptance criterion in your sandbox before checking off.
-              </p>
-              <div className="mt-3 space-y-2.5">
-                {project.milestones.map((ms) => {
-                  const checked = completedMilestones.includes(ms.key);
+            {extensionChallenges && extensionChallenges.length > 0 && (
+              <div className="border-t border-border-subtle pt-4">
+                <h3 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#6A7830]">
+                  <Sparkles className="h-3.5 w-3.5" /> Optional Challenges
+                </h3>
+                <ul className="mt-2 space-y-1 text-xs text-text-secondary">
+                  {extensionChallenges.map((c, idx) => (
+                    <li key={idx}>• {c}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {/* Milestones Checklist */}
+            <div className="border-t border-border-subtle pt-4">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-text-heading">
+                Project Milestones ({completedMilestones.length}/{project.milestones.length})
+              </h3>
+              <div className="mt-2.5 space-y-2">
+                {project.milestones.map((m) => {
+                  const checked = completedMilestones.includes(m.key);
                   return (
                     <label
-                      key={ms.key}
-                      className={`flex cursor-pointer items-start gap-3 rounded-lg border p-3 transition ${
+                      key={m.key}
+                      className={`flex cursor-pointer items-start gap-2.5 rounded-xl border p-3 text-xs transition ${
                         checked
-                          ? 'border-[#2D6BA3]/40 bg-[#DBE3E9] dark:border-emerald-500/40 dark:bg-emerald-500/10'
-                          : 'border-border-subtle bg-bg-primary'
+                          ? 'border-[#B8D7B2] bg-[#F1F8EE]'
+                          : 'border-border-subtle bg-bg-primary hover:border-border-strong'
                       }`}
                     >
                       <input
                         type="checkbox"
                         checked={checked}
-                        onChange={() => toggleMilestone(ms.key)}
-                        className="mt-1 h-4 w-4 rounded border-border-strong accent-[#2D6BA3]"
+                        onChange={() => toggleMilestone(m.key)}
+                        className="mt-0.5 h-4 w-4 rounded accent-[#3583C6]"
                       />
-                      <div className="text-xs">
-                        <p className="font-semibold text-text-primary">{ms.title}</p>
-                        <p className="mt-0.5 text-text-secondary">{ms.description}</p>
-                        <p className="mt-1 font-medium text-[#2D6BA3] dark:text-emerald-300">
-                          Acceptance: {ms.acceptance_criterion}
-                        </p>
+                      <div>
+                        <p className="font-semibold text-text-heading">{m.title}</p>
+                        <p className="mt-0.5 text-text-secondary">{m.acceptance_criterion}</p>
                       </div>
                     </label>
                   );
@@ -404,16 +509,8 @@ export function ProjectWorkspaceClient({
               </div>
             </div>
 
-            <div className="border-t border-border-subtle pt-4">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-text-muted">
-                Testing Instructions
-              </h3>
-              <p className="mt-1 text-xs leading-relaxed text-text-secondary">
-                {project.testing_instructions}
-              </p>
-            </div>
-
-            <div className="border-t border-border-subtle pt-4">
+            {/* Reflection & Save */}
+            <div className="border-t border-border-subtle pt-4 pb-2">
               <label
                 htmlFor="projectReflection"
                 className="block text-xs font-semibold uppercase tracking-wider text-text-muted"
@@ -422,243 +519,282 @@ export function ProjectWorkspaceClient({
               </label>
               <textarea
                 id="projectReflection"
-                rows={4}
+                rows={3}
                 value={reflection}
                 onChange={(e) => setReflection(e.target.value)}
                 placeholder="Summarize what you built, edge cases you handled, and what you learned..."
-                className="mt-2 w-full rounded-lg border border-border-subtle bg-bg-primary p-3 text-xs text-text-primary focus:border-[#1769AA] focus:outline-none"
+                className="mt-2 w-full rounded-xl border border-border-subtle bg-bg-primary p-3 text-xs text-text-primary focus:border-[#3583C6] focus:outline-none"
               />
+              <button
+                type="button"
+                onClick={handleSaveProgress}
+                disabled={saving}
+                className="template-btn-blue mt-3 flex w-full items-center justify-center gap-2 rounded-full px-4 py-2.5 text-xs font-semibold disabled:opacity-60"
+              >
+                {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+                {saving ? 'Saving Project...' : 'Save Workspace & Progress'}
+              </button>
             </div>
-
-            <button
-              type="button"
-              onClick={handleSaveProgress}
-              disabled={saving}
-              className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#2D6BA3] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#215382] disabled:opacity-60"
-            >
-              {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-              {saving ? 'Saving Project...' : 'Save Workspace & Progress'}
-            </button>
-
-            {saveFeedback && (
-              <div className="flex items-center gap-2 rounded-lg border border-[#2D6BA3]/30 bg-[#DBE3E9] p-3 text-xs text-[#2D6BA3] dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300">
-                <CheckCircle2 className="h-4 w-4 shrink-0" />
-                <span>{saveFeedback}</span>
-              </div>
-            )}
           </div>
-        </div>
+        </section>
 
-        {/* Right: Code Workspace & Sandbox Output */}
-        <div className="space-y-4 lg:col-span-7">
-          <div className="rounded-xl border border-border-subtle bg-bg-secondary p-4">
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-text-secondary">
-                <Terminal className="h-4 w-4 text-[#2D6BA3] dark:text-[#4ADE80]" />
-                Project Sandbox ({project.language.toUpperCase()})
-              </span>
+        {/* RIGHT PANE: Full-Height Editor + Draggable Splitter + Slate-Blue Terminal */}
+        <section
+          ref={rightColRef}
+          aria-label="Project code editor and terminal"
+          className="flex min-h-[560px] flex-col bg-[#FAF9F7] lg:col-span-7 lg:min-h-0"
+        >
+          {showGithubModal && (
+            <div className="shrink-0 space-y-2.5 border-b border-[#C6DAEB] bg-[#F4F8FC] p-3.5 text-xs text-text-primary">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2 font-display text-sm font-bold text-text-heading">
+                  <Github className="h-4 w-4 text-[#3583C6]" />
+                  Push Project Directly to GitHub
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowGithubModal(false)}
+                  aria-label="Close GitHub panel"
+                  className="rounded-lg p-1 text-text-muted hover:bg-white hover:text-text-primary"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+              <div className="grid gap-2 sm:grid-cols-2">
+                <input
+                  type="text"
+                  value={ghRepo}
+                  onChange={(e) => setGhRepo(e.target.value)}
+                  placeholder="owner/repo (e.g., nithin/python-projects)"
+                  className="rounded-lg border border-border-subtle bg-white px-3 py-1.5 text-xs focus:border-[#3583C6] focus:outline-none"
+                />
+                <input
+                  type="text"
+                  value={ghPath}
+                  onChange={(e) => setGhPath(e.target.value)}
+                  placeholder="File path"
+                  className="rounded-lg border border-border-subtle bg-white px-3 py-1.5 font-mono text-xs focus:border-[#3583C6] focus:outline-none"
+                />
+                <input
+                  type="text"
+                  value={ghBranch}
+                  onChange={(e) => setGhBranch(e.target.value)}
+                  placeholder="Branch (main)"
+                  className="rounded-lg border border-border-subtle bg-white px-3 py-1.5 text-xs focus:border-[#3583C6] focus:outline-none"
+                />
+                <input
+                  type="text"
+                  value={ghMessage}
+                  onChange={(e) => setGhMessage(e.target.value)}
+                  placeholder="Commit message"
+                  className="rounded-lg border border-border-subtle bg-white px-3 py-1.5 text-xs focus:border-[#3583C6] focus:outline-none"
+                />
+              </div>
+              <input
+                type="password"
+                value={ghToken}
+                onChange={(e) => setGhToken(e.target.value)}
+                placeholder="GitHub Personal Access Token (repo scope — sent straight to GitHub, never stored)"
+                className="w-full rounded-lg border border-border-subtle bg-white px-3 py-1.5 text-xs focus:border-[#3583C6] focus:outline-none"
+              />
               <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
-                  onClick={handleDownloadFile}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-border-subtle bg-bg-primary px-3 py-1.5 text-xs font-semibold text-text-heading transition hover:bg-bg-elevated"
+                  onClick={() => void handlePushToGitHub()}
+                  disabled={ghPushing}
+                  className="template-btn-blue inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold disabled:opacity-60"
                 >
-                  <Download className="h-3.5 w-3.5" />
-                  Save File
+                  {ghPushing ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Github className="h-3.5 w-3.5" />}
+                  {ghPushing ? 'Pushing...' : 'Commit & Push'}
                 </button>
                 <button
                   type="button"
                   onClick={() => {
-                    setShowGithubModal((v) => !v);
-                    setGhStatus(null);
+                    void navigator.clipboard.writeText(gitCliSnippet);
+                    setCopiedCmd(true);
+                    window.setTimeout(() => setCopiedCmd(false), 2000);
                   }}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[#C6DAEB] bg-[#EAF3FC] px-3 py-1.5 text-xs font-semibold text-[#1E4B73] transition hover:bg-[#D9EAF9]"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-border-subtle bg-white px-3 py-1.5 text-xs font-medium text-text-heading hover:bg-bg-elevated"
                 >
-                  <Github className="h-3.5 w-3.5" />
-                  Push to GitHub
+                  <Copy className="h-3.5 w-3.5" />
+                  {copiedCmd ? 'Copied Git Commands!' : 'Copy Git CLI Commands'}
                 </button>
-                <button
-                  type="button"
-                  onClick={handleRun}
-                  disabled={running}
-                  className="template-btn-blue inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold disabled:opacity-60"
+              </div>
+              {ghStatus && (
+                <div
+                  className={`flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-1.5 text-xs ${
+                    ghStatus.ok
+                      ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
+                      : 'border-rose-300 bg-rose-50 text-rose-800'
+                  }`}
                 >
-                  {running ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                  ) : (
-                    <Play className="h-3.5 w-3.5 fill-current" />
+                  <span>{ghStatus.msg}</span>
+                  {ghStatus.url && (
+                    <a
+                      href={ghStatus.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 font-semibold underline"
+                    >
+                      View on GitHub <ExternalLink className="h-3 w-3" />
+                    </a>
                   )}
-                  {running ? 'Running...' : 'Run Project Code'}
-                </button>
-              </div>
+                </div>
+              )}
             </div>
+          )}
 
-            {showGithubModal && (
-              <div className="mb-3 space-y-3 rounded-xl border border-[#C6DAEB] bg-[#F4F8FC] p-4 text-xs text-text-primary">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2 font-display text-sm font-bold text-text-heading">
-                    <Github className="h-4 w-4 text-[#3583C6]" />
-                    Push Project Directly to GitHub
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setShowGithubModal(false)}
-                    aria-label="Close GitHub panel"
-                    className="rounded-lg p-1 text-text-muted hover:bg-white hover:text-text-primary"
-                  >
-                    <X className="h-4 w-4" />
-                  </button>
-                </div>
-
-                <div className="grid gap-2.5 sm:grid-cols-2">
-                  <input
-                    type="text"
-                    value={ghRepo}
-                    onChange={(e) => setGhRepo(e.target.value)}
-                    placeholder="owner/repo (e.g., nithin/python-projects)"
-                    className="rounded-lg border border-border-subtle bg-white px-3 py-2 text-xs text-text-primary focus:border-[#3583C6] focus:outline-none"
-                  />
-                  <input
-                    type="text"
-                    value={ghPath}
-                    onChange={(e) => setGhPath(e.target.value)}
-                    placeholder="File path (e.g., calculator.py)"
-                    className="rounded-lg border border-border-subtle bg-white px-3 py-2 font-mono text-xs text-text-primary focus:border-[#3583C6] focus:outline-none"
-                  />
-                  <input
-                    type="text"
-                    value={ghBranch}
-                    onChange={(e) => setGhBranch(e.target.value)}
-                    placeholder="Branch (default: main)"
-                    className="rounded-lg border border-border-subtle bg-white px-3 py-2 text-xs text-text-primary focus:border-[#3583C6] focus:outline-none"
-                  />
-                  <input
-                    type="text"
-                    value={ghMessage}
-                    onChange={(e) => setGhMessage(e.target.value)}
-                    placeholder="Commit message"
-                    className="rounded-lg border border-border-subtle bg-white px-3 py-2 text-xs text-text-primary focus:border-[#3583C6] focus:outline-none"
-                  />
-                </div>
-
-                <input
-                  type="password"
-                  value={ghToken}
-                  onChange={(e) => setGhToken(e.target.value)}
-                  placeholder="GitHub Personal Access Token (repo scope — sent directly to GitHub, never stored)"
-                  className="w-full rounded-lg border border-border-subtle bg-white px-3 py-2 text-xs text-text-primary focus:border-[#3583C6] focus:outline-none"
-                />
-
-                <div className="flex flex-wrap items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => void handlePushToGitHub()}
-                    disabled={ghPushing}
-                    className="template-btn-blue inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold disabled:opacity-60"
-                  >
-                    {ghPushing ? (
-                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                    ) : (
-                      <Github className="h-3.5 w-3.5" />
-                    )}
-                    {ghPushing ? 'Pushing...' : 'Commit & Push to GitHub'}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      void navigator.clipboard.writeText(gitCliSnippet);
-                      setCopiedCmd(true);
-                      window.setTimeout(() => setCopiedCmd(false), 2000);
-                    }}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-border-subtle bg-white px-3 py-1.5 text-xs font-medium text-text-heading hover:bg-bg-elevated"
-                  >
-                    <Copy className="h-3.5 w-3.5" />
-                    {copiedCmd ? 'Copied Git Commands!' : 'Copy Git CLI Commands'}
-                  </button>
-                </div>
-
-                {ghStatus && (
-                  <div
-                    className={`flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-2 text-xs ${
-                      ghStatus.ok
-                        ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
-                        : 'border-rose-300 bg-rose-50 text-rose-800'
-                    }`}
-                  >
-                    <span>{ghStatus.msg}</span>
-                    {ghStatus.url && (
-                      <a
-                        href={ghStatus.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 font-semibold underline"
-                      >
-                        View on GitHub <ExternalLink className="h-3 w-3" />
-                      </a>
-                    )}
-                  </div>
-                )}
-              </div>
-            )}
-
+          {/* Full Remaining Height Editor */}
+          <div className="min-h-[180px] flex-1">
             <CodeEditor
               language={project.language}
               value={code}
               onChange={setCode}
               onRunShortcut={handleRun}
-              height="360px"
+              highlightedLine={highlightedLine}
+              height="100%"
+              frameless
             />
+          </div>
 
-            {(project.language === 'python' ||
-              project.language === 'c' ||
-              project.language === 'cpp' ||
-              project.language === 'java') && (
-              <div className="mt-3 flex items-center gap-2 rounded-lg border border-border-subtle bg-bg-primary px-3 py-2">
-                <label
-                  htmlFor="project-stdin"
-                  className="shrink-0 font-mono text-[11px] font-semibold text-text-muted"
+          {/* Draggable Horizontal Splitter */}
+          <div
+            role="separator"
+            aria-orientation="horizontal"
+            aria-label="Resize project terminal panel"
+            onPointerDown={handleOutputResizeStart}
+            onDoubleClick={() => setOutputHeight(260)}
+            title="Drag to resize terminal (double-click to reset)"
+            className="group flex h-2.5 shrink-0 cursor-row-resize touch-none items-center justify-center border-y border-[#5F7E93] bg-[#6B8AA0] hover:bg-[#5E7D93]"
+          >
+            <span
+              className={`h-0.5 w-12 rounded-full ${
+                isDraggingOutput ? 'bg-[#F2B8B5]' : 'bg-white/45 group-hover:bg-[#F2B8B5]'
+              }`}
+            />
+          </div>
+
+          {/* Integrated Slate-Blue Terminal / Flowchart / Visualizer */}
+          <div
+            style={{ height: `${outputHeight}px` }}
+            className="flex shrink-0 flex-col bg-[#7C9BAE] text-[#F4F8FB]"
+          >
+            <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-white/25 bg-[#6E8EA3] px-4 py-1.5">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setBottomTab('terminal')}
+                  className={`inline-flex items-center gap-1.5 rounded-t-md border-b-2 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide transition ${
+                    bottomTab === 'terminal'
+                      ? 'border-[#F2B8B5] bg-white/15 text-white'
+                      : 'border-transparent text-[#DFECF4] hover:bg-white/10 hover:text-white'
+                  }`}
                 >
-                  stdin:
-                </label>
-                <input
-                  id="project-stdin"
-                  type="text"
-                  value={stdin}
-                  onChange={(e) => setStdin(e.target.value)}
-                  placeholder="Optional console input values (newline or comma separated)"
-                  className="w-full bg-transparent font-mono text-xs text-text-primary placeholder:text-text-muted focus:outline-none"
-                />
+                  <Terminal className="h-3.5 w-3.5" /> Terminal
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setBottomTab('flowchart');
+                    setOutputHeight((h) => Math.max(h, 360));
+                  }}
+                  className={`inline-flex items-center gap-1.5 rounded-t-md border-b-2 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide transition ${
+                    bottomTab === 'flowchart'
+                      ? 'border-[#F2B8B5] bg-white/15 text-white'
+                      : 'border-transparent text-[#DFECF4] hover:bg-white/10 hover:text-white'
+                  }`}
+                >
+                  <GitBranch className="h-3.5 w-3.5" /> Flowchart
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setBottomTab('visualizer');
+                    setOutputHeight((h) => Math.max(h, 420));
+                  }}
+                  className={`inline-flex items-center gap-1.5 rounded-t-md border-b-2 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide transition ${
+                    bottomTab === 'visualizer'
+                      ? 'border-[#F2B8B5] bg-white/15 text-white'
+                      : 'border-transparent text-[#DFECF4] hover:bg-white/10 hover:text-white'
+                  }`}
+                >
+                  <Play className="h-3 w-3" /> Visualizer
+                </button>
               </div>
-            )}
-
-            <div className="mt-4 rounded-xl border border-white/10 bg-[#131C18] p-3.5 text-[#E2E8F0]">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-[#94A3B8]">
-                {project.language === 'html' ? 'Isolated Live Preview' : 'Console Output'}
-              </span>
-              {project.language === 'html' ? (
-                <iframe
-                  title="Project Preview"
-                  sandbox="allow-scripts"
-                  srcDoc={code}
-                  className="mt-2 h-60 w-full rounded-lg border border-border-subtle bg-white"
-                />
-              ) : (
-                <pre className="mt-2 max-h-60 min-h-[100px] overflow-auto font-mono text-xs leading-6 text-[#E2E8F0]">
-                  {!execResult
-                    ? 'Click "Run Project Code" to test your build.'
-                    : execResult.stderr
-                      ? `Error:\n${execResult.stderr}`
-                      : execResult.stdout || '(No output)'}
-                </pre>
+              {execResult && (
+                <span className="font-mono text-[11px] text-[#E3EFF6]">
+                  {execResult.runner} · {execResult.durationMs}ms
+                </span>
               )}
             </div>
 
-            <p className="mt-3 text-[11px] text-text-muted">
-              Note: Projects are saved to your portfolio workspace in Cloud Firestore and run locally in
-              browser sandboxes (public cloud deployment is not auto-provisioned).
-            </p>
+            <div className="min-h-0 flex-1 overflow-auto p-3 sm:p-4">
+              {bottomTab === 'visualizer' ? (
+                <div className="h-full min-h-[260px]">
+                  <TerminalVisualizerPanel
+                    language={project.language}
+                    code={code}
+                    stdin={stdin}
+                    onHighlightLine={setHighlightedLine}
+                    onClose={() => setBottomTab('terminal')}
+                  />
+                </div>
+              ) : bottomTab === 'flowchart' ? (
+                <div className="rounded-lg bg-[#FAF9F7] p-2 text-[#1E293B]">
+                  <CodeVisualizerPane
+                    language={project.language}
+                    code={code}
+                    execResult={execResult}
+                    onSelectLine={setHighlightedLine}
+                  />
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  <div>
+                    <label
+                      htmlFor="projStdin"
+                      className="block text-[10px] font-semibold uppercase tracking-wider text-[#DCEAF2]"
+                    >
+                      Optional Stdin Input
+                    </label>
+                    <input
+                      id="projStdin"
+                      type="text"
+                      value={stdin}
+                      onChange={(e) => setStdin(e.target.value)}
+                      placeholder="Enter input if your program reads stdin..."
+                      className="mt-1 w-full rounded-lg border border-white/25 bg-[#628094] px-3 py-1.5 font-mono text-xs text-white placeholder-[#DCEAF2]/70 focus:border-[#F2B8B5] focus:outline-none"
+                    />
+                  </div>
+                  {!execResult ? (
+                    <p className="font-mono text-xs text-[#E8F2F8]">
+                      $ Click <span className="font-semibold text-[#FFE0DD]">Run Code</span> to
+                      execute your project program.
+                    </p>
+                  ) : (
+                    <>
+                      {execResult.stdout && (
+                        <pre className="whitespace-pre-wrap rounded-lg border border-white/25 bg-[#628094] p-3 font-mono text-xs text-[#F5FAF8]">
+                          {execResult.stdout}
+                        </pre>
+                      )}
+                      {execResult.stderr && (
+                        <pre className="whitespace-pre-wrap rounded-lg border border-[#F2B8B5]/60 bg-[#7A4E52] p-3 font-mono text-xs text-[#FFE9E7]">
+                          {execResult.stderr}
+                        </pre>
+                      )}
+                      {!execResult.stdout && !execResult.stderr && (
+                        <p className="font-mono text-xs text-[#E8F2F8]">
+                          (Program finished with no stdout output)
+                        </p>
+                      )}
+                    </>
+                  )}
+                </div>
+              )}
+            </div>
           </div>
-        </div>
+        </section>
       </div>
     </div>
   );

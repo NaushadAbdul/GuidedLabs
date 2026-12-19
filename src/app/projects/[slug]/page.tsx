@@ -1,5 +1,4 @@
 import { notFound } from 'next/navigation';
-import { AcademyPageFrame } from '@/components/layout/AcademyPageFrame';
 import { ProjectWorkspaceClient } from '@/components/projects/ProjectWorkspaceClient';
 import { getProjectBySlug } from '@/data/projects';
 import { getAdminDb, getAuthenticatedUser } from '@/lib/firebase/admin';
@@ -40,14 +39,12 @@ export default async function ProjectDetailPage({
   }
 
   return (
-    <AcademyPageFrame>
-      <ProjectWorkspaceClient
-        project={project}
-        initialCode={initialCode}
-        initialReflection={initialReflection}
-        initialCompletedMilestones={initialMilestones}
-        initialStatus={initialStatus}
-      />
-    </AcademyPageFrame>
+    <ProjectWorkspaceClient
+      project={project}
+      initialCode={initialCode}
+      initialReflection={initialReflection}
+      initialCompletedMilestones={initialMilestones}
+      initialStatus={initialStatus}
+    />
   );
 }

@@ -7,11 +7,9 @@ import {
   ArrowLeft,
   GitBranch,
   Loader2,
-  Moon,
   Play,
   RotateCcw,
   Square,
-  Sun,
   Terminal,
   Trash2,
 } from 'lucide-react';
@@ -19,7 +17,6 @@ import { AcademyLogo } from '@/components/brand/AcademyLogo';
 import { CodeEditor } from '@/components/coding/CodeEditor';
 import { CodeVisualizerPane } from '@/components/playground/CodeVisualizerPane';
 import { TerminalVisualizerPanel } from '@/components/playground/TerminalVisualizerPanel';
-import { useTheme } from '@/components/theme/ThemeProvider';
 import { executeStudentCode, type ExtendedExecutionResult } from '@/lib/execution/runner';
 import type { SupportedLanguage } from '@/types/database';
 
@@ -112,7 +109,6 @@ export function PlaygroundClient({
   remoteRunnerConfigured: boolean;
   isAuthenticated: boolean;
 }) {
-  const { theme, toggleTheme } = useTheme();
   const [language, setLanguage] = useState<SupportedLanguage>('python');
   const [code, setCode] = useState(LANGUAGE_SPECS[0].starter);
   const [terminalInput, setTerminalInput] = useState('');
@@ -474,14 +470,6 @@ export function PlaygroundClient({
               <Play className="h-3.5 w-3.5 fill-current" />
             )}
             {running ? (liveStatus ? `${liveStatus}...` : 'Running...') : 'Run Code'}
-          </button>
-          <button
-            type="button"
-            onClick={toggleTheme}
-            aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border-subtle bg-bg-elevated text-text-secondary hover:text-text-primary"
-          >
-            {theme === 'dark' ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
           </button>
         </div>
       </header>

@@ -5,21 +5,19 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
   BookOpen,
+  FolderGit2,
   GitBranch,
   LayoutDashboard,
   LogOut,
   Menu,
-  Moon,
   Route,
   Search,
-  Sun,
   Terminal,
   Trophy,
   User,
   X,
 } from 'lucide-react';
 import { AcademyLogo } from '@/components/brand/AcademyLogo';
-import { useTheme } from '@/components/theme/ThemeProvider';
 import { MAIN_NAV_ITEMS } from '@/lib/constants/academy';
 import { getFirebaseAuth } from '@/lib/firebase/client';
 import { signOut } from 'firebase/auth';
@@ -28,6 +26,7 @@ const ICON_MAP = {
   LayoutDashboard,
   Route,
   BookOpen,
+  FolderGit2,
   Terminal,
   GitBranch,
   Trophy,
@@ -61,7 +60,6 @@ export function AppShell({
 }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { theme, toggleTheme } = useTheme();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
 
@@ -113,46 +111,34 @@ export function AppShell({
             </Link>
           </div>
 
-          <div className="flex items-center gap-2.5 sm:gap-3">
-            {!userSummary && (
-              <div className="flex items-center gap-2.5">
-                <Link
-                  href="/courses"
-                  className="hidden rounded-full px-3.5 py-2 text-sm font-medium text-text-nav hover:bg-bg-elevated sm:inline-flex"
-                >
-                  Courses
-                </Link>
-                <Link
-                  href="/playground"
-                  className="hidden rounded-full px-3.5 py-2 text-sm font-medium text-text-nav hover:bg-bg-elevated sm:inline-flex"
-                >
-                  Playground
-                </Link>
-                <Link
-                  href="/login"
-                  className="rounded-full border border-border-subtle bg-bg-secondary px-4 py-2 text-sm font-medium text-text-primary hover:bg-bg-elevated"
-                >
-                  Sign In
-                </Link>
-                <Link
-                  href="/register"
-                  className="template-btn-blue rounded-full px-4 py-2 text-sm font-semibold"
-                >
-                  Create Account
-                </Link>
-              </div>
-            )}
-
-            <button
-              type="button"
-              onClick={toggleTheme}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border-subtle bg-bg-subtle text-text-secondary transition hover:border-border-strong hover:text-text-primary"
-              aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
-              title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
-            >
-              {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-            </button>
-          </div>
+          {!userSummary && (
+            <div className="flex items-center gap-2.5">
+              <Link
+                href="/courses"
+                className="hidden rounded-full px-3.5 py-2 text-sm font-medium text-text-nav hover:bg-bg-elevated sm:inline-flex"
+              >
+                Courses
+              </Link>
+              <Link
+                href="/playground"
+                className="hidden rounded-full px-3.5 py-2 text-sm font-medium text-text-nav hover:bg-bg-elevated sm:inline-flex"
+              >
+                Playground
+              </Link>
+              <Link
+                href="/login"
+                className="rounded-full border border-border-subtle bg-bg-secondary px-4 py-2 text-sm font-medium text-text-primary hover:bg-bg-elevated"
+              >
+                Sign In
+              </Link>
+              <Link
+                href="/register"
+                className="template-btn-blue rounded-full px-4 py-2 text-sm font-semibold"
+              >
+                Create Account
+              </Link>
+            </div>
+          )}
         </div>
       </header>
 

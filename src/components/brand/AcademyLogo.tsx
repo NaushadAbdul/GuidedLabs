@@ -18,7 +18,7 @@ export function AcademyLogo({
     <div className="inline-flex items-center gap-3 select-none">
       <Image
         src="/images/asist-crest.png"
-        alt="Amrita Sai logo"
+        alt="ASIST logo"
         width={size}
         height={size}
         className="shrink-0 object-contain"
@@ -31,7 +31,7 @@ export function AcademyLogo({
               inverted ? 'text-white' : 'text-[#2D6BA3]'
             }`}
           >
-            Amrita Sai
+            ASIST
           </span>
           <span
             className={`text-[11px] font-semibold uppercase tracking-wider ${
