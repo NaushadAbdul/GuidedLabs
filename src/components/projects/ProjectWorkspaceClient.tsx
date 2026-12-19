@@ -60,6 +60,9 @@ export function ProjectWorkspaceClient({
   const [highlightedLine, setHighlightedLine] = useState<number | null>(null);
   const [outputHeight, setOutputHeight] = useState(260);
   const [isDraggingOutput, setIsDraggingOutput] = useState(false);
+  const [leftPanePct, setLeftPanePct] = useState(42);
+  const [isDraggingSplit, setIsDraggingSplit] = useState(false);
+  const splitContainerRef = useRef<HTMLDivElement | null>(null);
   const rightColRef = useRef<HTMLElement | null>(null);
   const dragStartRef = useRef<{ y: number; height: number } | null>(null);
 
@@ -126,6 +129,34 @@ export function ProjectWorkspaceClient({
       window.removeEventListener('pointercancel', handlePointerUp);
     };
   }, [isDraggingOutput]);
+
+  useEffect(() => {
+    if (!isDraggingSplit) return;
+
+    const handleMove = (e: PointerEvent) => {
+      const container = splitContainerRef.current;
+      if (!container) return;
+      const rect = container.getBoundingClientRect();
+      if (rect.width <= 0) return;
+      const pct = ((e.clientX - rect.left) / rect.width) * 100;
+      setLeftPanePct(Math.min(68, Math.max(25, pct)));
+    };
+
+    const handleUp = () => setIsDraggingSplit(false);
+
+    document.body.style.userSelect = 'none';
+    document.body.style.cursor = 'col-resize';
+    window.addEventListener('pointermove', handleMove);
+    window.addEventListener('pointerup', handleUp);
+    window.addEventListener('pointercancel', handleUp);
+    return () => {
+      document.body.style.userSelect = '';
+      document.body.style.cursor = '';
+      window.removeEventListener('pointermove', handleMove);
+      window.removeEventListener('pointerup', handleUp);
+      window.removeEventListener('pointercancel', handleUp);
+    };
+  }, [isDraggingSplit]);
 
   const handleOutputResizeStart = useCallback(
     (e: React.PointerEvent<HTMLDivElement>) => {
@@ -348,11 +379,15 @@ export function ProjectWorkspaceClient({
       </header>
 
       {/* Main Split Full-Screen Workspace (Matches Course Catalog Lesson Workspace) */}
-      <div className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-12">
+      <div
+        ref={splitContainerRef}
+        className="flex min-h-0 flex-1 flex-col lg:flex-row"
+      >
         {/* LEFT PANE: Scrollable Step-by-Step Instructions, Logic & Milestones */}
         <section
           aria-label="Project instructions and milestones"
-          className="flex min-h-0 flex-col border-b border-border-subtle bg-bg-secondary lg:col-span-5 lg:border-b-0 lg:border-r"
+          style={{ width: `${leftPanePct}%` }}
+          className="flex min-h-0 w-full shrink-0 flex-col border-b border-border-subtle bg-bg-secondary max-lg:!w-full lg:border-b-0"
         >
           <div className="min-h-0 flex-1 space-y-5 overflow-y-auto p-4 sm:p-5">
             {saveFeedback && (
@@ -538,11 +573,37 @@ export function ProjectWorkspaceClient({
           </div>
         </section>
 
+        {/* Adjustable Vertical Split-Pane Handle (Desktop) */}
+        <div
+          role="separator"
+          aria-orientation="vertical"
+          aria-label="Resize project instructions and terminal"
+          aria-valuemin={25}
+          aria-valuemax={68}
+          aria-valuenow={Math.round(leftPanePct)}
+          tabIndex={0}
+          onPointerDown={(e) => {
+            e.preventDefault();
+            setIsDraggingSplit(true);
+          }}
+          onDoubleClick={() => setLeftPanePct(42)}
+          title="Drag left or right to adjust terminal width (double-click to reset)"
+          className={`group hidden w-2 shrink-0 cursor-col-resize touch-none items-center justify-center border-x border-[#C5D6E4] transition-colors lg:flex ${
+            isDraggingSplit ? 'bg-[#5BA8E2]' : 'bg-[#DCE8F3] hover:bg-[#BFD6EA]'
+          }`}
+        >
+          <span
+            className={`h-14 w-0.5 rounded-full transition-colors ${
+              isDraggingSplit ? 'bg-white' : 'bg-[#6F95B3] group-hover:bg-[#3583C6]'
+            }`}
+          />
+        </div>
+
         {/* RIGHT PANE: Full-Height Editor + Draggable Splitter + Slate-Blue Terminal */}
         <section
           ref={rightColRef}
           aria-label="Project code editor and terminal"
-          className="flex min-h-[560px] flex-col bg-[#FAF9F7] lg:col-span-7 lg:min-h-0"
+          className="flex min-h-[560px] min-w-0 flex-1 flex-col bg-[#FAF9F7] lg:min-h-0"
         >
           {showGithubModal && (
             <div className="shrink-0 space-y-2.5 border-b border-[#C6DAEB] bg-[#F4F8FC] p-3.5 text-xs text-text-primary">

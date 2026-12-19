@@ -17,19 +17,16 @@ import {
   Lightbulb,
   ListChecks,
   Loader2,
-  Moon,
   PanelLeft,
   Play,
   RotateCcw,
   Send,
   Sparkles,
-  Sun,
   Terminal,
   Trophy,
   X,
   XCircle,
 } from 'lucide-react';
-import { AiMentorDrawer } from '@/components/coding/AiMentorDrawer';
 import { CodeEditor } from '@/components/coding/CodeEditor';
 import { SimpleMarkdown } from '@/components/common/SimpleMarkdown';
 import { CourseArtwork } from '@/components/courses/CourseArtwork';
@@ -37,7 +34,6 @@ import { LessonVisualDiagrams } from '@/components/courses/LessonVisualDiagrams'
 import { QuickQuizWidget } from '@/components/courses/QuickQuizWidget';
 import { CodeVisualizerPane } from '@/components/playground/CodeVisualizerPane';
 import { TerminalVisualizerPanel } from '@/components/playground/TerminalVisualizerPanel';
-import { useTheme } from '@/components/theme/ThemeProvider';
 import { executeStudentCode, type ExtendedExecutionResult } from '@/lib/execution/runner';
 import { getClientAuthHeaders } from '@/lib/firebase/client-headers';
 import type { CourseDefinition, LessonDefinition } from '@/types/database';
@@ -53,7 +49,6 @@ export function LessonWorkspace({
   initialQuizScore = null,
   completedLessonSlugs = [],
   remoteRunnerConfigured = false,
-  experienceLevel,
 }: {
   course: CourseDefinition;
   lesson: LessonDefinition;
@@ -65,7 +60,6 @@ export function LessonWorkspace({
   remoteRunnerConfigured?: boolean;
   experienceLevel: string;
 }) {
-  const { theme, toggleTheme } = useTheme();
   const [code, setCode] = useState(lesson.exercise.starter_code);
   const [running, setRunning] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -75,11 +69,13 @@ export function LessonWorkspace({
   const [bookmarkBusy, setBookmarkBusy] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [isFlipped, setIsFlipped] = useState(false);
-  const [hintTimeLeft, setHintTimeLeft] = useState(30);
   const [bottomTab, setBottomTab] = useState<BottomTab>('console');
   const [highlightedLine, setHighlightedLine] = useState<number | null>(null);
   const [outputHeight, setOutputHeight] = useState(275);
   const [isDraggingOutput, setIsDraggingOutput] = useState(false);
+  const [leftPanePct, setLeftPanePct] = useState(42);
+  const [isDraggingSplit, setIsDraggingSplit] = useState(false);
+  const splitContainerRef = useRef<HTMLDivElement | null>(null);
   const rightColRef = useRef<HTMLElement | null>(null);
   const dragStartRef = useRef<{ y: number; height: number } | null>(null);
   const [revealedHints, setRevealedHints] = useState(() =>
@@ -150,25 +146,51 @@ export function LessonWorkspace({
   };
 
   useEffect(() => {
-    if (!isFlipped) {
-      setHintTimeLeft(30);
-      return;
-    }
+    if (!isDraggingSplit) return;
 
-    setHintTimeLeft(30);
-    const interval = setInterval(() => {
-      setHintTimeLeft((prev) => {
-        if (prev <= 1) {
-          clearInterval(interval);
-          setIsFlipped(false);
-          return 30;
-        }
-        return prev - 1;
-      });
-    }, 1000);
+    const handleMove = (e: PointerEvent) => {
+      const container = splitContainerRef.current;
+      if (!container) return;
+      const rect = container.getBoundingClientRect();
+      if (rect.width <= 0) return;
+      const pct = ((e.clientX - rect.left) / rect.width) * 100;
+      setLeftPanePct(Math.min(68, Math.max(25, pct)));
+    };
 
-    return () => clearInterval(interval);
-  }, [isFlipped]);
+    const handleUp = () => {
+      setIsDraggingSplit(false);
+    };
+
+    document.body.style.userSelect = 'none';
+    document.body.style.cursor = 'col-resize';
+    window.addEventListener('pointermove', handleMove);
+    window.addEventListener('pointerup', handleUp);
+    window.addEventListener('pointercancel', handleUp);
+    return () => {
+      document.body.style.userSelect = '';
+      document.body.style.cursor = '';
+      window.removeEventListener('pointermove', handleMove);
+      window.removeEventListener('pointerup', handleUp);
+      window.removeEventListener('pointercancel', handleUp);
+    };
+  }, [isDraggingSplit]);
+
+  const moduleIndex = Math.max(
+    0,
+    course.modules.findIndex((m) => m.slug === lesson.module_slug)
+  );
+  const lessonIndex = Math.max(
+    0,
+    sortedCourseLessons.findIndex((l) => l.slug === lesson.slug)
+  );
+  const progressionRatio =
+    course.modules.length > 1 ? moduleIndex / (course.modules.length - 1) : 0;
+  const stageLabel =
+    progressionRatio < 0.34
+      ? 'Basic Foundation'
+      : progressionRatio < 0.68
+        ? 'Intermediate Practice'
+        : 'Advanced Mastery';
 
   useEffect(() => {
     if (!isDraggingOutput) return;
@@ -449,20 +471,14 @@ export function LessonWorkspace({
               Course Overview
             </Link>
           ) : null}
-
-          <button
-            type="button"
-            onClick={toggleTheme}
-            aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border-subtle bg-bg-elevated text-text-secondary transition hover:border-indigo-400/50 hover:text-text-primary"
-          >
-            {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-          </button>
         </div>
       </header>
 
-      {/* Main Split Workspace (+ Optional Lesson Curriculum Sidebar Drawer) */}
-      <div className="relative grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-12">
+      {/* Main Adjustable Split Workspace (+ Optional Lesson Curriculum Sidebar Drawer) */}
+      <div
+        ref={splitContainerRef}
+        className="relative flex min-h-0 flex-1 flex-col lg:flex-row"
+      >
         {sidebarOpen && (
           <aside
             aria-label="Course curriculum navigation"
@@ -532,7 +548,8 @@ export function LessonWorkspace({
         {/* LEFT PANE: Full-Height 12-Part Interactive Lesson Card + Flip Mode for Hint */}
         <section
           aria-label="Concept and task workspace"
-          className="flex min-h-[500px] flex-col border-b border-border-subtle bg-bg-secondary/35 lg:col-span-5 lg:min-h-0 lg:border-b-0 lg:border-r"
+          style={{ width: `${leftPanePct}%` }}
+          className="flex min-h-[500px] w-full shrink-0 flex-col border-b border-border-subtle bg-bg-secondary/35 max-lg:!w-full lg:min-h-0 lg:border-b-0"
         >
           {/* Concept & Task Bar with Flip Mode Toggle */}
           <div className="flex shrink-0 items-center justify-between gap-2 border-b border-border-subtle bg-bg-elevated/90 px-4 py-2.5">
@@ -559,17 +576,17 @@ export function LessonWorkspace({
               onClick={() => setIsFlipped((prev) => !prev)}
               aria-pressed={isFlipped}
               aria-label={isFlipped ? 'Back to concept and task' : 'Show hint'}
-              title={isFlipped ? `Back to task (${hintTimeLeft}s left)` : 'Show hint (30s timeout)'}
+              title={isFlipped ? 'Back to task' : 'Show hints & walkthrough'}
               className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition ${
                 isFlipped
-                  ? 'border border-[#2D6BA3]/30 bg-[#DBE3E9] text-[#2D6BA3] hover:bg-[#CFDCE5] dark:border-emerald-400/40 dark:bg-emerald-500/15 dark:text-emerald-200'
-                  : 'border border-[#C5CA84]/40 bg-[#FEF7E6] text-[#9A6700] hover:bg-[#FDECC8] dark:border-amber-400/40 dark:bg-amber-500/15 dark:text-amber-300'
+                  ? 'border border-[#2D6BA3]/30 bg-[#DBE3E9] text-[#2D6BA3] hover:bg-[#CFDCE5]'
+                  : 'border border-[#C5CA84]/40 bg-[#FEF7E6] text-[#9A6700] hover:bg-[#FDECC8]'
               }`}
             >
               {isFlipped ? (
                 <>
                   <RotateCcw className="h-3.5 w-3.5" />
-                  <span className="font-mono text-[11px]">{hintTimeLeft}s</span>
+                  <span>Task</span>
                 </>
               ) : (
                 <Lightbulb className="h-4 w-4" />
@@ -604,6 +621,21 @@ export function LessonWorkspace({
                   language={lesson.exercise.language}
                   compact
                 />
+
+                {/* Structured Basic-to-Advanced Learning Guidance */}
+                <div className="rounded-xl border border-[#C6DAEB] bg-[#F2F8FD] p-3.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                    <span className="font-semibold text-[#1E4B73]">
+                      Module {moduleIndex + 1} of {course.modules.length} · Lesson {lessonIndex + 1} of {sortedCourseLessons.length}
+                    </span>
+                    <span className="rounded-full bg-white px-2.5 py-0.5 font-semibold text-[#3583C6] border border-[#C6DAEB]">
+                      {stageLabel}
+                    </span>
+                  </div>
+                  <p className="mt-2 text-[11px] font-medium text-[#4F606E]">
+                    Study Path: 1. Read Concept → 2. Review Diagram → 3. Trace Code → 4. Run &amp; Test → 5. Submit for XP
+                  </p>
+                </div>
 
                 {pedagogy ? (
                   <>
@@ -834,7 +866,7 @@ export function LessonWorkspace({
                 )}
               </div>
 
-              {/* BACK FACE (FLIPPED): Step-by-Step Hints, Walkthrough & AI Mentor */}
+              {/* BACK FACE (FLIPPED): Step-by-Step Hints & Solution Walkthrough */}
               <div
                 aria-hidden={!isFlipped}
                 className={`absolute inset-0 space-y-4 overflow-y-auto bg-bg-secondary/60 p-4 sm:p-5 ${
@@ -845,27 +877,6 @@ export function LessonWorkspace({
                   transform: 'rotateY(180deg)',
                 }}
               >
-                <div className="flex items-center justify-between gap-2 rounded-xl border border-[#C5CA84]/35 bg-[#FEF7E6] px-4 py-3 dark:border-amber-500/30 dark:bg-amber-500/10">
-                  <div>
-                    <p className="text-xs font-semibold text-[#9A6700] dark:text-amber-300">
-                      Hint Mode{' '}
-                      <span className="ml-1.5 rounded bg-[#E1E5AC]/20 px-1.5 py-0.5 font-mono text-[10px]">
-                        {hintTimeLeft}s left
-                      </span>
-                    </p>
-                    <p className="text-[11px] text-text-secondary">
-                      Auto-closes in {hintTimeLeft}s. Review hints or ask the AI Mentor without losing your code.
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setIsFlipped(false)}
-                    className="shrink-0 rounded-lg border border-border-subtle bg-bg-secondary px-2.5 py-1.5 text-xs font-medium text-text-primary transition hover:border-[#2D6BA3]"
-                  >
-                    Back to Task
-                  </button>
-                </div>
-
                 {/* Progressive Hints */}
                 <div className="rounded-xl border border-border-subtle bg-bg-secondary p-4">
                   <div className="mb-3 flex items-center justify-between gap-2">
@@ -880,7 +891,7 @@ export function LessonWorkspace({
 
                   {lesson.exercise.hints.length === 0 ? (
                     <p className="text-xs text-text-muted">
-                      No static hints for this task — try the AI Mentor below.
+                      No static hints available for this exercise.
                     </p>
                   ) : (
                     <div className="space-y-2">
@@ -941,25 +952,51 @@ export function LessonWorkspace({
                   )}
                 </div>
 
-                {/* Contextual AI Mentor */}
-                <AiMentorDrawer
-                  language={lesson.exercise.language}
-                  code={code}
-                  lessonTitle={lesson.title}
-                  lessonConcept={lesson.concept_summary}
-                  errorMessage={result?.stderr}
-                  experienceLevel={experienceLevel}
-                />
               </div>
             </div>
           </div>
         </section>
 
+        {/* Adjustable Vertical Split-Pane Handle (Desktop) */}
+        <div
+          role="separator"
+          aria-orientation="vertical"
+          aria-label="Resize lesson and terminal panels"
+          aria-valuemin={25}
+          aria-valuemax={68}
+          aria-valuenow={Math.round(leftPanePct)}
+          tabIndex={0}
+          onPointerDown={(e) => {
+            e.preventDefault();
+            setIsDraggingSplit(true);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === 'ArrowLeft') {
+              e.preventDefault();
+              setLeftPanePct((p) => Math.max(25, p - 2));
+            } else if (e.key === 'ArrowRight') {
+              e.preventDefault();
+              setLeftPanePct((p) => Math.min(68, p + 2));
+            }
+          }}
+          onDoubleClick={() => setLeftPanePct(42)}
+          title="Drag left or right to adjust terminal width (double-click to reset)"
+          className={`group hidden w-2 shrink-0 cursor-col-resize touch-none items-center justify-center border-x border-[#C5D6E4] transition-colors lg:flex ${
+            isDraggingSplit ? 'bg-[#5BA8E2]' : 'bg-[#DCE8F3] hover:bg-[#BFD6EA]'
+          }`}
+        >
+          <span
+            className={`h-14 w-0.5 rounded-full transition-colors ${
+              isDraggingSplit ? 'bg-white' : 'bg-[#6F95B3] group-hover:bg-[#3583C6]'
+            }`}
+          />
+        </div>
+
         {/* RIGHT PANE: Unified Code Editor + Adjustable Output Console / Test Cases / Flowchart */}
         <section
           ref={rightColRef}
           aria-label="Code editor and execution terminal"
-          className="flex min-h-[560px] flex-col bg-bg-primary lg:col-span-7 lg:min-h-0"
+          className="flex min-h-[560px] min-w-0 flex-1 flex-col bg-bg-primary lg:min-h-0"
         >
           {/* Editor Action Toolbar */}
           <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-border-subtle bg-bg-secondary px-4 py-2">
