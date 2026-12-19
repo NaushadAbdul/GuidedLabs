@@ -155,7 +155,7 @@ export default function RegisterPage() {
           Sign up with your Amrita Sai college Google account or roll number.
         </p>
 
-        <div className="mt-3.5 flex gap-2.5 rounded-2xl border border-[#C9DDF1] bg-[#EDF5FC]/90 p-3 text-[11px] leading-relaxed text-[#2C4E73]">
+        <div className="mt-3.5 flex gap-2.5 rounded-2xl border border-white/80 bg-white/55 p-3 text-[11px] leading-relaxed text-[#2C4E73] backdrop-blur-md shadow-sm">
           <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#2872C0]" />
           <span>
             <strong className="text-[#0A3566]">College Email Only:</strong> Use your official{' '}
@@ -232,7 +232,7 @@ export default function RegisterPage() {
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   placeholder="e.g., Sai Charan Reddy"
-                  className="w-full rounded-full border border-[#D4E3F2] bg-white/95 px-4 py-2 text-sm text-[#0F2F57] placeholder:text-[#7E96AF] focus:border-[#3A84CE] focus:outline-none focus:ring-2 focus:ring-[#3A84CE]/20"
+                  className="w-full rounded-full border border-white/85 bg-white/72 backdrop-blur-md shadow-[inset_0_1px_2px_rgba(255,255,255,0.8)] px-4 py-2 text-sm text-[#0F2F57] placeholder:text-[#7E96AF] focus:border-[#3A84CE] focus:outline-none focus:ring-2 focus:ring-[#3A84CE]/20"
                 />
               </div>
             </div>
@@ -253,7 +253,7 @@ export default function RegisterPage() {
                     value={rollNumber}
                     onChange={(e) => setRollNumber(e.target.value.toUpperCase())}
                     placeholder="e.g., 23AS1A0501"
-                    className="w-full rounded-full border border-[#D4E3F2] bg-white/95 px-4 py-2 font-mono text-sm uppercase text-[#0F2F57] placeholder:text-[#7E96AF] focus:border-[#3A84CE] focus:outline-none focus:ring-2 focus:ring-[#3A84CE]/20"
+                    className="w-full rounded-full border border-white/85 bg-white/72 backdrop-blur-md shadow-[inset_0_1px_2px_rgba(255,255,255,0.8)] px-4 py-2 font-mono text-sm uppercase text-[#0F2F57] placeholder:text-[#7E96AF] focus:border-[#3A84CE] focus:outline-none focus:ring-2 focus:ring-[#3A84CE]/20"
                   />
                 </div>
               </div>
@@ -270,7 +270,7 @@ export default function RegisterPage() {
                     id="yearOfStudy"
                     value={yearOfStudy}
                     onChange={(e) => setYearOfStudy(Number(e.target.value))}
-                    className="w-full rounded-full border border-[#D4E3F2] bg-white/95 px-4 py-2 text-sm text-[#0F2F57] focus:border-[#3A84CE] focus:outline-none focus:ring-2 focus:ring-[#3A84CE]/20"
+                    className="w-full rounded-full border border-white/85 bg-white/72 backdrop-blur-md shadow-[inset_0_1px_2px_rgba(255,255,255,0.8)] px-4 py-2 text-sm text-[#0F2F57] focus:border-[#3A84CE] focus:outline-none focus:ring-2 focus:ring-[#3A84CE]/20"
                   >
                     {STUDY_YEARS.map((y) => (
                       <option key={y.value} value={y.value}>
@@ -294,7 +294,7 @@ export default function RegisterPage() {
                   id="branch"
                   value={branch}
                   onChange={(e) => setBranch(e.target.value)}
-                  className="w-full rounded-full border border-[#D4E3F2] bg-white/95 px-4 py-2 text-sm text-[#0F2F57] focus:border-[#3A84CE] focus:outline-none focus:ring-2 focus:ring-[#3A84CE]/20"
+                  className="w-full rounded-full border border-white/85 bg-white/72 backdrop-blur-md shadow-[inset_0_1px_2px_rgba(255,255,255,0.8)] px-4 py-2 text-sm text-[#0F2F57] focus:border-[#3A84CE] focus:outline-none focus:ring-2 focus:ring-[#3A84CE]/20"
                 >
                   {COLLEGE_BRANCHES.map((b) => (
                     <option key={b} value={b}>
@@ -320,7 +320,7 @@ export default function RegisterPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder={`student@${ALLOWED_EMAIL_DOMAIN}`}
-                  className="w-full rounded-full border border-[#D4E3F2] bg-white/95 px-4 py-2 text-sm text-[#0F2F57] placeholder:text-[#7E96AF] focus:border-[#3A84CE] focus:outline-none focus:ring-2 focus:ring-[#3A84CE]/20"
+                  className="w-full rounded-full border border-white/85 bg-white/72 backdrop-blur-md shadow-[inset_0_1px_2px_rgba(255,255,255,0.8)] px-4 py-2 text-sm text-[#0F2F57] placeholder:text-[#7E96AF] focus:border-[#3A84CE] focus:outline-none focus:ring-2 focus:ring-[#3A84CE]/20"
                 />
               </div>
             </div>
@@ -342,7 +342,7 @@ export default function RegisterPage() {
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="8+ mixed chars"
-                      className="w-full rounded-full border border-[#D4E3F2] bg-white/95 px-4 py-2 pr-9 text-sm text-[#0F2F57] placeholder:text-[#7E96AF] focus:border-[#3A84CE] focus:outline-none focus:ring-2 focus:ring-[#3A84CE]/20"
+                      className="w-full rounded-full border border-white/85 bg-white/72 backdrop-blur-md shadow-[inset_0_1px_2px_rgba(255,255,255,0.8)] px-4 py-2 pr-9 text-sm text-[#0F2F57] placeholder:text-[#7E96AF] focus:border-[#3A84CE] focus:outline-none focus:ring-2 focus:ring-[#3A84CE]/20"
                     />
                     <button
                       type="button"
@@ -367,7 +367,7 @@ export default function RegisterPage() {
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder="Re-enter password"
-                  className="w-full rounded-full border border-[#D4E3F2] bg-white/95 px-4 py-2 text-sm text-[#0F2F57] placeholder:text-[#7E96AF] focus:border-[#3A84CE] focus:outline-none focus:ring-2 focus:ring-[#3A84CE]/20"
+                  className="w-full rounded-full border border-white/85 bg-white/72 backdrop-blur-md shadow-[inset_0_1px_2px_rgba(255,255,255,0.8)] px-4 py-2 text-sm text-[#0F2F57] placeholder:text-[#7E96AF] focus:border-[#3A84CE] focus:outline-none focus:ring-2 focus:ring-[#3A84CE]/20"
                 />
               </div>
             </div>
