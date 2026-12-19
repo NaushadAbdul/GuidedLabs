@@ -9,6 +9,7 @@ import { calculateLevelFromXp, isCollegeEmail } from '@/lib/constants/academy';
 import { checkRateLimit } from '@/lib/security/rate-limit';
 import { generateCertificatePdf } from '@/lib/certificates/pdf';
 import { analyzeCodeForVisualization } from '@/lib/visualizer/codeAnalyzer';
+import { traceCProgram } from '@/lib/visualizer/cTracer';
 import { getProgramById, VISUALIZER_PROGRAMS } from '@/lib/visualizer/samples';
 import {
   buildBinarySearchSteps,
@@ -469,5 +470,47 @@ describe('Code Execution Evaluator, Gamification & PDF Certificates', () => {
       const combined = JSON.stringify(course);
       expect(combined).not.toMatch(/From PDF|PDF Lecture|Handbook|MCA-101/i);
     }
+  });
+
+  it('traces live C arrays, pointers with conceptual memory, and rejects unsupported constructs honestly', () => {
+    const arrCode = `#include <stdio.h>
+
+int main(void) {
+    int arr[] = {5, 2, 8};
+
+    for (int i = 0; i < 3; i++) {
+        printf("%d ", arr[i]);
+    }
+
+    return 0;
+}`;
+    const arrTrace = traceCProgram(arrCode);
+    expect(arrTrace.stderr).toBe('');
+    expect(arrTrace.stdout).toBe('5 2 8 ');
+    expect(arrTrace.steps.some((s) => s.highlightArray?.name === 'arr' && s.highlightArray.activeIndex === 0)).toBe(true);
+    expect(arrTrace.steps.some((s) => s.highlightArray?.name === 'arr' && s.highlightArray.activeIndex === 1)).toBe(true);
+    expect(arrTrace.steps.some((s) => s.highlightArray?.name === 'arr' && s.highlightArray.activeIndex === 2)).toBe(true);
+    expect(arrTrace.steps.some((s) => s.variables.some((v) => v.name === 'i' && v.value === '2'))).toBe(true);
+
+    const ptrCode = `#include <stdio.h>
+int main(void) {
+    int x = 10;
+    int *p = &x;
+    *p = 42;
+    printf("%d", x);
+    return 0;
+}`;
+    const ptrTrace = traceCProgram(ptrCode);
+    expect(ptrTrace.stderr).toBe('');
+    expect(ptrTrace.stdout).toBe('42');
+    expect(ptrTrace.steps.some((s) => s.memory && s.memory.length > 0)).toBe(true);
+    expect(ptrTrace.steps.some((s) => s.variables.some((v) => v.name === 'x' && v.value === '42'))).toBe(true);
+
+    const scanfTrace = traceCProgram(`#include <stdio.h>\nint main() { int a; scanf("%d", &a); return 0; }`);
+    expect(scanfTrace.errorKind).toBe('unsupported');
+    expect(scanfTrace.stderr).toMatch(/scanf/i);
+
+    const emptyTrace = traceCProgram('   ');
+    expect(emptyTrace.errorKind).toBe('syntax');
   });
 });

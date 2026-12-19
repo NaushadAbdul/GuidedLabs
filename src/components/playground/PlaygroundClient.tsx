@@ -13,10 +13,12 @@ import {
   Square,
   Sun,
   Terminal,
+  Trash2,
 } from 'lucide-react';
 import { AcademyLogo } from '@/components/brand/AcademyLogo';
 import { CodeEditor } from '@/components/coding/CodeEditor';
 import { CodeVisualizerPane } from '@/components/playground/CodeVisualizerPane';
+import { TerminalVisualizerPanel } from '@/components/playground/TerminalVisualizerPanel';
 import { useTheme } from '@/components/theme/ThemeProvider';
 import { executeStudentCode, type ExtendedExecutionResult } from '@/lib/execution/runner';
 import type { SupportedLanguage } from '@/types/database';
@@ -121,6 +123,7 @@ export function PlaygroundClient({
   const [result, setResult] = useState<ExtendedExecutionResult | null>(null);
   const [highlightedLine, setHighlightedLine] = useState<number | null>(null);
   const [showFlowchart, setShowFlowchart] = useState<boolean>(false);
+  const [terminalTab, setTerminalTab] = useState<'output' | 'flowchart' | 'visualizer'>('output');
   const [outputHeight, setOutputHeight] = useState<number>(240);
   const [isDraggingOutput, setIsDraggingOutput] = useState<boolean>(false);
 
@@ -544,11 +547,65 @@ export function PlaygroundClient({
               style={{ height: `${outputHeight}px` }}
               className="flex shrink-0 flex-col bg-[#131C18] p-3"
             >
-              <div className="flex shrink-0 items-center justify-between border-b border-white/10 pb-2 text-[11px] font-semibold uppercase tracking-wider text-[#94A3B8]">
-                <span className="inline-flex items-center gap-1.5 text-[#4ADE80]">
-                  <Terminal className="h-3.5 w-3.5" />
-                  {language === 'html' ? 'Isolated Live Preview' : 'Terminal Output'}
-                </span>
+              <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-2 text-[11px] font-semibold">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setTerminalTab('output')}
+                    className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 transition ${
+                      terminalTab === 'output'
+                        ? 'bg-[#285640] text-white'
+                        : 'text-[#C5D2D0] hover:bg-white/5 hover:text-white'
+                    }`}
+                  >
+                    <Terminal className="h-3.5 w-3.5" />
+                    {language === 'html' ? 'Live Preview' : 'Terminal Output'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setTerminalTab('flowchart');
+                      setOutputHeight((h) => Math.max(h, 360));
+                    }}
+                    className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 transition ${
+                      terminalTab === 'flowchart'
+                        ? 'bg-[#285640] text-white'
+                        : 'text-[#C5D2D0] hover:bg-white/5 hover:text-white'
+                    }`}
+                  >
+                    <GitBranch className="h-3.5 w-3.5" />
+                    Flowchart
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setTerminalTab('visualizer');
+                      setOutputHeight((h) => Math.max(h, 420));
+                    }}
+                    className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 transition ${
+                      terminalTab === 'visualizer'
+                        ? 'bg-[#285640] text-white'
+                        : 'text-[#C5D2D0] hover:bg-white/5 hover:text-white'
+                    }`}
+                  >
+                    <Play className="h-3 w-3" />
+                    Visualizer
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setResult(null);
+                      setLiveOutput('');
+                      setTerminalInput('');
+                      setLiveStatus(null);
+                    }}
+                    title="Clear terminal output"
+                    className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[#94A3B8] transition hover:bg-white/5 hover:text-white"
+                  >
+                    <Trash2 className="h-3 w-3" />
+                    Clear
+                  </button>
+                </div>
                 <div className="flex items-center gap-2">
                   {useInteractiveWs && isInteractiveActive && (
                     <button
@@ -572,7 +629,26 @@ export function PlaygroundClient({
                 </div>
               </div>
 
-              {language === 'html' ? (
+              {terminalTab === 'visualizer' ? (
+                <div className="mt-2 min-h-0 flex-1">
+                  <TerminalVisualizerPanel
+                    language={language}
+                    code={code}
+                    stdin={terminalInput}
+                    onHighlightLine={setHighlightedLine}
+                    onClose={() => setTerminalTab('output')}
+                  />
+                </div>
+              ) : terminalTab === 'flowchart' ? (
+                <div className="mt-2 min-h-0 flex-1 overflow-auto">
+                  <CodeVisualizerPane
+                    language={language}
+                    code={code}
+                    execResult={result}
+                    onSelectLine={setHighlightedLine}
+                  />
+                </div>
+              ) : language === 'html' ? (
                 <iframe
                   title="Playground HTML Preview"
                   sandbox="allow-scripts"

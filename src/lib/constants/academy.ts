@@ -90,6 +90,5 @@ export const MAIN_NAV_ITEMS = [
   { href: '/paths', label: 'My Learning', icon: 'Route' },
   { href: '/courses', label: 'Course Catalog', icon: 'BookOpen' },
   { href: '/playground', label: 'Coding Playground', icon: 'Terminal' },
-  { href: '/visualizer', label: 'Code Visualizer', icon: 'GitBranch' },
   { href: '/profile', label: 'My Profile', icon: 'User' },
 ] as const;

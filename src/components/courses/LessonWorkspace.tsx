@@ -33,16 +33,16 @@ import { AiMentorDrawer } from '@/components/coding/AiMentorDrawer';
 import { CodeEditor } from '@/components/coding/CodeEditor';
 import { SimpleMarkdown } from '@/components/common/SimpleMarkdown';
 import { CourseArtwork } from '@/components/courses/CourseArtwork';
-import { getSampleIdForLesson } from '@/lib/visualizer/samples';
 import { LessonVisualDiagrams } from '@/components/courses/LessonVisualDiagrams';
 import { QuickQuizWidget } from '@/components/courses/QuickQuizWidget';
 import { CodeVisualizerPane } from '@/components/playground/CodeVisualizerPane';
+import { TerminalVisualizerPanel } from '@/components/playground/TerminalVisualizerPanel';
 import { useTheme } from '@/components/theme/ThemeProvider';
 import { executeStudentCode, type ExtendedExecutionResult } from '@/lib/execution/runner';
 import { getClientAuthHeaders } from '@/lib/firebase/client-headers';
 import type { CourseDefinition, LessonDefinition } from '@/types/database';
 
-type BottomTab = 'console' | 'tests' | 'flowchart';
+type BottomTab = 'console' | 'tests' | 'flowchart' | 'visualizer';
 
 export function LessonWorkspace({
   course,
@@ -77,6 +77,7 @@ export function LessonWorkspace({
   const [isFlipped, setIsFlipped] = useState(false);
   const [hintTimeLeft, setHintTimeLeft] = useState(30);
   const [bottomTab, setBottomTab] = useState<BottomTab>('console');
+  const [highlightedLine, setHighlightedLine] = useState<number | null>(null);
   const [outputHeight, setOutputHeight] = useState(275);
   const [isDraggingOutput, setIsDraggingOutput] = useState(false);
   const rightColRef = useRef<HTMLElement | null>(null);
@@ -972,14 +973,6 @@ export function LessonWorkspace({
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <Link
-                href={`/visualizer?lang=${lesson.exercise.language === 'c' ? 'c' : 'python'}&sample=${encodeURIComponent(getSampleIdForLesson(lesson.exercise.language, lesson.slug) ?? 'py-for-loop')}&returnTo=${encodeURIComponent(`/courses/${course.slug}/lessons/${lesson.slug}`)}`}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-border-subtle bg-[#EAF2EC] px-2.5 py-1.5 text-xs font-semibold text-[#123B2A] transition hover:bg-[#DCE9E0] dark:bg-emerald-500/15 dark:text-emerald-300"
-              >
-                <GitBranch className="h-3.5 w-3.5" />
-                Visualize Code
-              </Link>
-
               <button
                 type="button"
                 onClick={handleReset}
@@ -1062,6 +1055,7 @@ export function LessonWorkspace({
                 value={code}
                 onChange={setCode}
                 onRunShortcut={handleRun}
+                highlightedLine={highlightedLine}
                 height="100%"
                 frameless
               />
@@ -1151,6 +1145,22 @@ export function LessonWorkspace({
                 >
                   <GitBranch className="h-3.5 w-3.5" />
                   Flowchart
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setBottomTab('visualizer');
+                    setOutputHeight((h) => Math.max(h, 420));
+                  }}
+                  className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition ${
+                    bottomTab === 'visualizer'
+                      ? 'bg-[#285640] text-white'
+                      : 'text-[#C5D2D0] hover:text-white'
+                  }`}
+                >
+                  <Play className="h-3 w-3" />
+                  Visualizer
                 </button>
               </div>
 
@@ -1289,12 +1299,22 @@ export function LessonWorkspace({
                     );
                   })}
                 </div>
+              ) : bottomTab === 'visualizer' ? (
+                <div className="h-full min-h-[280px]">
+                  <TerminalVisualizerPanel
+                    language={lesson.exercise.language}
+                    code={code}
+                    stdin={testCases[0]?.input_data ?? ''}
+                    onHighlightLine={setHighlightedLine}
+                    onClose={() => setBottomTab('console')}
+                  />
+                </div>
               ) : (
                 <CodeVisualizerPane
                   language={lesson.exercise.language}
                   code={code}
                   execResult={result}
-                  onSelectLine={() => {}}
+                  onSelectLine={setHighlightedLine}
                 />
               )}
             </div>
