@@ -7,13 +7,18 @@ import {
   ArrowLeft,
   CheckCircle2,
   Code2,
+  Copy,
+  Download,
+  ExternalLink,
   GitBranch,
+  Github,
   ListChecks,
   Loader2,
   Play,
   Save,
   Sparkles,
   Terminal,
+  X,
 } from 'lucide-react';
 import { CodeEditor } from '@/components/coding/CodeEditor';
 import { BEGINNER_PROJECT_ENRICHMENTS } from '@/data/projects-beginner';
@@ -44,6 +49,120 @@ export function ProjectWorkspaceClient({
   const [saving, setSaving] = useState(false);
   const [execResult, setExecResult] = useState<ExtendedExecutionResult | null>(null);
   const [saveFeedback, setSaveFeedback] = useState<string | null>(null);
+
+  const defaultExt =
+    project.language === 'python'
+      ? 'py'
+      : project.language === 'c'
+        ? 'c'
+        : project.language === 'java'
+          ? 'java'
+          : project.language === 'html'
+            ? 'html'
+            : 'txt';
+  const defaultFileName =
+    project.language === 'java'
+      ? 'Main.java'
+      : `${project.slug.replace(/-/g, '_')}.${defaultExt}`;
+
+  const [showGithubModal, setShowGithubModal] = useState(false);
+  const [ghRepo, setGhRepo] = useState('');
+  const [ghBranch, setGhBranch] = useState('main');
+  const [ghPath, setGhPath] = useState(defaultFileName);
+  const [ghToken, setGhToken] = useState('');
+  const [ghMessage, setGhMessage] = useState(`feat: add ${project.title}`);
+  const [ghPushing, setGhPushing] = useState(false);
+  const [ghStatus, setGhStatus] = useState<{ ok: boolean; msg: string; url?: string } | null>(null);
+  const [copiedCmd, setCopiedCmd] = useState(false);
+
+  const handleDownloadFile = () => {
+    const blob = new Blob([code], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = defaultFileName;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    setSaveFeedback(`Downloaded ${defaultFileName} to your device.`);
+  };
+
+  const handlePushToGitHub = async () => {
+    const repo = ghRepo.trim().replace(/^https?:\/\/github\.com\//i, '').replace(/\.git$/i, '').replace(/\/$/, '');
+    const filePath = ghPath.trim().replace(/^\/+/, '');
+    if (!repo.includes('/')) {
+      setGhStatus({ ok: false, msg: 'Enter repository as owner/repo (e.g., yourname/coding-projects).' });
+      return;
+    }
+    if (!filePath) {
+      setGhStatus({ ok: false, msg: 'Enter a valid file path (e.g., Main.java or calculator.py).' });
+      return;
+    }
+    if (!ghToken.trim()) {
+      setGhStatus({ ok: false, msg: 'Paste a GitHub Personal Access Token (repo scope) to push directly.' });
+      return;
+    }
+
+    setGhPushing(true);
+    setGhStatus(null);
+    try {
+      const apiUrl = `https://api.github.com/repos/${repo}/contents/${filePath}`;
+      const headers = {
+        Authorization: `Bearer ${ghToken.trim()}`,
+        Accept: 'application/vnd.github+json',
+        'Content-Type': 'application/json',
+      };
+
+      // Check existing file SHA so re-pushes update cleanly instead of failing with 422
+      let sha: string | undefined;
+      const checkRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(ghBranch.trim() || 'main')}`, {
+        headers,
+      });
+      if (checkRes.ok) {
+        const existing = (await checkRes.json()) as { sha?: string };
+        sha = existing.sha;
+      }
+
+      const bytes = new TextEncoder().encode(code);
+      let binary = '';
+      for (const b of bytes) binary += String.fromCharCode(b);
+      const base64Content = btoa(binary);
+
+      const putRes = await fetch(apiUrl, {
+        method: 'PUT',
+        headers,
+        body: JSON.stringify({
+          message: ghMessage.trim() || `Add ${filePath}`,
+          content: base64Content,
+          branch: ghBranch.trim() || 'main',
+          ...(sha ? { sha } : {}),
+        }),
+      });
+      const payload = (await putRes.json()) as {
+        message?: string;
+        content?: { html_url?: string };
+      };
+      if (!putRes.ok) {
+        setGhStatus({
+          ok: false,
+          msg: payload.message || `GitHub API returned HTTP ${putRes.status}. Check repo & token permissions.`,
+        });
+      } else {
+        setGhStatus({
+          ok: true,
+          msg: sha ? `Updated ${filePath} in ${repo}!` : `Pushed ${filePath} to ${repo}!`,
+          url: payload.content?.html_url,
+        });
+      }
+    } catch {
+      setGhStatus({ ok: false, msg: 'Network error contacting GitHub API.' });
+    } finally {
+      setGhPushing(false);
+    }
+  };
+
+  const gitCliSnippet = `git init\ngit add ${ghPath || defaultFileName}\ngit commit -m "${ghMessage || `Add ${project.title}`}"\ngit branch -M ${ghBranch || 'main'}\ngit remote add origin https://github.com/${ghRepo.trim() || '<your-username>/<your-repo>'}.git\ngit push -u origin ${ghBranch || 'main'}`;
 
   const enriched = BEGINNER_PROJECT_ENRICHMENTS[project.slug];
   const problemStatement = project.problem_statement ?? enriched?.problem_statement;
@@ -333,25 +452,154 @@ export function ProjectWorkspaceClient({
         {/* Right: Code Workspace & Sandbox Output */}
         <div className="space-y-4 lg:col-span-7">
           <div className="rounded-xl border border-border-subtle bg-bg-secondary p-4">
-            <div className="mb-3 flex items-center justify-between">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-text-secondary">
                 <Terminal className="h-4 w-4 text-[#2D6BA3] dark:text-[#4ADE80]" />
                 Project Sandbox ({project.language.toUpperCase()})
               </span>
-              <button
-                type="button"
-                onClick={handleRun}
-                disabled={running}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[#2D6BA3] px-4 py-2 text-xs font-semibold text-white hover:bg-[#215382] disabled:opacity-60"
-              >
-                {running ? (
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                ) : (
-                  <Play className="h-3.5 w-3.5 fill-current" />
-                )}
-                {running ? 'Running...' : 'Run Project Code'}
-              </button>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleDownloadFile}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-border-subtle bg-bg-primary px-3 py-1.5 text-xs font-semibold text-text-heading transition hover:bg-bg-elevated"
+                >
+                  <Download className="h-3.5 w-3.5" />
+                  Save File
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowGithubModal((v) => !v);
+                    setGhStatus(null);
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#C6DAEB] bg-[#EAF3FC] px-3 py-1.5 text-xs font-semibold text-[#1E4B73] transition hover:bg-[#D9EAF9]"
+                >
+                  <Github className="h-3.5 w-3.5" />
+                  Push to GitHub
+                </button>
+                <button
+                  type="button"
+                  onClick={handleRun}
+                  disabled={running}
+                  className="template-btn-blue inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold disabled:opacity-60"
+                >
+                  {running ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <Play className="h-3.5 w-3.5 fill-current" />
+                  )}
+                  {running ? 'Running...' : 'Run Project Code'}
+                </button>
+              </div>
             </div>
+
+            {showGithubModal && (
+              <div className="mb-3 space-y-3 rounded-xl border border-[#C6DAEB] bg-[#F4F8FC] p-4 text-xs text-text-primary">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2 font-display text-sm font-bold text-text-heading">
+                    <Github className="h-4 w-4 text-[#3583C6]" />
+                    Push Project Directly to GitHub
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setShowGithubModal(false)}
+                    aria-label="Close GitHub panel"
+                    className="rounded-lg p-1 text-text-muted hover:bg-white hover:text-text-primary"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+
+                <div className="grid gap-2.5 sm:grid-cols-2">
+                  <input
+                    type="text"
+                    value={ghRepo}
+                    onChange={(e) => setGhRepo(e.target.value)}
+                    placeholder="owner/repo (e.g., nithin/python-projects)"
+                    className="rounded-lg border border-border-subtle bg-white px-3 py-2 text-xs text-text-primary focus:border-[#3583C6] focus:outline-none"
+                  />
+                  <input
+                    type="text"
+                    value={ghPath}
+                    onChange={(e) => setGhPath(e.target.value)}
+                    placeholder="File path (e.g., calculator.py)"
+                    className="rounded-lg border border-border-subtle bg-white px-3 py-2 font-mono text-xs text-text-primary focus:border-[#3583C6] focus:outline-none"
+                  />
+                  <input
+                    type="text"
+                    value={ghBranch}
+                    onChange={(e) => setGhBranch(e.target.value)}
+                    placeholder="Branch (default: main)"
+                    className="rounded-lg border border-border-subtle bg-white px-3 py-2 text-xs text-text-primary focus:border-[#3583C6] focus:outline-none"
+                  />
+                  <input
+                    type="text"
+                    value={ghMessage}
+                    onChange={(e) => setGhMessage(e.target.value)}
+                    placeholder="Commit message"
+                    className="rounded-lg border border-border-subtle bg-white px-3 py-2 text-xs text-text-primary focus:border-[#3583C6] focus:outline-none"
+                  />
+                </div>
+
+                <input
+                  type="password"
+                  value={ghToken}
+                  onChange={(e) => setGhToken(e.target.value)}
+                  placeholder="GitHub Personal Access Token (repo scope — sent directly to GitHub, never stored)"
+                  className="w-full rounded-lg border border-border-subtle bg-white px-3 py-2 text-xs text-text-primary focus:border-[#3583C6] focus:outline-none"
+                />
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => void handlePushToGitHub()}
+                    disabled={ghPushing}
+                    className="template-btn-blue inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold disabled:opacity-60"
+                  >
+                    {ghPushing ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <Github className="h-3.5 w-3.5" />
+                    )}
+                    {ghPushing ? 'Pushing...' : 'Commit & Push to GitHub'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      void navigator.clipboard.writeText(gitCliSnippet);
+                      setCopiedCmd(true);
+                      window.setTimeout(() => setCopiedCmd(false), 2000);
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-border-subtle bg-white px-3 py-1.5 text-xs font-medium text-text-heading hover:bg-bg-elevated"
+                  >
+                    <Copy className="h-3.5 w-3.5" />
+                    {copiedCmd ? 'Copied Git Commands!' : 'Copy Git CLI Commands'}
+                  </button>
+                </div>
+
+                {ghStatus && (
+                  <div
+                    className={`flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-2 text-xs ${
+                      ghStatus.ok
+                        ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
+                        : 'border-rose-300 bg-rose-50 text-rose-800'
+                    }`}
+                  >
+                    <span>{ghStatus.msg}</span>
+                    {ghStatus.url && (
+                      <a
+                        href={ghStatus.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 font-semibold underline"
+                      >
+                        View on GitHub <ExternalLink className="h-3 w-3" />
+                      </a>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
 
             <CodeEditor
               language={project.language}

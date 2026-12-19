@@ -3,6 +3,9 @@ import {
   BEGINNER_MINI_PROJECTS,
   BEGINNER_PROJECT_ENRICHMENTS,
 } from './projects-beginner';
+import { STUDIO_PROJECTS } from './projects-studio';
+
+export { STUDIO_PROJECTS };
 
 export const PROJECTS_CATALOG: ProjectDefinition[] = [
   ...BEGINNER_MINI_PROJECTS,
@@ -366,5 +369,8 @@ print(dispatch_tool("delete_db", {}))`,
 ];
 
 export function getProjectBySlug(slug: string): ProjectDefinition | undefined {
-  return PROJECTS_CATALOG.find((p) => p.slug === slug);
+  return (
+    STUDIO_PROJECTS.find((p) => p.slug === slug) ??
+    PROJECTS_CATALOG.find((p) => p.slug === slug)
+  );
 }

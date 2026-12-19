@@ -1,14 +1,12 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import {
-  ArrowRight,
   CheckCircle2,
   Code2,
   Terminal,
 } from 'lucide-react';
 import { AcademyLogo } from '@/components/brand/AcademyLogo';
 import { getPublishedCourses } from '@/data/courses';
-import { PROJECTS_CATALOG } from '@/data/projects';
 import { getAuthenticatedUser } from '@/lib/firebase/admin';
 import { isFirebaseAdminConfigured } from '@/lib/firebase/config';
 
@@ -21,16 +19,6 @@ export default async function LandingPage() {
   }
 
   const publishedCourses = getPublishedCourses();
-
-  const showcaseSlugs = [
-    'interactive-calculator',
-    'student-marks-grade-calculator',
-    'student-management-system',
-    'personal-portfolio-website',
-  ];
-  const showcaseProjects = showcaseSlugs
-    .map((slug) => PROJECTS_CATALOG.find((p) => p.slug === slug))
-    .filter((p): p is NonNullable<typeof p> => Boolean(p));
 
   return (
     <div className="min-h-screen bg-[#FBFBF8] text-[#1F2A33]">
@@ -113,10 +101,9 @@ export default async function LandingPage() {
               <div className="mt-8 flex flex-wrap items-center gap-3.5">
                 <Link
                   href="/courses"
-                  className="template-btn-blue inline-flex items-center gap-2 rounded-full px-6 py-3 font-sans text-[15px] font-semibold"
+                  className="template-btn-blue inline-flex items-center gap-2 rounded-full px-7 py-3 font-sans text-[15px] font-semibold"
                 >
-                  Explore Courses
-                  <ArrowRight className="h-4 w-4" />
+                  Start Learning →
                 </Link>
                 <Link
                   href="/playground"
@@ -218,69 +205,6 @@ print(f"Average: {avg}% | Status: {verdict}")`}</code>
                   </h3>
                   <p className="mt-1.5 text-sm text-[#4F606E]">{phase.desc}</p>
                 </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Projects Showcase */}
-      <section className="border-y border-[#DBE3E9] bg-white py-14 sm:py-16">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-[#6AA6DA]">
-                Applied Practice
-              </p>
-              <h2 className="mt-1.5 font-display text-2xl font-bold text-[#2D6BA3] sm:text-[28px]">
-                Representative Student Projects
-              </h2>
-            </div>
-            <Link
-              href="/projects"
-              className="rounded-lg border border-[#DBE3E9] bg-white px-4 py-2 text-sm font-semibold text-[#2D6BA3] transition hover:bg-[#DBE3E9]"
-            >
-              Browse All Projects
-            </Link>
-          </div>
-
-          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {showcaseProjects.map((project) => (
-              <div
-                key={project.slug}
-                className="flex flex-col justify-between rounded-xl border border-[#DBE3E9] bg-[#FBFBF8] p-5"
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-2 text-xs">
-                    <span className="rounded-md bg-white px-2 py-0.5 font-mono font-medium text-[#2D6BA3] border border-[#DBE3E9]">
-                      {project.language.toUpperCase()}
-                    </span>
-                    <span className="capitalize text-[#6E7F8C]">{project.difficulty}</span>
-                  </div>
-                  <h3 className="mt-3 font-display text-lg font-semibold text-[#1F2A33]">
-                    {project.title}
-                  </h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-[#4F606E]">
-                    {project.summary}
-                  </p>
-                  <div className="mt-3 flex flex-wrap gap-1.5">
-                    {project.skills_required.slice(0, 3).map((sk) => (
-                      <span
-                        key={sk}
-                        className="rounded bg-white px-2 py-0.5 text-[11px] font-medium text-[#4F606E] border border-[#DBE3E9]"
-                      >
-                        {sk}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-
-                <Link
-                  href={`/projects/${project.slug}`}
-                  className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-[#2D6BA3] hover:underline"
-                >
-                  View Project <ArrowRight className="h-3.5 w-3.5" />
-                </Link>
               </div>
             ))}
           </div>

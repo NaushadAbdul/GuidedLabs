@@ -2,20 +2,18 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import {
   ArrowRight,
-  Award,
   BookOpen,
   Clock,
   Compass,
   Flame,
   FolderGit2,
+  Rocket,
   Sparkles,
-  Trophy,
   Zap,
 } from 'lucide-react';
 import { AcademyPageFrame } from '@/components/layout/AcademyPageFrame';
-import { BadgeImage } from '@/components/achievements/BadgeImage';
 import { DailyChallengeCard } from '@/components/coding/DailyChallengeCard';
-import { ACHIEVEMENTS_CATALOG, getTodaysDailyChallenge } from '@/data/achievements';
+import { getTodaysDailyChallenge } from '@/data/achievements';
 import { getProjectBySlug } from '@/data/projects';
 import { loadStudentDashboardData } from '@/lib/dashboard/loader';
 import { isFirebaseAdminConfigured, isFirebaseConfigured } from '@/lib/firebase/config';
@@ -129,33 +127,23 @@ export default async function MyLearningPage() {
             )}
           </div>
 
-          <div className="template-card flex flex-col justify-between p-6 lg:col-span-4">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <p className="font-display text-base font-bold text-text-heading">Your Progress</p>
-                <p className="mt-1 text-xs text-text-muted">Overall Completion</p>
-              </div>
-              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#E8F2FC] text-[#3583C6]">
-                <BookOpen className="h-5 w-5" />
-              </span>
+          <div className="template-sidebar-promo flex flex-col items-center justify-center p-6 text-center lg:col-span-4">
+            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white/90 text-[#3583C6] shadow-sm">
+              <Rocket className="h-7 w-7" />
             </div>
-
-            <div className="mt-5">
-              <div className="flex items-baseline justify-between">
-                <p className="font-display text-4xl font-bold text-text-heading">
-                  {data.overallProgressPercent}%
-                </p>
-                <span className="rounded-full bg-[#EAF4DF] px-2.5 py-0.5 text-xs font-semibold text-[#3C6A22]">
-                  {data.completedLessonsCount}/{data.totalPublishedLessons} lessons
-                </span>
-              </div>
-              <div className="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-bg-elevated">
-                <div
-                  className="template-progress-fill h-full rounded-full transition-all duration-300"
-                  style={{ width: `${Math.max(4, data.overallProgressPercent)}%` }}
-                />
-              </div>
-            </div>
+            <h2 className="mt-4 font-display text-lg font-bold text-text-heading">
+              Your Learning Journey Awaits!
+            </h2>
+            <Link
+              href={
+                data.recommendedNextLesson
+                  ? `/courses/${data.recommendedNextLesson.courseSlug}/lessons/${data.recommendedNextLesson.lessonSlug}`
+                  : '/courses'
+              }
+              className="template-btn-blue mt-5 inline-flex w-full max-w-[220px] items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold"
+            >
+              Start Learning →
+            </Link>
           </div>
         </section>
 
@@ -300,57 +288,11 @@ export default async function MyLearningPage() {
                 </div>
               )}
             </div>
-
-            <DailyChallengeCard challenge={dailyChallenge} />
           </div>
 
-          {/* Right Column */}
+          {/* Right Column: Daily Coding Mission + Projects in Progress */}
           <div className="space-y-6 lg:col-span-5">
-            <div className="rounded-xl border border-border-subtle bg-bg-secondary p-5">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <Trophy className="h-4 w-4 text-[#6A7830]" />
-                  <h2 className="font-display text-lg font-semibold text-text-primary">Recent Achievements</h2>
-                </div>
-                <Link
-                  href="/achievements"
-                  className="text-xs font-medium text-[#2D6BA3] hover:underline dark:text-[#4ADE80]"
-                >
-                  All Badges
-                </Link>
-              </div>
-              {data.recentAchievements.length === 0 ? (
-                <p className="mt-3 text-sm text-text-muted">
-                  Pass your first exercise or assessment to earn achievement badges.
-                </p>
-              ) : (
-                <div className="mt-4 space-y-2.5">
-                  {data.recentAchievements.map((ua) => {
-                    const def = ACHIEVEMENTS_CATALOG.find((a) => a.slug === ua.achievement_slug);
-                    return (
-                      <div
-                        key={ua.achievement_slug}
-                        className="flex items-center justify-between gap-3 rounded-xl border border-border-subtle bg-bg-primary p-3"
-                      >
-                        <div className="flex items-center gap-3">
-                          <BadgeImage
-                            slug={ua.achievement_slug}
-                            title={def?.title ?? ua.achievement_slug}
-                            unlocked
-                            size="sm"
-                          />
-                          <div>
-                            <p className="text-sm font-semibold">{def?.title ?? ua.achievement_slug}</p>
-                            <p className="text-xs text-text-muted">{def?.description}</p>
-                          </div>
-                        </div>
-                        <Award className="h-4 w-4 shrink-0 text-amber-400" />
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
+            <DailyChallengeCard challenge={dailyChallenge} />
 
             <div className="rounded-xl border border-border-subtle bg-bg-secondary p-5">
               <div className="flex items-center justify-between">

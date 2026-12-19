@@ -19,7 +19,7 @@ import {
 } from '@/lib/visualizer/dsaEngine';
 import { generateAIBrainPointCloud } from '@/lib/webgl/brainGeometry';
 import { ALL_COURSES, getCatalogCourses, getCourseBySlug } from '@/data/courses';
-import { getProjectBySlug } from '@/data/projects';
+import { getProjectBySlug, STUDIO_PROJECTS } from '@/data/projects';
 import {
   buildGrandTestQuestions,
   buildModuleExamQuestions,
@@ -512,5 +512,18 @@ int main(void) {
 
     const emptyTrace = traceCProgram('   ');
     expect(emptyTrace.errorKind).toBe('syntax');
+  });
+
+  it('provides exactly 5 Python, 5 C, and 5 Java guided projects in Project Studio', () => {
+    expect(STUDIO_PROJECTS.length).toBe(15);
+    expect(STUDIO_PROJECTS.filter((p) => p.language === 'python').length).toBe(5);
+    expect(STUDIO_PROJECTS.filter((p) => p.language === 'c').length).toBe(5);
+    expect(STUDIO_PROJECTS.filter((p) => p.language === 'java').length).toBe(5);
+    for (const proj of STUDIO_PROJECTS) {
+      expect(proj.step_plan?.length ?? 0).toBeGreaterThanOrEqual(4);
+      expect(proj.flowchart_steps?.length ?? 0).toBeGreaterThanOrEqual(4);
+      expect(proj.sample_io?.output).toBeTruthy();
+      expect(proj.starter_code.trim().length).toBeGreaterThan(20);
+    }
   });
 });

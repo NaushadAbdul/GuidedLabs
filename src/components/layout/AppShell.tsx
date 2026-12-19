@@ -5,14 +5,11 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
   BookOpen,
-  Flame,
   GitBranch,
   LayoutDashboard,
   LogOut,
   Menu,
   Moon,
-  Play,
-  Rocket,
   Route,
   Search,
   Sun,
@@ -20,7 +17,6 @@ import {
   Trophy,
   User,
   X,
-  Zap,
 } from 'lucide-react';
 import { AcademyLogo } from '@/components/brand/AcademyLogo';
 import { useTheme } from '@/components/theme/ThemeProvider';
@@ -118,45 +114,7 @@ export function AppShell({
           </div>
 
           <div className="flex items-center gap-2.5 sm:gap-3">
-            {userSummary ? (
-              <>
-                <div
-                  className="hidden items-center gap-3 rounded-full border border-border-subtle bg-bg-subtle px-3.5 py-1.5 md:flex"
-                  title={`Level ${userSummary.level}: ${userSummary.levelTitle}`}
-                >
-                  <div className="flex items-center gap-1.5 text-xs font-semibold text-text-heading">
-                    <Zap className="h-3.5 w-3.5 text-[#6A7830]" />
-                    <span>{userSummary.totalXp} XP</span>
-                  </div>
-                  <div className="h-3.5 w-px bg-border-strong" />
-                  <div className="flex items-center gap-1 text-xs font-semibold text-[#9A6700] dark:text-amber-300">
-                    <Flame className="h-3.5 w-3.5" />
-                    <span>{userSummary.currentStreak}d</span>
-                  </div>
-                  <div className="h-3.5 w-px bg-border-strong" />
-                  <div className="flex items-center gap-2">
-                    <span className="text-[11px] font-medium text-text-muted">
-                      Lv.{userSummary.level}
-                    </span>
-                    <div className="h-1.5 w-14 overflow-hidden rounded-full bg-border-subtle">
-                      <div
-                        className="template-progress-fill h-full rounded-full transition-all duration-300"
-                        style={{ width: `${userSummary.progressPercent}%` }}
-                      />
-                    </div>
-                  </div>
-                </div>
-
-                <Link
-                  href={userSummary.continueHref}
-                  className="template-btn-blue inline-flex items-center gap-1.5 rounded-full px-4 py-2 font-sans text-xs font-semibold sm:text-sm"
-                >
-                  <Play className="h-3.5 w-3.5 fill-current" />
-                  <span className="hidden sm:inline">{userSummary.continueLabel}</span>
-                  <span className="sm:hidden">Continue</span>
-                </Link>
-              </>
-            ) : (
+            {!userSummary && (
               <div className="flex items-center gap-2.5">
                 <Link
                   href="/courses"
@@ -200,60 +158,43 @@ export function AppShell({
 
       <div className="mx-auto flex max-w-7xl">
         {/* Desktop Academic Sidebar */}
-        <aside className="hidden w-64 shrink-0 border-r border-border-subtle bg-bg-secondary px-4 py-6 lg:flex lg:min-h-[calc(100vh-4rem)] lg:flex-col lg:justify-between">
-          <div>
-            <nav aria-label="Main navigation" className="space-y-1.5">
-              {MAIN_NAV_ITEMS.map((item) => {
-                const Icon = ICON_MAP[item.icon];
-                const active =
-                  pathname === item.href ||
-                  (item.href !== '/paths' && pathname.startsWith(`${item.href}/`));
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    className={`flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-[14.5px] font-medium transition ${
-                      active
-                        ? 'template-nav-active font-semibold'
-                        : 'text-text-secondary hover:bg-bg-elevated hover:text-text-heading'
-                    }`}
-                  >
-                    <Icon className="h-4 w-4 shrink-0" />
-                    <span>{item.label}</span>
-                  </Link>
-                );
-              })}
-            </nav>
-
-            {userSummary && (
-              <div className="mt-5 border-t border-border-subtle pt-4">
-                <button
-                  type="button"
-                  onClick={handleLogout}
-                  disabled={loggingOut}
-                  className="flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium text-text-secondary transition hover:bg-[#FEECEC] hover:text-[#B42318]"
+        <aside className="hidden w-64 shrink-0 border-r border-border-subtle bg-bg-secondary px-4 py-6 lg:block">
+          <nav aria-label="Main navigation" className="space-y-1.5">
+            {MAIN_NAV_ITEMS.map((item) => {
+              const Icon = ICON_MAP[item.icon];
+              const active =
+                pathname === item.href ||
+                (item.href !== '/paths' && pathname.startsWith(`${item.href}/`));
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={`flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-[14.5px] font-medium transition ${
+                    active
+                      ? 'template-nav-active font-semibold'
+                      : 'text-text-secondary hover:bg-bg-elevated hover:text-text-heading'
+                  }`}
                 >
-                  <LogOut className="h-4 w-4" />
-                  <span>{loggingOut ? 'Signing out...' : 'Sign out'}</span>
-                </button>
-              </div>
-            )}
-          </div>
+                  <Icon className="h-4 w-4 shrink-0" />
+                  <span>{item.label}</span>
+                </Link>
+              );
+            })}
+          </nav>
 
-          <div className="template-sidebar-promo mt-8 p-4 text-center">
-            <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-2xl bg-white/80 text-[#3583C6] shadow-sm">
-              <Rocket className="h-5 w-5" />
+          {userSummary && (
+            <div className="mt-5 border-t border-border-subtle pt-4">
+              <button
+                type="button"
+                onClick={handleLogout}
+                disabled={loggingOut}
+                className="flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium text-text-secondary transition hover:bg-[#FEECEC] hover:text-[#B42318]"
+              >
+                <LogOut className="h-4 w-4" />
+                <span>{loggingOut ? 'Signing out...' : 'Sign out'}</span>
+              </button>
             </div>
-            <p className="mt-2.5 font-display text-sm font-bold text-text-heading">
-              Your Learning Journey Awaits!
-            </p>
-            <Link
-              href={userSummary ? userSummary.continueHref : '/courses'}
-              className="template-btn-blue mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-full px-3 py-2 text-xs font-semibold"
-            >
-              Start Learning →
-            </Link>
-          </div>
+          )}
         </aside>
 
         {/* Mobile Drawer */}

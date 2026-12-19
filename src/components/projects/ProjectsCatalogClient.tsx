@@ -47,8 +47,8 @@ export function ProjectsCatalogClient({
           Practical Programming Projects
         </h1>
         <p className="mt-1.5 max-w-3xl text-base font-normal text-text-secondary">
-          Apply programming concepts by building structured, milestone-guided projects across Python,
-          C, SQL, and Web technologies.
+          15 step-by-step guided projects: 5 in Python, 5 in C, and 5 in Java. Learn the complete
+          logic, build inside the terminal, save your source file, and push directly to GitHub.
         </p>
 
         <div className="mt-5 grid gap-3 sm:grid-cols-3">
