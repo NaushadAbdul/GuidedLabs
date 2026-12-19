@@ -1,6 +1,6 @@
 import { AcademyPageFrame } from '@/components/layout/AcademyPageFrame';
 import { CourseCatalogClient } from '@/components/courses/CourseCatalogClient';
-import { ALL_COURSES } from '@/data/courses';
+import { getCatalogCourses } from '@/data/courses';
 import { getAdminDb, getAuthenticatedUser } from '@/lib/firebase/admin';
 
 export const dynamic = 'force-dynamic';
@@ -31,7 +31,7 @@ export default async function CoursesPage() {
   return (
     <AcademyPageFrame>
       <CourseCatalogClient
-        courses={ALL_COURSES}
+        courses={getCatalogCourses()}
         completedSlugsByCourse={completedSlugsByCourse}
       />
     </AcademyPageFrame>

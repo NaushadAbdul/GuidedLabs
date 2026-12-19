@@ -16,7 +16,7 @@ export default async function LandingPage() {
   if (isFirebaseAdminConfigured()) {
     const user = await getAuthenticatedUser();
     if (user?.emailVerified) {
-      redirect('/dashboard');
+      redirect('/paths');
     }
   }
 

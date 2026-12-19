@@ -5,31 +5,91 @@ import {
 } from '@/lib/assessment/engine';
 import { generatePersonalizedRoadmap } from '@/lib/roadmap/engine';
 import { evaluateTestCases } from '@/lib/execution/evaluator';
-import { calculateLevelFromXp } from '@/lib/constants/academy';
+import { calculateLevelFromXp, isCollegeEmail } from '@/lib/constants/academy';
 import { checkRateLimit } from '@/lib/security/rate-limit';
 import { generateCertificatePdf } from '@/lib/certificates/pdf';
 import { analyzeCodeForVisualization } from '@/lib/visualizer/codeAnalyzer';
+import { getProgramById, VISUALIZER_PROGRAMS } from '@/lib/visualizer/samples';
+import {
+  buildBinarySearchSteps,
+  buildBubbleSortSteps,
+  buildGraphSteps,
+  buildMergeSortSteps,
+} from '@/lib/visualizer/dsaEngine';
 import { generateAIBrainPointCloud } from '@/lib/webgl/brainGeometry';
-import { ALL_COURSES, getCourseBySlug } from '@/data/courses';
+import { ALL_COURSES, getCatalogCourses, getCourseBySlug } from '@/data/courses';
 import { getProjectBySlug } from '@/data/projects';
+import {
+  buildGrandTestQuestions,
+  buildModuleExamQuestions,
+  computeCourseExamProgress,
+  gradeCourseExam,
+} from '@/lib/exams/engine';
 import { BEGINNER_PROJECT_ENRICHMENTS } from '@/data/projects-beginner';
-import { evaluatePasswordStrength, lessonMetaSchema, registerSchema, rollNumberSchema } from '@/lib/validation/schemas';
+import {
+  evaluatePasswordStrength,
+  lessonMetaSchema,
+  loginSchema,
+  registerSchema,
+  rollNumberSchema,
+} from '@/lib/validation/schemas';
 
 describe('Validation & Auth Rules', () => {
-  it('accepts valid Amrita Sai student registration with personal Gmail', () => {
+  it('accepts valid Amrita Sai student registration with official college email', () => {
     const res = registerSchema.safeParse({
       fullName: 'Sai Charan Reddy',
       rollNumber: '23as1a0501',
       branch: 'Computer Science and Engineering (CSE)',
       yearOfStudy: 2,
-      email: 'saicharan@gmail.com',
+      email: '  SaiCharan@AmritaSai.org.in  ',
       password: 'Code@2026Strong',
       confirmPassword: 'Code@2026Strong',
     });
     expect(res.success).toBe(true);
     if (res.success) {
       expect(res.data.rollNumber).toBe('23AS1A0501');
+      expect(res.data.email).toBe('saicharan@amritasai.org.in');
     }
+  });
+
+  it('rejects personal and spoofed email domains on registration and login', () => {
+    const rejectedEmails = [
+      'saicharan@gmail.com',
+      'student@outlook.com',
+      'student@yahoo.com',
+      'student@amritasai.edu.in',
+      'student@amritasai.in',
+      'student@fakeamritasai.org.in',
+      'student@amritasai.org.in.evil.com',
+      '@amritasai.org.in',
+    ];
+
+    for (const email of rejectedEmails) {
+      expect(isCollegeEmail(email), `isCollegeEmail(${email})`).toBe(false);
+      expect(
+        registerSchema.safeParse({
+          fullName: 'Test Student',
+          rollNumber: '23AS1A0502',
+          branch: 'CSE — Artificial Intelligence and Machine Learning',
+          yearOfStudy: 1,
+          email,
+          password: 'Code@2026Strong',
+          confirmPassword: 'Code@2026Strong',
+        }).success,
+        `registerSchema(${email})`
+      ).toBe(false);
+      expect(
+        loginSchema.safeParse({ email, password: 'Code@2026Strong' }).success,
+        `loginSchema(${email})`
+      ).toBe(false);
+    }
+
+    expect(
+      loginSchema.safeParse({
+        email: '23as1a0501@amritasai.org.in',
+        password: 'Code@2026Strong',
+      }).success
+    ).toBe(true);
   });
 
   it('rejects weak passwords and mismatched confirmation', () => {
@@ -41,7 +101,7 @@ describe('Validation & Auth Rules', () => {
       rollNumber: '23AS1A0502',
       branch: 'CSE — Artificial Intelligence and Machine Learning',
       yearOfStudy: 1,
-      email: 'student@outlook.com',
+      email: 'student@amritasai.org.in',
       password: 'Password1!',
       confirmPassword: 'Different1!',
     });
@@ -183,6 +243,11 @@ describe('Code Execution Evaluator, Gamification & PDF Certificates', () => {
     expect(htmlModel.htmlNodes?.length).toBe(2);
   });
 
+  it('exposes only C Programming and Python Programming in the course catalog', () => {
+    const catalog = getCatalogCourses();
+    expect(catalog.map((c) => c.slug)).toEqual(['c-programming', 'python-programming']);
+  });
+
   it('includes multi-module syllabus, 3+ theory topics, and 3+ interactive lessons across all 36 courses', () => {
     expect(ALL_COURSES.length).toBeGreaterThanOrEqual(30);
     for (const course of ALL_COURSES) {
@@ -301,5 +366,108 @@ describe('Code Execution Evaluator, Gamification & PDF Certificates', () => {
     expect(leftCount).toBeGreaterThan(500);
     expect(rightCount).toBeGreaterThan(500);
     expect(detacherCount).toBeGreaterThan(150);
+  });
+
+  it('builds module exams and grand tests and enforces sequential unlocking at 60%', () => {
+    for (const slug of ['c-programming', 'python-programming']) {
+      const course = getCourseBySlug(slug)!;
+      expect(course.modules.length).toBeGreaterThanOrEqual(2);
+
+      for (const mod of course.modules) {
+        const qs = buildModuleExamQuestions(course, mod.slug);
+        expect(qs.length, `${slug}/${mod.slug} exam questions`).toBeGreaterThanOrEqual(1);
+      }
+
+      const grandQs = buildGrandTestQuestions(course);
+      expect(grandQs.length).toBeGreaterThanOrEqual(course.modules.length);
+
+      // Initially: module 1 unlocked, module 2 locked, grand test locked
+      const s0 = computeCourseExamProgress({
+        course,
+        completedLessonSlugs: new Set(),
+        moduleExamRecords: new Map(),
+        grandTestRecord: null,
+      });
+      expect(s0.modules[0].lessonsUnlocked).toBe(true);
+      expect(s0.modules[0].examUnlocked).toBe(false);
+      expect(s0.modules[1].lessonsUnlocked).toBe(false);
+      expect(s0.grandTestUnlocked).toBe(false);
+
+      // Complete module 1 lessons -> module 1 exam unlocks, module 2 still locked
+      const mod1Lessons = course.lessons
+        .filter((l) => l.module_slug === course.modules[0].slug)
+        .map((l) => l.slug);
+      const s1 = computeCourseExamProgress({
+        course,
+        completedLessonSlugs: new Set(mod1Lessons),
+        moduleExamRecords: new Map(),
+        grandTestRecord: null,
+      });
+      expect(s1.modules[0].examUnlocked).toBe(true);
+      expect(s1.modules[1].lessonsUnlocked).toBe(false);
+
+      // Passing module 1 exam unlocks module 2 lessons; Grand Test still locked
+      const s2 = computeCourseExamProgress({
+        course,
+        completedLessonSlugs: new Set(mod1Lessons),
+        moduleExamRecords: new Map([[course.modules[0].slug, { passed: true, bestScore: 80 }]]),
+        grandTestRecord: null,
+      });
+      expect(s2.modules[1].lessonsUnlocked).toBe(true);
+      expect(s2.grandTestUnlocked).toBe(false);
+
+      // Passing all module exams unlocks Grand Test
+      const allPassed = new Map(
+        course.modules.map((m) => [m.slug, { passed: true, bestScore: 75 }])
+      );
+      const allLessons = new Set(course.lessons.map((l) => l.slug));
+      const s3 = computeCourseExamProgress({
+        course,
+        completedLessonSlugs: allLessons,
+        moduleExamRecords: allPassed,
+        grandTestRecord: null,
+      });
+      expect(s3.grandTestUnlocked).toBe(true);
+
+      // Grading checks 60% threshold
+      const perfectAnswers: Record<string, string> = {};
+      for (const q of grandQs) {
+        perfectAnswers[q.id] = q.options[q.correctIndex].id;
+      }
+      expect(gradeCourseExam(grandQs, perfectAnswers).passed).toBe(true);
+      expect(gradeCourseExam(grandQs, {}).passed).toBe(false);
+    }
+  });
+
+  it('provides verified Python & C execution traces and real DSA algorithm steps without PDF/resource tags', () => {
+    const pyLoop = getProgramById('py-for-loop');
+    expect(pyLoop).toBeDefined();
+    expect(pyLoop!.expectedOutput).toBe('Total: 60');
+    expect(pyLoop!.steps[pyLoop!.steps.length - 1].output).toBe('Total: 60');
+    expect(VISUALIZER_PROGRAMS.filter((p) => p.language === 'python').length).toBeGreaterThanOrEqual(11);
+    expect(VISUALIZER_PROGRAMS.filter((p) => p.language === 'c').length).toBeGreaterThanOrEqual(9);
+
+    const cPtr = getProgramById('c-pointers');
+    expect(cPtr?.conceptualMemoryNote).toBeTruthy();
+    expect(cPtr?.steps[2].memory?.[0].value).toBe('50');
+
+    const bs = buildBinarySearchSteps([10, 20, 30, 40, 50], 40);
+    expect(bs[bs.length - 1].foundIndex).toBe(3);
+
+    const bubble = buildBubbleSortSteps([5, 2, 4, 1]);
+    expect(bubble[bubble.length - 1].array).toEqual([1, 2, 4, 5]);
+
+    const merge = buildMergeSortSteps([9, 3, 7, 1]);
+    expect(merge[merge.length - 1].array).toEqual([1, 3, 7, 9]);
+
+    const bfs = buildGraphSteps('bfs');
+    expect(bfs[bfs.length - 1].graphOrder?.[0]).toBe('A');
+    expect(bfs[bfs.length - 1].graphOrder?.length).toBe(6);
+
+    for (const slug of ['c-programming', 'python-programming']) {
+      const course = getCourseBySlug(slug)!;
+      const combined = JSON.stringify(course);
+      expect(combined).not.toMatch(/From PDF|PDF Lecture|Handbook|MCA-101/i);
+    }
   });
 });

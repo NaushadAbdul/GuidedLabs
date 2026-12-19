@@ -1,5 +1,16 @@
 import { z } from 'zod';
-import { COLLEGE_BRANCHES } from '@/lib/constants/academy';
+import {
+  COLLEGE_BRANCHES,
+  COLLEGE_EMAIL_ERROR,
+  isCollegeEmail,
+} from '@/lib/constants/academy';
+
+export const collegeEmailSchema = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .email('Please enter a valid college email address.')
+  .refine(isCollegeEmail, { message: COLLEGE_EMAIL_ERROR });
 
 export const passwordSchema = z
   .string()
@@ -34,7 +45,7 @@ export const registerSchema = z
       .int()
       .min(1, 'Select a valid year (1st to 4th).')
       .max(4, 'Select a valid year (1st to 4th).'),
-    email: z.string().trim().email('Please enter a valid personal email address.'),
+    email: collegeEmailSchema,
     password: passwordSchema,
     confirmPassword: z.string(),
   })
@@ -44,7 +55,7 @@ export const registerSchema = z
   });
 
 export const loginSchema = z.object({
-  email: z.string().trim().email('Enter a valid email address.'),
+  email: collegeEmailSchema,
   password: z.string().min(1, 'Enter your password.'),
 });
 

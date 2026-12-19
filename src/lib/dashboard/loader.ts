@@ -1,4 +1,5 @@
-import { ALL_COURSES, getPublishedCourses } from '@/data/courses';
+import { cache } from 'react';
+import { getPublishedCourses } from '@/data/courses';
 import { calculateLevelFromXp } from '@/lib/constants/academy';
 import { getAdminDb, getAuthenticatedUser } from '@/lib/firebase/admin';
 import type { StudentProfile } from '@/types/database';
@@ -49,7 +50,7 @@ export interface StudentDashboardData {
   }[];
 }
 
-export async function loadStudentDashboardData(): Promise<StudentDashboardData | null> {
+export const loadStudentDashboardData = cache(async (): Promise<StudentDashboardData | null> => {
   const user = await getAuthenticatedUser();
   const db = getAdminDb();
   if (!user || !db) return null;
@@ -62,7 +63,6 @@ export async function loadStudentDashboardData(): Promise<StudentDashboardData |
     skillsSnap,
     badgesSnap,
     projectsSnap,
-    roadmapSnap,
     attemptsSnap,
     certsSnap,
   ] = await Promise.all([
@@ -79,7 +79,6 @@ export async function loadStudentDashboardData(): Promise<StudentDashboardData |
       .limit(6)
       .get(),
     db.collection('student_projects').doc(user.uid).collection('projects').get(),
-    db.collection('learning_roadmaps').doc(user.uid).get(),
     db
       .collection('assessment_attempts')
       .where('user_id', '==', user.uid)
@@ -133,9 +132,7 @@ export async function loadStudentDashboardData(): Promise<StudentDashboardData |
     }
   }
 
-  const roadmapItems: StudentDashboardData['roadmapItems'] = roadmapSnap.exists
-    ? (roadmapSnap.data()?.items ?? [])
-    : [];
+  const roadmapItems: StudentDashboardData['roadmapItems'] = [];
 
   let recommendedNextLesson: StudentDashboardData['recommendedNextLesson'] = null;
   if (coursesInProgress.length > 0) {
@@ -147,26 +144,6 @@ export async function loadStudentDashboardData(): Promise<StudentDashboardData |
       lessonTitle: active.nextLessonTitle,
       reason: 'Continue your active course in progress',
     };
-  } else if (roadmapItems.length > 0) {
-    const nextNode = roadmapItems.find((r) => {
-      const course = ALL_COURSES.find((c) => c.slug === r.course_slug);
-      return course?.status === 'published' && r.status !== 'completed';
-    });
-    if (nextNode) {
-      const course = publishedCourses.find((c) => c.slug === nextNode.course_slug);
-      if (course && course.lessons.length > 0) {
-        const nextLesson =
-          course.lessons.find((l) => !completedMap.has(`${course.slug}:${l.slug}`)) ??
-          course.lessons[0];
-        recommendedNextLesson = {
-          courseSlug: course.slug,
-          courseTitle: course.title,
-          lessonSlug: nextLesson.slug,
-          lessonTitle: nextLesson.title,
-          reason: nextNode.recommendation_reason,
-        };
-      }
-    }
   }
 
   if (!recommendedNextLesson && publishedCourses[0]?.lessons[0]) {
@@ -235,4 +212,4 @@ export async function loadStudentDashboardData(): Promise<StudentDashboardData |
       issued_at: d.data().issued_at,
     })),
   };
-}
+});

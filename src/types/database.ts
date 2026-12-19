@@ -116,7 +116,7 @@ export interface StructuredDiagramSpec {
 }
 
 export interface LessonPedagogy {
-  source_reference: string;
+  source_reference?: string;
   what_you_will_learn: string[];
   simple_explanation: string;
   real_life_example: {

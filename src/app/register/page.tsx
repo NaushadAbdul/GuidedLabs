@@ -12,7 +12,7 @@ import {
 import { AlertCircle, CheckCircle2, Eye, EyeOff, Info, Loader2, ShieldAlert } from 'lucide-react';
 import { AuthSplitShell } from '@/components/auth/AuthSplitShell';
 import { GoogleAuthButton } from '@/components/auth/GoogleAuthButton';
-import { COLLEGE_BRANCHES, STUDY_YEARS } from '@/lib/constants/academy';
+import { ALLOWED_EMAIL_DOMAIN, COLLEGE_BRANCHES, STUDY_YEARS } from '@/lib/constants/academy';
 import { getFirebaseAuth } from '@/lib/firebase/client';
 import { evaluatePasswordStrength, registerSchema } from '@/lib/validation/schemas';
 
@@ -114,7 +114,7 @@ export default function RegisterPage() {
 
       setSuccessMsg(
         finalizeData.message ||
-          'Account created! Please check your personal email inbox and click the Firebase verification link before logging in.'
+          'Account created! Please check your college email inbox and click the Firebase verification link before logging in.'
       );
     } catch (err: unknown) {
       const code = (err as { code?: string })?.code;
@@ -134,27 +134,28 @@ export default function RegisterPage() {
     <AuthSplitShell
       maxWidthClass="max-w-5xl"
       headline="Join the Academy. Write Real Code. Level Up."
-      subheadline="Register free with your personal email or Google and start interactive Python, Web, SQL, and AI lessons."
+      subheadline={`Register free with your @${ALLOWED_EMAIL_DOMAIN} college email or Google and start interactive Python, Web, SQL, and AI lessons.`}
     >
       <div className="mx-auto w-full max-w-md">
         <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900">
           Create Account
         </h1>
         <p className="mt-1 text-xs text-slate-500 sm:text-sm">
-          Sign up with Google or register using your Amrita Sai roll number.
+          Sign up with your Amrita Sai college Google account or roll number.
         </p>
 
         <div className="mt-3.5 flex gap-2 rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-[11px] leading-relaxed text-slate-600">
           <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-500" />
           <span>
-            <strong className="text-slate-800">Verification Scope:</strong> Personal-email
-            verification confirms email ownership only and does not prove Amrita Sai enrollment.
+            <strong className="text-slate-800">College Email Only:</strong> Use your official{' '}
+            <span className="font-semibold text-slate-800">@{ALLOWED_EMAIL_DOMAIN}</span> email
+            address. Personal email IDs are not permitted.
           </span>
         </div>
 
         <div className="mt-4">
           <GoogleAuthButton
-            nextPath="/dashboard"
+            nextPath="/paths"
             label="Continue with Google"
             variant="light-pill"
             onError={setError}
@@ -275,7 +276,7 @@ export default function RegisterPage() {
 
             <div>
               <label htmlFor="email" className="block text-xs font-medium text-slate-700">
-                Personal Email *
+                College Email *
               </label>
               <input
                 id="email"
@@ -283,7 +284,7 @@ export default function RegisterPage() {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="student@gmail.com"
+                placeholder={`student@${ALLOWED_EMAIL_DOMAIN}`}
                 className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900"
               />
             </div>

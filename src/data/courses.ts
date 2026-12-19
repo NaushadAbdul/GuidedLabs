@@ -61,6 +61,14 @@ export const COURSE_CATEGORIES = [
   'Advanced & Career Tracks',
 ] as const;
 
+export const CATALOG_COURSE_SLUGS = ['c-programming', 'python-programming'] as const;
+
+export function getCatalogCourses(): CourseDefinition[] {
+  return CATALOG_COURSE_SLUGS.map((slug) => getCourseBySlug(slug)).filter(
+    (c): c is CourseDefinition => Boolean(c)
+  );
+}
+
 export function getCourseBySlug(slug: string): CourseDefinition | undefined {
   return ALL_COURSES.find((c) => c.slug === slug);
 }

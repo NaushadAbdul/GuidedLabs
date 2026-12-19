@@ -1,6 +1,11 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import { COLLEGE_BRANCHES, COLLEGE_CODE } from '@/lib/constants/academy';
+import {
+  COLLEGE_BRANCHES,
+  COLLEGE_CODE,
+  COLLEGE_EMAIL_ERROR,
+  isCollegeEmail,
+} from '@/lib/constants/academy';
 import { getAdminAuth, getAdminDb } from '@/lib/firebase/admin';
 import { rollNumberSchema } from '@/lib/validation/schemas';
 
@@ -69,12 +74,21 @@ export async function POST(request: Request) {
 
   let uid: string;
   let emailVerified = false;
+  let email = '';
   try {
     const decoded = await adminAuth.verifyIdToken(idToken);
     uid = decoded.uid;
+    email = decoded.email ?? '';
     emailVerified = Boolean(decoded.email_verified);
   } catch {
     return NextResponse.json({ error: 'Invalid authentication token.' }, { status: 401 });
+  }
+
+  if (!isCollegeEmail(email)) {
+    return NextResponse.json(
+      { error: COLLEGE_EMAIL_ERROR, invalidDomain: true },
+      { status: 403 }
+    );
   }
 
   const rollKey = `${COLLEGE_CODE}_${rollNumber}`;
@@ -133,7 +147,7 @@ export async function POST(request: Request) {
     return NextResponse.json({
       ok: true,
       message:
-        'Account created! Please check your personal email inbox and click the Firebase verification link before logging in.',
+        'Account created! Please check your college email inbox and click the Firebase verification link before logging in.',
     });
   } catch (err) {
     if (err instanceof Error && err.message.startsWith('DUPLICATE_ROLL:')) {

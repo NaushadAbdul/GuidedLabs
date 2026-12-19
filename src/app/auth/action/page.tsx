@@ -85,10 +85,10 @@ function AuthActionInner() {
                 <span>{message}</span>
               </div>
               <Link
-                href="/login"
+                href={mode === 'resetPassword' ? '/forgot-password' : '/login'}
                 className="inline-flex w-full items-center justify-center rounded-lg border border-border-subtle bg-bg-elevated px-4 py-2.5 text-sm font-semibold text-text-primary"
               >
-                Go to Sign In
+                {mode === 'resetPassword' ? 'Request New Reset Link' : 'Go to Sign In'}
               </Link>
             </div>
           )}

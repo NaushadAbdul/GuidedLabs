@@ -1,14 +1,16 @@
 'use client';
 
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
   AlertTriangle,
   ArrowLeft,
+  GitBranch,
   Loader2,
   Moon,
   Play,
   RotateCcw,
+  Square,
   Sun,
   Terminal,
 } from 'lucide-react';
@@ -79,6 +81,28 @@ const LANGUAGE_SPECS: StarterSpec[] = [
   },
 ];
 
+const INTERACTIVE_LANGUAGES = new Set<SupportedLanguage>(['python', 'c', 'cpp', 'java']);
+
+function getCompilerWsUrl(): string {
+  const configured = process.env.NEXT_PUBLIC_COMPILER_WS_URL?.trim();
+  if (configured && typeof window !== 'undefined') {
+    try {
+      const url = new URL(configured);
+      if (url.hostname === 'localhost' && window.location.hostname === '127.0.0.1') {
+        url.hostname = '127.0.0.1';
+      }
+      return url.toString();
+    } catch {
+      return configured;
+    }
+  }
+  if (typeof window !== 'undefined') {
+    const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+    return `${proto}//${window.location.hostname}:5000/ws/terminal`;
+  }
+  return 'ws://localhost:5000/ws/terminal';
+}
+
 export function PlaygroundClient({
   remoteRunnerConfigured,
   isAuthenticated,
@@ -89,26 +113,270 @@ export function PlaygroundClient({
   const { theme, toggleTheme } = useTheme();
   const [language, setLanguage] = useState<SupportedLanguage>('python');
   const [code, setCode] = useState(LANGUAGE_SPECS[0].starter);
+  const [terminalInput, setTerminalInput] = useState('');
+  const [liveOutput, setLiveOutput] = useState('');
+  const [liveStatus, setLiveStatus] = useState<string | null>(null);
   const [running, setRunning] = useState(false);
+  const [isInteractiveActive, setIsInteractiveActive] = useState(false);
   const [result, setResult] = useState<ExtendedExecutionResult | null>(null);
   const [highlightedLine, setHighlightedLine] = useState<number | null>(null);
+  const [showFlowchart, setShowFlowchart] = useState<boolean>(false);
+  const [outputHeight, setOutputHeight] = useState<number>(240);
+  const [isDraggingOutput, setIsDraggingOutput] = useState<boolean>(false);
+
+  const wsRef = useRef<WebSocket | null>(null);
+  const outputRef = useRef<HTMLDivElement | null>(null);
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  const terminalColRef = useRef<HTMLElement | null>(null);
+  const dragStartRef = useRef<{ y: number; height: number } | null>(null);
 
   const activeSpec = LANGUAGE_SPECS.find((s) => s.id === language) ?? LANGUAGE_SPECS[0];
   const isUnavailableRemote = activeSpec.runnerType === 'remote' && !remoteRunnerConfigured;
+  const supportsInput = INTERACTIVE_LANGUAGES.has(language);
+  const useInteractiveWs = remoteRunnerConfigured && supportsInput;
+
+  const closeActiveWs = useCallback(() => {
+    const ws = wsRef.current;
+    wsRef.current = null;
+    if (ws) {
+      try {
+        if (ws.readyState === WebSocket.OPEN) {
+          ws.send(JSON.stringify({ type: 'stop' }));
+        }
+        ws.close();
+      } catch {}
+    }
+    setIsInteractiveActive(false);
+  }, []);
+
+  useEffect(() => {
+    return () => closeActiveWs();
+  }, [closeActiveWs]);
+
+  useEffect(() => {
+    if (outputRef.current) {
+      outputRef.current.scrollTop = outputRef.current.scrollHeight;
+    }
+  }, [liveOutput, terminalInput, result]);
+
+  useEffect(() => {
+    if (isInteractiveActive && inputRef.current) {
+      inputRef.current.focus();
+    }
+  }, [isInteractiveActive]);
+
+  useEffect(() => {
+    if (!isDraggingOutput) return;
+
+    const handlePointerMove = (e: PointerEvent) => {
+      if (!dragStartRef.current) return;
+      const deltaY = dragStartRef.current.y - e.clientY;
+      const colHeight = terminalColRef.current?.clientHeight ?? 760;
+      const maxHeight = Math.max(220, colHeight - 210);
+      const nextHeight = Math.min(maxHeight, Math.max(140, dragStartRef.current.height + deltaY));
+      setOutputHeight(nextHeight);
+    };
+
+    const handlePointerUp = () => {
+      dragStartRef.current = null;
+      setIsDraggingOutput(false);
+    };
+
+    document.body.style.userSelect = 'none';
+    document.body.style.cursor = 'row-resize';
+    window.addEventListener('pointermove', handlePointerMove);
+    window.addEventListener('pointerup', handlePointerUp);
+    window.addEventListener('pointercancel', handlePointerUp);
+    return () => {
+      document.body.style.userSelect = '';
+      document.body.style.cursor = '';
+      window.removeEventListener('pointermove', handlePointerMove);
+      window.removeEventListener('pointerup', handlePointerUp);
+      window.removeEventListener('pointercancel', handlePointerUp);
+    };
+  }, [isDraggingOutput]);
+
+  const handleOutputResizeStart = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      e.preventDefault();
+      dragStartRef.current = { y: e.clientY, height: outputHeight };
+      setIsDraggingOutput(true);
+    },
+    [outputHeight]
+  );
+
+  const handleOutputResizeKey = useCallback((e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+    e.preventDefault();
+    const colHeight = terminalColRef.current?.clientHeight ?? 760;
+    const maxHeight = Math.max(220, colHeight - 210);
+    setOutputHeight((h) => {
+      const next = e.key === 'ArrowUp' ? h + 24 : h - 24;
+      return Math.min(maxHeight, Math.max(140, next));
+    });
+  }, []);
 
   const handleLanguageChange = (nextLang: SupportedLanguage) => {
+    closeActiveWs();
     const spec = LANGUAGE_SPECS.find((s) => s.id === nextLang)!;
     setLanguage(nextLang);
     setCode(spec.starter);
     setResult(null);
+    setLiveOutput('');
+    setLiveStatus(null);
+    setTerminalInput('');
+    setRunning(false);
   };
 
-  const handleRun = useCallback(async () => {
-    setRunning(true);
+  const runBatchFallback = useCallback(async () => {
+    setLiveStatus('running');
     const exec = await executeStudentCode({ language, code });
     setResult(exec);
+    setLiveOutput('');
+    setLiveStatus(null);
     setRunning(false);
   }, [language, code]);
+
+  const handleRun = useCallback(async () => {
+    closeActiveWs();
+    setResult(null);
+    setLiveOutput('');
+    setTerminalInput('');
+    setRunning(true);
+
+    if (!useInteractiveWs) {
+      await runBatchFallback();
+      return;
+    }
+
+    let stdoutAcc = '';
+    let stderrAcc = '';
+    let gotExit = false;
+    let opened = false;
+
+    setLiveStatus('connecting');
+    const ws = new WebSocket(getCompilerWsUrl());
+    wsRef.current = ws;
+
+    ws.onopen = () => {
+      if (wsRef.current !== ws) {
+        ws.close();
+        return;
+      }
+      opened = true;
+      setIsInteractiveActive(true);
+      setLiveStatus('starting');
+      ws.send(JSON.stringify({ type: 'run', language, code }));
+    };
+
+    ws.onmessage = (event) => {
+      if (wsRef.current !== ws) return;
+      let msg: {
+        type?: string;
+        data?: string;
+        status?: string;
+        exitCode?: number;
+        executionTimeMs?: number;
+      };
+      try {
+        msg = JSON.parse(String(event.data));
+      } catch {
+        return;
+      }
+
+      if (msg.type === 'status' && msg.status) {
+        setLiveStatus(msg.status);
+      } else if (msg.type === 'stdout' && typeof msg.data === 'string') {
+        stdoutAcc += msg.data;
+        setLiveOutput((prev) => prev + msg.data);
+      } else if (msg.type === 'stderr' && typeof msg.data === 'string') {
+        stderrAcc += msg.data;
+        setLiveOutput((prev) => prev + msg.data);
+      } else if (msg.type === 'exit') {
+        gotExit = true;
+        wsRef.current = null;
+        setIsInteractiveActive(false);
+        setRunning(false);
+        setLiveStatus(null);
+        setResult({
+          success: (msg.exitCode ?? 0) === 0,
+          stdout: stdoutAcc,
+          stderr: stderrAcc,
+          durationMs: msg.executionTimeMs ?? 0,
+          runner: 'remote-api',
+        });
+        try {
+          ws.close();
+        } catch {}
+      }
+    };
+
+    ws.onerror = () => {
+      if (wsRef.current !== ws) return;
+      wsRef.current = null;
+      setIsInteractiveActive(false);
+      if (!opened) {
+        // Fallback to batch /api/execute (or Pyodide) if live WS gateway is unreachable
+        void runBatchFallback();
+      } else if (!gotExit) {
+        setRunning(false);
+        setLiveStatus(null);
+        setResult({
+          success: false,
+          stdout: stdoutAcc,
+          stderr: stderrAcc || 'Interactive terminal connection lost.',
+          durationMs: 0,
+          runner: 'remote-api',
+        });
+      }
+    };
+
+    ws.onclose = () => {
+      if (wsRef.current === ws) {
+        wsRef.current = null;
+        setIsInteractiveActive(false);
+        if (!gotExit && opened) {
+          setRunning(false);
+          setLiveStatus(null);
+          setResult({
+            success: false,
+            stdout: stdoutAcc,
+            stderr: stderrAcc || 'Interactive terminal session closed.',
+            durationMs: 0,
+            runner: 'remote-api',
+          });
+        }
+      }
+    };
+  }, [closeActiveWs, useInteractiveWs, runBatchFallback, language, code]);
+
+  const handleStop = useCallback(() => {
+    const ws = wsRef.current;
+    if (ws && ws.readyState === WebSocket.OPEN) {
+      ws.send(JSON.stringify({ type: 'stop' }));
+    }
+  }, []);
+
+  const handleSendEof = useCallback(() => {
+    const ws = wsRef.current;
+    if (ws && ws.readyState === WebSocket.OPEN) {
+      ws.send(JSON.stringify({ type: 'eof' }));
+      setLiveOutput((prev) => `${prev}^D\n`);
+    }
+  }, []);
+
+  const handleSendInput = useCallback(
+    (e?: React.FormEvent) => {
+      if (e) e.preventDefault();
+      const ws = wsRef.current;
+      if (!ws || ws.readyState !== WebSocket.OPEN) return;
+      const line = `${terminalInput}\n`;
+      ws.send(JSON.stringify({ type: 'stdin', data: line }));
+      setLiveOutput((prev) => `${prev}${terminalInput}\n`);
+      setTerminalInput('');
+    },
+    [terminalInput]
+  );
 
   return (
     <div className="flex min-h-screen w-full flex-col bg-bg-primary text-text-primary lg:h-screen lg:overflow-hidden">
@@ -116,7 +384,7 @@ export function PlaygroundClient({
       <header className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-border-subtle bg-bg-secondary px-3 py-2.5 sm:px-5">
         <div className="flex items-center gap-3">
           <Link
-            href={isAuthenticated ? '/dashboard' : '/'}
+            href={isAuthenticated ? '/paths' : '/'}
             className="inline-flex items-center gap-1.5 rounded-lg border border-border-subtle bg-bg-elevated px-2.5 py-1.5 text-xs font-medium text-text-secondary hover:text-text-primary"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
@@ -156,6 +424,19 @@ export function PlaygroundClient({
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
+            onClick={() => setShowFlowchart((v) => !v)}
+            aria-pressed={showFlowchart}
+            className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition ${
+              showFlowchart
+                ? 'border-[#123B2A] bg-[#123B2A] text-white'
+                : 'border-border-subtle bg-bg-elevated text-text-secondary hover:text-text-primary'
+            }`}
+          >
+            <GitBranch className="h-3.5 w-3.5" />
+            <span>{showFlowchart ? 'Hide Flowchart' : 'Flowchart'}</span>
+          </button>
+          <button
+            type="button"
             onClick={() => setCode(activeSpec.example)}
             className="rounded-lg border border-border-subtle bg-bg-elevated px-2.5 py-1.5 text-xs text-text-secondary hover:text-text-primary"
           >
@@ -168,6 +449,16 @@ export function PlaygroundClient({
           >
             <RotateCcw className="h-3 w-3" /> Reset
           </button>
+          {isInteractiveActive && (
+            <button
+              type="button"
+              onClick={handleStop}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#B42318] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[#911C13]"
+            >
+              <Square className="h-3 w-3 fill-current" />
+              Stop
+            </button>
+          )}
           <button
             type="button"
             onClick={handleRun}
@@ -179,7 +470,7 @@ export function PlaygroundClient({
             ) : (
               <Play className="h-3.5 w-3.5 fill-current" />
             )}
-            {running ? 'Running...' : 'Run Code'}
+            {running ? (liveStatus ? `${liveStatus}...` : 'Running...') : 'Run Code'}
           </button>
           <button
             type="button"
@@ -205,66 +496,159 @@ export function PlaygroundClient({
 
       {/* Full-Screen Split Terminal (Left) + Dedicated Flowchart Visualization (Right) */}
       <div className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-12">
-        {/* LEFT: Full-Height Coding Terminal & Output Console */}
+        {/* LEFT: Unified Coding Terminal & Integrated Output Console */}
         <section
+          ref={terminalColRef}
           aria-label="Coding terminal"
-          className="flex min-h-[520px] flex-col border-b border-border-subtle p-3 lg:col-span-7 lg:min-h-0 lg:border-b-0 lg:border-r"
+          className={`flex min-h-[520px] flex-col border-b border-border-subtle p-3 lg:min-h-0 lg:border-b-0 ${
+            showFlowchart ? 'lg:col-span-7 lg:border-r' : 'lg:col-span-12'
+          }`}
         >
-          <div className="min-h-[280px] flex-1">
-            <CodeEditor
-              language={language}
-              value={code}
-              onChange={setCode}
-              onRunShortcut={isUnavailableRemote ? undefined : handleRun}
-              highlightedLine={highlightedLine}
-              height="100%"
-            />
-          </div>
-
-          <div className="mt-3 flex h-48 shrink-0 flex-col rounded-lg border border-border-subtle bg-[#131C18] p-3 lg:h-52">
-            <div className="flex shrink-0 items-center justify-between border-b border-white/10 pb-2 text-[11px] font-semibold uppercase tracking-wider text-[#94A3B8]">
-              <span className="inline-flex items-center gap-1.5 text-[#4ADE80]">
-                <Terminal className="h-3.5 w-3.5" />
-                {language === 'html' ? 'Isolated Live Preview' : 'Terminal Output'}
-              </span>
-              {result && (
-                <span className="font-mono text-[10px] text-[#94A3B8]">
-                  {result.runner} • {result.durationMs}ms
-                </span>
-              )}
+          <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-border-subtle bg-[#131C18]">
+            <div className="min-h-[180px] flex-1">
+              <CodeEditor
+                language={language}
+                value={code}
+                onChange={setCode}
+                onRunShortcut={isUnavailableRemote ? undefined : handleRun}
+                highlightedLine={highlightedLine}
+                height="100%"
+                frameless
+              />
             </div>
 
-            {language === 'html' ? (
-              <iframe
-                title="Playground HTML Preview"
-                sandbox="allow-scripts"
-                srcDoc={code}
-                className="mt-2 w-full flex-1 rounded-md border border-white/10 bg-white"
+            {/* Draggable Splitter Between Code Editor & Integrated Terminal Output */}
+            <div
+              role="separator"
+              aria-orientation="horizontal"
+              aria-label="Resize terminal output panel"
+              aria-valuemin={140}
+              aria-valuenow={Math.round(outputHeight)}
+              tabIndex={0}
+              onPointerDown={handleOutputResizeStart}
+              onKeyDown={handleOutputResizeKey}
+              onDoubleClick={() => setOutputHeight(240)}
+              title="Drag up or down to resize output panel (double-click to reset)"
+              className="group flex h-2.5 shrink-0 cursor-row-resize touch-none items-center justify-center border-y border-white/10 bg-[#0D2E21]/75 transition-colors hover:bg-[#123B2A]"
+            >
+              <span
+                className={`h-0.5 w-12 rounded-full transition-colors ${
+                  isDraggingOutput
+                    ? 'bg-[#4ADE80]'
+                    : 'bg-white/25 group-hover:bg-[#4ADE80]'
+                }`}
               />
-            ) : (
-              <pre className="mt-2 flex-1 overflow-auto font-mono text-xs leading-6 text-[#E2E8F0]">
-                {!result
-                  ? '$ Ready. Type your code above and press Run Code (Ctrl/Cmd + Enter).'
-                  : result.stderr
-                    ? `Error:\n${result.stderr}`
-                    : result.stdout || '(Finished with no output)'}
-              </pre>
-            )}
+            </div>
+
+            <div
+              style={{ height: `${outputHeight}px` }}
+              className="flex shrink-0 flex-col bg-[#131C18] p-3"
+            >
+              <div className="flex shrink-0 items-center justify-between border-b border-white/10 pb-2 text-[11px] font-semibold uppercase tracking-wider text-[#94A3B8]">
+                <span className="inline-flex items-center gap-1.5 text-[#4ADE80]">
+                  <Terminal className="h-3.5 w-3.5" />
+                  {language === 'html' ? 'Isolated Live Preview' : 'Terminal Output'}
+                </span>
+                <div className="flex items-center gap-2">
+                  {useInteractiveWs && isInteractiveActive && (
+                    <button
+                      type="button"
+                      onClick={handleSendEof}
+                      title="Send EOF (Ctrl+D)"
+                      className="rounded border border-white/15 bg-white/5 px-1.5 py-0.5 font-mono text-[10px] text-[#CBD5E1] transition hover:bg-white/10"
+                    >
+                      EOF (Ctrl+D)
+                    </button>
+                  )}
+                  <span className="font-mono text-[10px] text-[#94A3B8]">
+                    {liveStatus
+                      ? `Status: ${liveStatus}`
+                      : result
+                        ? `${result.runner} • ${result.durationMs}ms`
+                        : useInteractiveWs
+                          ? 'interactive terminal ready'
+                          : null}
+                  </span>
+                </div>
+              </div>
+
+              {language === 'html' ? (
+                <iframe
+                  title="Playground HTML Preview"
+                  sandbox="allow-scripts"
+                  srcDoc={code}
+                  className="mt-2 w-full flex-1 rounded-md border border-white/10 bg-white"
+                />
+              ) : (
+                <div
+                  ref={outputRef}
+                  onClick={() => {
+                    if (isInteractiveActive) inputRef.current?.focus();
+                  }}
+                  className={`relative mt-2 flex-1 overflow-auto whitespace-pre-wrap break-words font-mono text-xs leading-6 text-[#E2E8F0] ${
+                    isInteractiveActive ? 'cursor-text' : ''
+                  }`}
+                >
+                  {isInteractiveActive ? (
+                    <>
+                      <span>{liveOutput}</span>
+                      <span className="text-[#4ADE80]">{terminalInput}</span>
+                      <span
+                        aria-hidden="true"
+                        className="ml-px inline-block h-[14px] w-[7px] translate-y-[2px] animate-pulse bg-[#4ADE80]"
+                      />
+                      <input
+                        ref={inputRef}
+                        type="text"
+                        value={terminalInput}
+                        onChange={(e) => setTerminalInput(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            handleSendInput();
+                          } else if (e.ctrlKey && e.key.toLowerCase() === 'd') {
+                            e.preventDefault();
+                            handleSendEof();
+                          }
+                        }}
+                        autoComplete="off"
+                        autoCorrect="off"
+                        spellCheck={false}
+                        aria-label="Interactive terminal input"
+                        className="pointer-events-none fixed left-0 top-0 h-px w-px opacity-0"
+                      />
+                    </>
+                  ) : !result ? (
+                    <span className="text-[#94A3B8]">
+                      $ Ready. Type your code above and press Run Code (Ctrl/Cmd + Enter).
+                    </span>
+                  ) : liveOutput ? (
+                    <span>{liveOutput}</span>
+                  ) : result.stderr ? (
+                    <span className="text-[#FCA5A5]">{`Error:\n${result.stderr}`}</span>
+                  ) : (
+                    <span>{result.stdout || '(Finished with no output)'}</span>
+                  )}
+                </div>
+              )}
+            </div>
           </div>
         </section>
 
-        {/* RIGHT: Dedicated Flowchart Visualization Only */}
-        <aside
-          aria-label="Flowchart code visualization"
-          className="flex min-h-[420px] flex-col bg-bg-secondary/50 p-3 lg:col-span-5 lg:min-h-0"
-        >
-          <CodeVisualizerPane
-            language={language}
-            code={code}
-            execResult={result}
-            onSelectLine={setHighlightedLine}
-          />
-        </aside>
+        {/* RIGHT: Optional Flowchart Visualization Pane */}
+        {showFlowchart && (
+          <aside
+            aria-label="Flowchart code visualization"
+            className="flex min-h-[420px] flex-col bg-bg-secondary/50 p-3 lg:col-span-5 lg:min-h-0"
+          >
+            <CodeVisualizerPane
+              language={language}
+              code={code}
+              execResult={result}
+              onSelectLine={setHighlightedLine}
+            />
+          </aside>
+        )}
       </div>
     </div>
   );

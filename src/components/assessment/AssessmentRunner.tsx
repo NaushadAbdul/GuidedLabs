@@ -1,8 +1,9 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, ArrowRight, CheckCircle2, Compass, Loader2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CheckCircle2, Compass, Loader2, Lock } from 'lucide-react';
+import { ExamLockdownShell } from '@/components/exams/ExamLockdownShell';
 import { CAREER_GOALS, EXPERIENCE_LEVELS } from '@/lib/constants/academy';
 import type { AssessmentQuestion } from '@/types/database';
 
@@ -46,8 +47,11 @@ export function AssessmentRunner({
 
   const currentQuestion = questions[currentIdx];
   const answeredCount = Object.values(answers).filter((v) => v.trim().length > 0).length;
+  const submittingRef = useRef(false);
 
-  const handleSubmit = async () => {
+  const handleSubmit = useCallback(async () => {
+    if (submittingRef.current) return;
+    submittingRef.current = true;
     setSubmitting(true);
     setError(null);
     try {
@@ -66,6 +70,7 @@ export function AssessmentRunner({
       if (!res.ok) {
         setError(data.error || 'Failed to submit assessment.');
         setSubmitting(false);
+        submittingRef.current = false;
         return;
       }
       router.push(`/assessment/results/${data.attemptId}`);
@@ -73,8 +78,9 @@ export function AssessmentRunner({
     } catch {
       setError('Network error submitting assessment.');
       setSubmitting(false);
+      submittingRef.current = false;
     }
-  };
+  }, [answers, careerGoal, experienceLevel, learningGoals, questions, router]);
 
   if (step === 'onboarding') {
     return (
@@ -161,16 +167,25 @@ export function AssessmentRunner({
           </div>
         </div>
 
+        <div className="rounded-lg border border-[#B68A45]/35 bg-[#FEF7E6] p-3.5 text-xs text-[#9A6700] dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
+          <p className="flex items-center gap-1.5 font-semibold">
+            <Lock className="h-3.5 w-3.5" /> Locked Exam Mode
+          </p>
+          <p className="mt-1 leading-relaxed">
+            When you start, your screen locks into fullscreen. Tab switching, copy/paste, and screenshot shortcuts are restricted. Reaching 3 violations automatically submits your exam.
+          </p>
+        </div>
+
         <div className="flex items-center justify-between border-t border-border-subtle pt-4">
           <p className="text-xs text-text-muted">
-            {questions.length} diagnostic items across 10 CS & AI topics • Deterministic scoring
+            {questions.length} diagnostic items across 10 CS &amp; AI topics • Deterministic scoring
           </p>
           <button
             type="button"
             onClick={() => setStep('quiz')}
             className="inline-flex items-center gap-2 rounded-lg bg-[#123B2A] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#0D2E21]"
           >
-            Start Diagnostic Questions <ArrowRight className="h-4 w-4" />
+            Start Locked Assessment <ArrowRight className="h-4 w-4" />
           </button>
         </div>
       </div>
@@ -178,7 +193,13 @@ export function AssessmentRunner({
   }
 
   return (
-    <div className="mx-auto max-w-3xl space-y-5">
+    <ExamLockdownShell
+      active={step === 'quiz' && !submitting}
+      examTitle="Skill Assessment Exam"
+      subtitle="Fullscreen locked • Only unlocks after submitting the assessment"
+      onAutoSubmit={() => void handleSubmit()}
+    >
+      <div className="mx-auto max-w-3xl space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border-subtle bg-bg-secondary px-5 py-3.5">
         <div>
           <span className="text-xs font-semibold uppercase tracking-wider text-[#123B2A] dark:text-[#4ADE80]">
@@ -296,12 +317,13 @@ export function AssessmentRunner({
                 ) : (
                   <CheckCircle2 className="h-4 w-4" />
                 )}
-                {submitting ? 'Scoring & Building Roadmap...' : 'Submit Assessment'}
+                {submitting ? 'Scoring Assessment...' : 'Submit Assessment'}
               </button>
             )}
           </div>
         </div>
       </div>
-    </div>
+      </div>
+    </ExamLockdownShell>
   );
 }

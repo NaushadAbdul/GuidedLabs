@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React from 'react';
 import Link from 'next/link';
 import {
   BookOpen,
@@ -9,9 +9,7 @@ import {
   FolderGit2,
   Layers,
   Play,
-  Search,
 } from 'lucide-react';
-import { COURSE_CATEGORIES } from '@/data/courses';
 import { CourseArtwork } from '@/components/courses/CourseArtwork';
 import type { CourseDefinition } from '@/types/database';
 
@@ -22,48 +20,6 @@ export function CourseCatalogClient({
   courses: CourseDefinition[];
   completedSlugsByCourse?: Record<string, string[]>;
 }) {
-  const [search, setSearch] = useState('');
-  const [category, setCategory] = useState<string>('All Tracks');
-  const [difficultyFilter, setDifficultyFilter] = useState<string>('all');
-  const [languageFilter, setLanguageFilter] = useState<string>('all');
-  const [statusFilter, setStatusFilter] = useState<string>('all');
-
-  const availableLanguages = useMemo(() => {
-    const langs = new Set(courses.map((c) => c.primary_language));
-    return ['all', ...Array.from(langs).sort()];
-  }, [courses]);
-
-  const filtered = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    return courses.filter((c) => {
-      if (category !== 'All Tracks' && c.category !== category) return false;
-      if (difficultyFilter !== 'all' && c.difficulty !== difficultyFilter) return false;
-      if (languageFilter !== 'all' && c.primary_language !== languageFilter) return false;
-
-      if (statusFilter !== 'all') {
-        const doneCount = (completedSlugsByCourse[c.slug] ?? []).length;
-        const totalLessons = c.lessons.length;
-        const learningStatus =
-          totalLessons > 0 && doneCount >= totalLessons
-            ? 'completed'
-            : doneCount > 0
-              ? 'in_progress'
-              : 'not_started';
-        if (learningStatus !== statusFilter) return false;
-      }
-
-      if (
-        q &&
-        !c.title.toLowerCase().includes(q) &&
-        !c.subtitle.toLowerCase().includes(q) &&
-        !c.category.toLowerCase().includes(q)
-      ) {
-        return false;
-      }
-      return true;
-    });
-  }, [courses, search, category, difficultyFilter, languageFilter, statusFilter, completedSlugsByCourse]);
-
   return (
     <div className="space-y-6">
       <div className="rounded-xl border border-border-subtle bg-bg-secondary p-6 shadow-card">
@@ -74,85 +30,15 @@ export function CourseCatalogClient({
           Structured programming and technology courses with concept guides, interactive exercises,
           automated checks, and guided projects.
         </p>
-
-        {/* Search & Academic Filters: Language, Difficulty, Learning Status */}
-        <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="relative sm:col-span-2 lg:col-span-1">
-            <Search className="absolute left-3.5 top-3 h-4 w-4 text-text-muted" />
-            <input
-              type="search"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search courses..."
-              aria-label="Search courses"
-              className="w-full rounded-lg border border-border-subtle bg-bg-primary py-2.5 pl-10 pr-4 text-sm text-text-primary focus:border-[#1769AA] focus:outline-none"
-            />
-          </div>
-
-          <select
-            aria-label="Filter by programming language"
-            value={languageFilter}
-            onChange={(e) => setLanguageFilter(e.target.value)}
-            className="rounded-lg border border-border-subtle bg-bg-primary px-3.5 py-2.5 text-sm text-text-primary"
-          >
-            {availableLanguages.map((lang) => (
-              <option key={lang} value={lang}>
-                {lang === 'all' ? 'All Languages' : `Language: ${lang.toUpperCase()}`}
-              </option>
-            ))}
-          </select>
-
-          <select
-            aria-label="Filter by difficulty"
-            value={difficultyFilter}
-            onChange={(e) => setDifficultyFilter(e.target.value)}
-            className="rounded-lg border border-border-subtle bg-bg-primary px-3.5 py-2.5 text-sm text-text-primary"
-          >
-            <option value="all">All Levels ({courses.length})</option>
-            <option value="beginner">Beginner</option>
-            <option value="intermediate">Intermediate</option>
-            <option value="advanced">Advanced</option>
-          </select>
-
-          <select
-            aria-label="Filter by learning status"
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            className="rounded-lg border border-border-subtle bg-bg-primary px-3.5 py-2.5 text-sm text-text-primary"
-          >
-            <option value="all">All Learning Statuses</option>
-            <option value="not_started">Not Started</option>
-            <option value="in_progress">In Progress</option>
-            <option value="completed">Completed</option>
-          </select>
-        </div>
-
-        {/* Topic / Category Tabs */}
-        <div className="mt-4 flex flex-wrap gap-2">
-          {COURSE_CATEGORIES.map((cat) => (
-            <button
-              key={cat}
-              type="button"
-              onClick={() => setCategory(cat)}
-              className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
-                category === cat
-                  ? 'border-[#123B2A] bg-[#123B2A] text-white'
-                  : 'border-border-subtle bg-bg-primary text-text-secondary hover:bg-bg-elevated hover:text-text-heading'
-              }`}
-            >
-              {cat}
-            </button>
-          ))}
-        </div>
       </div>
 
-      {filtered.length === 0 ? (
+      {courses.length === 0 ? (
         <div className="rounded-xl border border-border-subtle bg-bg-secondary p-8 text-center text-sm text-text-muted">
-          No courses match your selected filters. Try resetting search or filter options.
+          No courses are currently available.
         </div>
       ) : (
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {filtered.map((course) => {
+        <div className="grid gap-5 sm:grid-cols-2">
+          {courses.map((course) => {
             const sortedLessons = [...course.lessons].sort((a, b) => a.sort_order - b.sort_order);
             const completedSlugs = new Set(completedSlugsByCourse[course.slug] ?? []);
             const totalLessons = sortedLessons.length;

@@ -22,9 +22,19 @@ export function AuthSplitShell({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#F5F7F5] px-4 py-8 text-[#24332C] sm:px-6 lg:py-12">
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#F5F7F5] px-4 py-8 text-[#24332C] sm:px-6 lg:py-12">
+      <Image
+        src="/images/campus-bg.jpg"
+        alt=""
+        fill
+        priority
+        quality={95}
+        sizes="100vw"
+        aria-hidden="true"
+        className="pointer-events-none select-none object-cover object-center"
+      />
       <div
-        className={`grid w-full ${maxWidthClass} overflow-hidden rounded-xl border border-[#DCE4DE] bg-white shadow-card lg:grid-cols-12`}
+        className={`relative z-10 grid w-full ${maxWidthClass} overflow-hidden rounded-xl border border-[#DCE4DE] bg-white shadow-card lg:grid-cols-12`}
       >
         {/* Left Deep Green Academic Info Panel */}
         <div className="flex flex-col justify-between bg-[#0D2E21] px-6 py-7 text-white sm:px-8 sm:py-8 lg:col-span-5">

@@ -3,17 +3,19 @@
 import React, { Suspense, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { signInWithEmailAndPassword } from 'firebase/auth';
+import { signInWithEmailAndPassword, signOut } from 'firebase/auth';
 import { AlertCircle, CheckCircle2, Eye, EyeOff, Loader2 } from 'lucide-react';
 import { AuthSplitShell } from '@/components/auth/AuthSplitShell';
 import { GoogleAuthButton } from '@/components/auth/GoogleAuthButton';
+import { COLLEGE_EMAIL_ERROR, isCollegeEmail } from '@/lib/constants/academy';
 import { getFirebaseAuth } from '@/lib/firebase/client';
 
 function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const nextPath = searchParams.get('next') || '/dashboard';
+  const nextPath = searchParams.get('next') || '/paths';
   const justVerified = searchParams.get('verified') === '1';
+  const justReset = searchParams.get('reset') === '1';
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -25,6 +27,13 @@ function LoginForm() {
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+
+    const normalizedEmail = email.trim().toLowerCase();
+    if (!isCollegeEmail(normalizedEmail)) {
+      setError(COLLEGE_EMAIL_ERROR);
+      return;
+    }
+
     setLoading(true);
 
     const auth = getFirebaseAuth();
@@ -35,11 +44,18 @@ function LoginForm() {
     }
 
     try {
-      const cred = await signInWithEmailAndPassword(auth, email.trim(), password);
+      const cred = await signInWithEmailAndPassword(auth, normalizedEmail, password);
       await cred.user.reload();
 
+      if (!isCollegeEmail(cred.user.email || '')) {
+        await signOut(auth).catch(() => {});
+        setError(COLLEGE_EMAIL_ERROR);
+        setLoading(false);
+        return;
+      }
+
       if (!cred.user.emailVerified) {
-        router.push(`/verify-email?email=${encodeURIComponent(cred.user.email || email)}`);
+        router.push(`/verify-email?email=${encodeURIComponent(cred.user.email || normalizedEmail)}`);
         return;
       }
 
@@ -58,7 +74,7 @@ function LoginForm() {
       }
 
       const safeNext =
-        nextPath.startsWith('/') && !nextPath.startsWith('//') ? nextPath : '/dashboard';
+        nextPath.startsWith('/') && !nextPath.startsWith('//') ? nextPath : '/paths';
       if (sessionData.hasProfile === false) {
         router.push(`/complete-profile?next=${encodeURIComponent(safeNext)}`);
       } else {
@@ -97,6 +113,13 @@ function LoginForm() {
           <div className="mt-4 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs font-medium text-emerald-800">
             <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
             <span>Email verified! Sign in below to enter the academy.</span>
+          </div>
+        )}
+
+        {justReset && (
+          <div className="mt-4 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs font-medium text-emerald-800">
+            <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+            <span>Password reset successful! Sign in below with your new password.</span>
           </div>
         )}
 
@@ -161,7 +184,14 @@ function LoginForm() {
               />
               Remember Me
             </label>
-            <Link href="/forgot-password" className="font-medium text-slate-500 hover:text-slate-900">
+            <Link
+              href={
+                email.trim()
+                  ? `/forgot-password?email=${encodeURIComponent(email.trim())}`
+                  : '/forgot-password'
+              }
+              className="font-medium text-slate-500 hover:text-slate-900"
+            >
               Forgot Password?
             </Link>
           </div>

@@ -13,6 +13,8 @@ export async function awardXpIdempotent(params: {
     | 'lesson'
     | 'exercise'
     | 'assessment'
+    | 'module_exam'
+    | 'course_exam'
     | 'daily_challenge'
     | 'project'
     | 'achievement'

@@ -30,6 +30,15 @@ export default async function AssessmentResultPage({
   if (!snap.exists || snap.data()?.user_id !== user.uid) notFound();
 
   const attempt = snap.data()!;
+  const scorePercent = Math.round(Number(attempt.overall_score));
+  const isGood = scorePercent >= 60;
+  const ratingLabel = isGood ? 'Good' : 'Bad — Needs Improvement';
+  const ratingDetail =
+    scorePercent >= 80
+      ? 'Strong grasp of core programming fundamentals.'
+      : isGood
+        ? 'Solid foundation — keep practicing to sharpen weak topics.'
+        : 'Foundations need work — start carefully from the basics and practice daily.';
   const topicScores = (attempt.topic_scores as AssessmentTopicScore[]) ?? [];
   const responses =
     (attempt.question_feedback as {
@@ -49,17 +58,28 @@ export default async function AssessmentResultPage({
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
               <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#123B2A] dark:text-[#4ADE80]">
-                <Compass className="h-3.5 w-3.5" /> Diagnostic Assessment Report
+                <Compass className="h-3.5 w-3.5" /> Skill Assessment Result
               </span>
-              <h1 className="mt-1 font-display text-3xl font-bold text-text-primary">
-                Overall Score: {Math.round(Number(attempt.overall_score))}%
-              </h1>
-              <p className="mt-1 text-sm text-text-secondary">
-                Recommended Starting Level:{' '}
-                <strong className="capitalize text-text-primary">{attempt.recommended_level}</strong>{' '}
-                • Suggested Track:{' '}
-                <strong className="text-[#123B2A] dark:text-[#4ADE80]">{attempt.recommended_track}</strong>
-              </p>
+              <div className="mt-1.5 flex flex-wrap items-center gap-3">
+                <h1 className="font-display text-3xl font-bold text-text-primary">
+                  Score: {scorePercent}%
+                </h1>
+                <span
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-sm font-bold ${
+                    isGood
+                      ? 'bg-[#EAF2EC] text-[#123B2A] dark:bg-emerald-500/20 dark:text-[#4ADE80]'
+                      : 'bg-[#FEECEC] text-[#B42318] dark:bg-rose-500/20 dark:text-rose-300'
+                  }`}
+                >
+                  {isGood ? (
+                    <CheckCircle2 className="h-4 w-4" />
+                  ) : (
+                    <XCircle className="h-4 w-4" />
+                  )}
+                  {ratingLabel}
+                </span>
+              </div>
+              <p className="mt-1.5 text-sm text-text-secondary">{ratingDetail}</p>
             </div>
             <div className="flex flex-wrap gap-2.5">
               <Link
@@ -91,7 +111,7 @@ export default async function AssessmentResultPage({
               </ul>
             ) : (
               <p className="mt-2 text-xs text-text-muted">
-                You are starting fresh—your roadmap begins from foundational concepts.
+                Start from foundational lessons to build up your core strengths.
               </p>
             )}
           </div>
@@ -147,10 +167,10 @@ export default async function AssessmentResultPage({
           <div className="flex items-center justify-between">
             <h2 className="font-display text-lg font-semibold text-text-primary">Answer Explanations</h2>
             <Link
-              href="/dashboard"
+              href="/paths"
               className="inline-flex items-center gap-1 text-xs font-semibold text-[#123B2A] hover:underline dark:text-[#4ADE80]"
             >
-              Go to Dashboard <ArrowRight className="h-3.5 w-3.5" />
+              Go to My Learning <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
           <div className="mt-4 space-y-3">

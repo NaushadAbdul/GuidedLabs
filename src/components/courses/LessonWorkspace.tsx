@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
   AlertTriangle,
@@ -21,7 +21,6 @@ import {
   PanelLeft,
   Play,
   RotateCcw,
-  RotateCw,
   Send,
   Sparkles,
   Sun,
@@ -34,6 +33,7 @@ import { AiMentorDrawer } from '@/components/coding/AiMentorDrawer';
 import { CodeEditor } from '@/components/coding/CodeEditor';
 import { SimpleMarkdown } from '@/components/common/SimpleMarkdown';
 import { CourseArtwork } from '@/components/courses/CourseArtwork';
+import { getSampleIdForLesson } from '@/lib/visualizer/samples';
 import { LessonVisualDiagrams } from '@/components/courses/LessonVisualDiagrams';
 import { QuickQuizWidget } from '@/components/courses/QuickQuizWidget';
 import { CodeVisualizerPane } from '@/components/playground/CodeVisualizerPane';
@@ -67,7 +67,6 @@ export function LessonWorkspace({
 }) {
   const { theme, toggleTheme } = useTheme();
   const [code, setCode] = useState(lesson.exercise.starter_code);
-  const [stdin, setStdin] = useState('');
   const [running, setRunning] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [attempted, setAttempted] = useState(initiallyCompleted);
@@ -76,7 +75,12 @@ export function LessonWorkspace({
   const [bookmarkBusy, setBookmarkBusy] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [isFlipped, setIsFlipped] = useState(false);
+  const [hintTimeLeft, setHintTimeLeft] = useState(30);
   const [bottomTab, setBottomTab] = useState<BottomTab>('console');
+  const [outputHeight, setOutputHeight] = useState(275);
+  const [isDraggingOutput, setIsDraggingOutput] = useState(false);
+  const rightColRef = useRef<HTMLElement | null>(null);
+  const dragStartRef = useRef<{ y: number; height: number } | null>(null);
   const [revealedHints, setRevealedHints] = useState(() =>
     lesson.exercise.hints.length > 0 ? 1 : 0
   );
@@ -144,6 +148,78 @@ export function LessonWorkspace({
     }
   };
 
+  useEffect(() => {
+    if (!isFlipped) {
+      setHintTimeLeft(30);
+      return;
+    }
+
+    setHintTimeLeft(30);
+    const interval = setInterval(() => {
+      setHintTimeLeft((prev) => {
+        if (prev <= 1) {
+          clearInterval(interval);
+          setIsFlipped(false);
+          return 30;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, [isFlipped]);
+
+  useEffect(() => {
+    if (!isDraggingOutput) return;
+
+    const handlePointerMove = (e: PointerEvent) => {
+      if (!dragStartRef.current) return;
+      const deltaY = dragStartRef.current.y - e.clientY;
+      const colHeight = rightColRef.current?.clientHeight ?? 760;
+      const maxHeight = Math.max(220, colHeight - 210);
+      const nextHeight = Math.min(maxHeight, Math.max(140, dragStartRef.current.height + deltaY));
+      setOutputHeight(nextHeight);
+    };
+
+    const handlePointerUp = () => {
+      dragStartRef.current = null;
+      setIsDraggingOutput(false);
+    };
+
+    document.body.style.userSelect = 'none';
+    document.body.style.cursor = 'row-resize';
+    window.addEventListener('pointermove', handlePointerMove);
+    window.addEventListener('pointerup', handlePointerUp);
+    window.addEventListener('pointercancel', handlePointerUp);
+    return () => {
+      document.body.style.userSelect = '';
+      document.body.style.cursor = '';
+      window.removeEventListener('pointermove', handlePointerMove);
+      window.removeEventListener('pointerup', handlePointerUp);
+      window.removeEventListener('pointercancel', handlePointerUp);
+    };
+  }, [isDraggingOutput]);
+
+  const handleOutputResizeStart = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      e.preventDefault();
+      dragStartRef.current = { y: e.clientY, height: outputHeight };
+      setIsDraggingOutput(true);
+    },
+    [outputHeight]
+  );
+
+  const handleOutputResizeKey = useCallback((e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+    e.preventDefault();
+    const colHeight = rightColRef.current?.clientHeight ?? 760;
+    const maxHeight = Math.max(220, colHeight - 210);
+    setOutputHeight((h) => {
+      const next = e.key === 'ArrowUp' ? h + 24 : h - 24;
+      return Math.min(maxHeight, Math.max(140, next));
+    });
+  }, []);
+
   const handleRun = async () => {
     setRunning(true);
     setAttempted(true);
@@ -152,7 +228,6 @@ export function LessonWorkspace({
       const exec = await executeStudentCode({
         language: lesson.exercise.language,
         code,
-        stdin,
         testCases,
       });
       setResult(exec);
@@ -180,7 +255,6 @@ export function LessonWorkspace({
       const exec = await executeStudentCode({
         language: lesson.exercise.language,
         code,
-        stdin,
         testCases,
       });
       setResult(exec);
@@ -483,7 +557,9 @@ export function LessonWorkspace({
               type="button"
               onClick={() => setIsFlipped((prev) => !prev)}
               aria-pressed={isFlipped}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+              aria-label={isFlipped ? 'Back to concept and task' : 'Show hint'}
+              title={isFlipped ? `Back to task (${hintTimeLeft}s left)` : 'Show hint (30s timeout)'}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition ${
                 isFlipped
                   ? 'border border-[#123B2A]/30 bg-[#EAF2EC] text-[#123B2A] hover:bg-[#DCE9E0] dark:border-emerald-400/40 dark:bg-emerald-500/15 dark:text-emerald-200'
                   : 'border border-[#B68A45]/40 bg-[#FEF7E6] text-[#9A6700] hover:bg-[#FDECC8] dark:border-amber-400/40 dark:bg-amber-500/15 dark:text-amber-300'
@@ -492,13 +568,10 @@ export function LessonWorkspace({
               {isFlipped ? (
                 <>
                   <RotateCcw className="h-3.5 w-3.5" />
-                  Flip to Concept &amp; Task
+                  <span className="font-mono text-[11px]">{hintTimeLeft}s</span>
                 </>
               ) : (
-                <>
-                  <RotateCw className="h-3.5 w-3.5" />
-                  Flip for Hint ({lesson.exercise.hints.length})
-                </>
+                <Lightbulb className="h-4 w-4" />
               )}
             </button>
           </div>
@@ -533,12 +606,9 @@ export function LessonWorkspace({
 
                 {pedagogy ? (
                   <>
-                    {/* 1. Source Reference & What You Will Learn */}
+                    {/* 1. What You Will Learn */}
                     <div className="rounded-xl border border-border-subtle bg-bg-secondary p-4">
-                      <p className="font-mono text-[11px] font-medium text-[#123B2A] dark:text-[#4ADE80]">
-                        Syllabus: {pedagogy.source_reference}
-                      </p>
-                      <h2 className="mt-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-text-heading">
+                      <h2 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-text-heading">
                         <ListChecks className="h-3.5 w-3.5 text-[#287D46]" />
                         1. What You Will Learn
                       </h2>
@@ -552,7 +622,7 @@ export function LessonWorkspace({
                       </ul>
                     </div>
 
-                    {/* 2. Concept in Simple English + PDF Reference Notes */}
+                    {/* 2. Concept in Simple English */}
                     <div className="rounded-lg border border-border-subtle bg-bg-secondary p-4">
                       <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-text-heading">
                         <BookOpen className="h-3.5 w-3.5" />
@@ -777,10 +847,13 @@ export function LessonWorkspace({
                 <div className="flex items-center justify-between gap-2 rounded-xl border border-[#B68A45]/35 bg-[#FEF7E6] px-4 py-3 dark:border-amber-500/30 dark:bg-amber-500/10">
                   <div>
                     <p className="text-xs font-semibold text-[#9A6700] dark:text-amber-300">
-                      Flipped to Hint Mode
+                      Hint Mode{' '}
+                      <span className="ml-1.5 rounded bg-[#B68A45]/20 px-1.5 py-0.5 font-mono text-[10px]">
+                        {hintTimeLeft}s left
+                      </span>
                     </p>
                     <p className="text-[11px] text-text-secondary">
-                      Review progressive hints or ask the AI Mentor without losing your code.
+                      Auto-closes in {hintTimeLeft}s. Review hints or ask the AI Mentor without losing your code.
                     </p>
                   </div>
                   <button
@@ -881,8 +954,9 @@ export function LessonWorkspace({
           </div>
         </section>
 
-        {/* RIGHT PANE: Code Editor + Stdin + Output Console / Test Cases / Flowchart */}
+        {/* RIGHT PANE: Unified Code Editor + Adjustable Output Console / Test Cases / Flowchart */}
         <section
+          ref={rightColRef}
           aria-label="Code editor and execution terminal"
           className="flex min-h-[560px] flex-col bg-bg-primary lg:col-span-7 lg:min-h-0"
         >
@@ -898,6 +972,14 @@ export function LessonWorkspace({
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
+              <Link
+                href={`/visualizer?lang=${lesson.exercise.language === 'c' ? 'c' : 'python'}&sample=${encodeURIComponent(getSampleIdForLesson(lesson.exercise.language, lesson.slug) ?? 'py-for-loop')}&returnTo=${encodeURIComponent(`/courses/${course.slug}/lessons/${lesson.slug}`)}`}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-border-subtle bg-[#EAF2EC] px-2.5 py-1.5 text-xs font-semibold text-[#123B2A] transition hover:bg-[#DCE9E0] dark:bg-emerald-500/15 dark:text-emerald-300"
+              >
+                <GitBranch className="h-3.5 w-3.5" />
+                Visualize Code
+              </Link>
+
               <button
                 type="button"
                 onClick={handleReset}
@@ -940,44 +1022,10 @@ export function LessonWorkspace({
           {showCompilerNotice && (
             <div className="shrink-0 border-b border-[#9A6700]/25 bg-[#FEF7E6] px-4 py-2 text-[11px] text-[#9A6700] dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
               <strong>Isolated C Compiler Sandbox Required:</strong> Set{' '}
-              <code>CODE_EXECUTION_API_URL</code> (e.g., self-hosted Piston endpoint) in{' '}
-              <code>.env.local</code> to compile real C code safely. We never fake C compiler
-              results—use the <strong>Flowchart</strong> visualizer, Walkthrough &amp; Quiz while
-              unconfigured.
-            </div>
-          )}
-
-          {/* Interactive Code Editor (Full Remaining Height) */}
-          <div className="min-h-[220px] flex-1">
-            <CodeEditor
-              language={lesson.exercise.language}
-              value={code}
-              onChange={setCode}
-              onRunShortcut={handleRun}
-              height="100%"
-            />
-          </div>
-
-          {/* Optional Custom Input (stdin) for input() / scanf() */}
-          {(lesson.exercise.language === 'python' ||
-            lesson.exercise.language === 'c' ||
-            lesson.exercise.language === 'cpp' ||
-            lesson.exercise.language === 'java') && (
-            <div className="flex shrink-0 items-center gap-2 border-t border-border-subtle bg-bg-secondary/60 px-4 py-1.5">
-              <label
-                htmlFor="lesson-stdin"
-                className="shrink-0 font-mono text-[11px] font-semibold text-text-muted"
-              >
-                stdin:
-              </label>
-              <input
-                id="lesson-stdin"
-                type="text"
-                value={stdin}
-                onChange={(e) => setStdin(e.target.value)}
-                placeholder="Optional input lines separated by commas or newlines (for input() / scanf())"
-                className="w-full rounded border border-border-subtle bg-bg-primary px-2.5 py-1 font-mono text-[11px] text-text-primary placeholder:text-text-muted focus:border-indigo-400 focus:outline-none"
-              />
+              <code>CODE_EXECUTION_API_URL</code> (e.g., <code>http://127.0.0.1:5000</code> for
+              Compiler12) in <code>.env.local</code> and start the Docker sandbox to compile real
+              C code safely. We never fake C compiler results—use the <strong>Flowchart</strong>{' '}
+              visualizer, Walkthrough &amp; Quiz while unconfigured.
             </div>
           )}
 
@@ -985,7 +1033,7 @@ export function LessonWorkspace({
           {submitBanner && (
             <div
               role="status"
-              className={`flex shrink-0 flex-wrap items-center justify-between gap-2 border-t px-4 py-2 text-xs font-medium ${
+              className={`flex shrink-0 flex-wrap items-center justify-between gap-2 border-b px-4 py-2 text-xs font-medium ${
                 submitBanner.type === 'success'
                   ? 'border-[#287D46]/30 bg-[#EAF2EC] text-[#123B2A] dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-200'
                   : submitBanner.type === 'info'
@@ -1005,8 +1053,48 @@ export function LessonWorkspace({
             </div>
           )}
 
-          {/* Bottom Output Terminal, Test Cases & Live Execution Flowchart */}
-          <div className="flex h-[275px] shrink-0 flex-col border-t border-border-subtle bg-[#131C18] text-[#E2E8F0]">
+          {/* Unified Editor + Adjustable Output Terminal Container */}
+          <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-[#131C18]">
+            {/* Interactive Code Editor (Full Remaining Height) */}
+            <div className="min-h-[160px] flex-1">
+              <CodeEditor
+                language={lesson.exercise.language}
+                value={code}
+                onChange={setCode}
+                onRunShortcut={handleRun}
+                height="100%"
+                frameless
+              />
+            </div>
+
+            {/* Draggable Splitter Between Code Editor & Output Terminal */}
+            <div
+              role="separator"
+              aria-orientation="horizontal"
+              aria-label="Resize output terminal panel"
+              aria-valuemin={140}
+              aria-valuenow={Math.round(outputHeight)}
+              tabIndex={0}
+              onPointerDown={handleOutputResizeStart}
+              onKeyDown={handleOutputResizeKey}
+              onDoubleClick={() => setOutputHeight(275)}
+              title="Drag up or down to resize output terminal (double-click to reset)"
+              className="group flex h-2.5 shrink-0 cursor-row-resize touch-none items-center justify-center border-y border-white/10 bg-[#0D2E21]/80 transition-colors hover:bg-[#123B2A]"
+            >
+              <span
+                className={`h-0.5 w-12 rounded-full transition-colors ${
+                  isDraggingOutput
+                    ? 'bg-[#4ADE80]'
+                    : 'bg-white/25 group-hover:bg-[#4ADE80]'
+                }`}
+              />
+            </div>
+
+            {/* Bottom Output Terminal, Test Cases & Live Execution Flowchart */}
+            <div
+              style={{ height: `${outputHeight}px` }}
+              className="flex shrink-0 flex-col bg-[#131C18] text-[#E2E8F0]"
+            >
             <div className="flex items-center justify-between border-b border-white/10 bg-[#0D2E21] px-4 py-2">
               <div className="flex flex-wrap items-center gap-2">
                 <button
@@ -1210,6 +1298,7 @@ export function LessonWorkspace({
                 />
               )}
             </div>
+          </div>
           </div>
         </section>
       </div>

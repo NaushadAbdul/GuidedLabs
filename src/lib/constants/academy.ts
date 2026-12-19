@@ -1,6 +1,16 @@
 export const COLLEGE_NAME = 'Amrita Sai';
 export const PLATFORM_NAME = 'Amrita Sai — Coding & Technology Learning';
 export const COLLEGE_CODE = 'amrita-sai';
+export const ALLOWED_EMAIL_DOMAIN = 'amritasai.org.in';
+export const COLLEGE_EMAIL_ERROR = `Only official Amrita Sai college email addresses (@${ALLOWED_EMAIL_DOMAIN}) are allowed. Personal emails cannot be used.`;
+
+export function isCollegeEmail(email: string): boolean {
+  const normalized = email.trim().toLowerCase();
+  const parts = normalized.split('@');
+  if (parts.length !== 2) return false;
+  const [localPart, domain] = parts;
+  return localPart.length > 0 && domain === ALLOWED_EMAIL_DOMAIN;
+}
 
 export const COLLEGE_BRANCHES = [
   'Computer Science and Engineering (CSE)',
@@ -77,10 +87,9 @@ export function calculateLevelFromXp(totalXp: number) {
 }
 
 export const MAIN_NAV_ITEMS = [
-  { href: '/dashboard', label: 'Dashboard', icon: 'LayoutDashboard' },
   { href: '/paths', label: 'My Learning', icon: 'Route' },
   { href: '/courses', label: 'Course Catalog', icon: 'BookOpen' },
   { href: '/playground', label: 'Coding Playground', icon: 'Terminal' },
-  { href: '/achievements', label: 'Achievements', icon: 'Trophy' },
+  { href: '/visualizer', label: 'Code Visualizer', icon: 'GitBranch' },
   { href: '/profile', label: 'My Profile', icon: 'User' },
 ] as const;

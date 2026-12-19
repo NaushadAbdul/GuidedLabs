@@ -2,11 +2,11 @@ import type { CourseDefinition } from '@/types/database';
 
 export const C_PROGRAMMING_COURSE: CourseDefinition = {
   slug: 'c-programming',
-  title: 'C Programming (Complete MCA-101 Syllabus)',
+  title: 'C Programming',
   subtitle:
-    'Learn C from scratch following the MCA-101 lecture sequence: compilation, operators, loops, arrays, strings, functions, pointers, structs & files',
+    'Learn C from scratch: compilation, operators, loops, arrays, strings, functions, pointers, structs & files',
   description:
-    'Complete structured C programming curriculum grounded in the MCA-101 Lecture Notes (Modules I, II & III), enriched with real-life engineering college scenarios, interactive flowcharts, line-by-line walkthroughs, tracing tables, and quizzes.',
+    'Complete structured C programming curriculum covering fundamentals through functions, pointers, structures, and files, with real-life engineering college scenarios, interactive flowcharts, line-by-line walkthroughs, tracing tables, and quizzes.',
   category: 'Programming Fundamentals',
   difficulty: 'beginner',
   status: 'published',
@@ -29,35 +29,35 @@ export const C_PROGRAMMING_COURSE: CourseDefinition = {
   ],
   theory_topics: [
     {
-      title: 'Module I: Fundamentals, Operators, Decisions & Loops (Lectures 1–10)',
+      title: 'Module I: Fundamentals, Operators, Decisions & Loops',
       summary:
         'Covers C history, compilation steps (.c -> .o -> executable), character set, identifiers, keywords, data types, constants, variables, all 8 operator families with precedence, if/else ladders, and while/do-while/for loops.',
       key_points: [
-        'PDF Lectures 1–4: English analogy, compiler vs interpreter, `#include <stdio.h>`, `main()`, semicolons, keywords, and ASCII constants.',
-        'PDF Lectures 5–6: Prefix/postfix `++`, ternary `?:`, bitwise `& | ^ << >>`, logical `&& || !`, and 15-level operator precedence.',
-        'PDF Lectures 7–10: `if`, `if-else`, ladder, entry-controlled `while`/`for` vs exit-controlled `do-while`, `break`, and `continue`.',
+        'English analogy, compiler vs interpreter, `#include <stdio.h>`, `main()`, semicolons, keywords, and ASCII constants.',
+        'Prefix/postfix `++`, ternary `?:`, bitwise `& | ^ << >>`, logical `&& || !`, and 15-level operator precedence.',
+        '`if`, `if-else`, ladder, entry-controlled `while`/`for` vs exit-controlled `do-while`, `break`, and `continue`.',
       ],
       code_snippet:
         '#include <stdio.h>\nint main(void) {\n    int marks = 84;\n    printf("Marks: %d\\n", marks);\n    return 0;\n}',
       snippet_language: 'c',
     },
     {
-      title: 'Module II: Arrays, Strings, Functions & Pointers (Lectures 11–23)',
+      title: 'Module II: Arrays, Strings, Functions & Pointers',
       summary:
         'Covers 1-D arrays, 2-D matrices, null-terminated character strings (`\\0`), `<string.h>` library functions, user-defined functions (all 4 categories), call by value vs reference, recursion, storage classes, and pointer arithmetic.',
       key_points: [
-        'PDF Lectures 11–13: Subscript bounds `0..n-1`, nested matrix loops, `strlen`, `strcmp`, `strcpy`, `strcat`.',
-        'PDF Lectures 14–19: Function prototype, definition, call, actual vs formal args, `auto/register/static/extern` storage classes.',
-        'PDF Lectures 20–23: Address-of `&`, dereference `*`, scaled pointer arithmetic, pointer-to-pointer `**p`, constant array base pointer.',
+        'Subscript bounds `0..n-1`, nested matrix loops, `strlen`, `strcmp`, `strcpy`, `strcat`.',
+        'Function prototype, definition, call, actual vs formal args, `auto/register/static/extern` storage classes.',
+        'Address-of `&`, dereference `*`, scaled pointer arithmetic, pointer-to-pointer `**p`, constant array base pointer.',
       ],
     },
     {
-      title: 'Module III: Structures, Unions, Dynamic Memory & Files (Lectures 24–31)',
+      title: 'Module III: Structures, Unions, Dynamic Memory & Files',
       summary:
         'Covers `struct` records, array of structures, nested structures, memory-sharing `union`, dynamic heap allocation (`malloc`, `calloc`, `realloc`, `free`), and `FILE *` file operations.',
       key_points: [
-        'PDF Lectures 24–27: Separate member memory in `struct` vs shared largest-member memory in `union`.',
-        'PDF Lectures 27–31: Runtime heap sizing via `malloc`/`calloc`/`free`, and `fopen`/`fclose`/`fgetc`/`fputs`/`fseek`.',
+        'Separate member memory in `struct` vs shared largest-member memory in `union`.',
+        'Runtime heap sizing via `malloc`/`calloc`/`free`, and `fopen`/`fclose`/`fgetc`/`fputs`/`fseek`.',
       ],
     },
   ],
@@ -65,19 +65,19 @@ export const C_PROGRAMMING_COURSE: CourseDefinition = {
     {
       slug: 'c-module-1',
       title: 'Module 1: C Fundamentals, Operators, Decisions & Loops',
-      description: 'Lectures 1–10 from the C Lecture Notes PDF plus practical college examples.',
+      description: 'Core fundamentals, operators, decisions, and loops with practical college examples.',
       sort_order: 1,
     },
     {
       slug: 'c-module-2',
       title: 'Module 2: Arrays, Strings, Functions & Pointers',
-      description: 'Lectures 11–23 covering arrays, string.h, modular functions, scope, and pointers.',
+      description: 'Covering arrays, string.h, modular functions, scope, and pointers.',
       sort_order: 2,
     },
     {
       slug: 'c-module-3',
       title: 'Module 3: Structures, Unions, Dynamic Memory & Files',
-      description: 'Lectures 24–31 covering composite records, heap memory, and permanent file storage.',
+      description: 'Covering composite records, heap memory, and permanent file storage.',
       sort_order: 3,
     },
   ],
@@ -90,7 +90,7 @@ export const C_PROGRAMMING_COURSE: CourseDefinition = {
       concept_summary:
         'Understand why C was created, how `#include <stdio.h>`, `main()`, and `return 0;` work, and how the compiler builds an executable.',
       content_markdown:
-        '### From PDF Lectures 1 & 2\n- **C History**: Developed by **Dennis Ritchie** at AT&T Bell Labs in 1972 for the UNIX OS and standardized as ANSI C.\n- **Compiler vs Interpreter**: A C compiler checks the whole program at once for syntax/semantic errors, translates it to assembly, assembles object code (`.o`), links library code, and creates an executable (`a.out` / `.exe`).\n- **Anatomy of a C Program**: Preprocessor (`#include <stdio.h>`), `int main(void)` entry point, `{ ... }` block statements ending in `;`, and `return 0;` signaling clean exit.',
+        '### Core Concepts\n- **C History**: Developed by **Dennis Ritchie** at AT&T Bell Labs in 1972 for the UNIX OS and standardized as ANSI C.\n- **Compiler vs Interpreter**: A C compiler checks the whole program at once for syntax/semantic errors, translates it to assembly, assembles object code (`.o`), links library code, and creates an executable (`a.out` / `.exe`).\n- **Anatomy of a C Program**: Preprocessor (`#include <stdio.h>`), `int main(void)` entry point, `{ ... }` block statements ending in `;`, and `return 0;` signaling clean exit.',
       example_code:
         '/* First C Program: Campus Welcome Banner */\n#include <stdio.h>\n\nint main(void) {\n    printf("Welcome to ASIST C Lab!\\n");\n    return 0;\n}',
       example_explanation:
@@ -133,8 +133,6 @@ export const C_PROGRAMMING_COURSE: CourseDefinition = {
         ],
       },
       pedagogy: {
-        source_reference:
-          'C Programming PDF — Module I, Lectures 1 & 2 (pp. 5–16) + Supplemental ASIST campus example.',
         what_you_will_learn: [
           'Why C is fast, portable, and still powers operating systems and compilers',
           'The 5-step C build pipeline: Edit (.c) -> Compile -> Assemble (.o) -> Link -> Execute',
@@ -151,7 +149,7 @@ export const C_PROGRAMMING_COURSE: CourseDefinition = {
         },
         visual_diagram: {
           kind: 'ipo',
-          title: 'C Compilation & Execution Pipeline (PDF Lecture 2)',
+          title: 'C Compilation & Execution Pipeline',
           caption: 'How your .c source file becomes a running machine program',
           input: ['Source Code (program.c)', 'Syntax & Semantic Check'],
           process: ['Assembler -> Object File (.o)', 'Linker + stdio.h Libraries'],
@@ -182,14 +180,14 @@ export const C_PROGRAMMING_COURSE: CourseDefinition = {
             prompt: 'Which phase combines your compiled .o object file with system library functions like printf()?',
             options: ['Editing', 'Preprocessing', 'Linking', 'Debugging'],
             correctIndex: 2,
-            explanation: 'As taught in Lecture 2 Step 5, the Linker attaches library functions to object code to produce the executable.',
+            explanation: 'the Linker attaches library functions to object code to produce the executable.',
           },
           {
             id: 'cq-1-2',
             prompt: 'Where does execution of every standard C program always begin?',
             options: ['#include', 'main()', 'printf()', 'return 0'],
             correctIndex: 1,
-            explanation: 'Lecture 2 specifies that program execution starts from main().',
+            explanation: 'In C, program execution starts from main().',
           },
         ],
         challenge_problem: {
@@ -213,7 +211,7 @@ export const C_PROGRAMMING_COURSE: CourseDefinition = {
       concept_summary:
         'Master C identifier naming rules, reserved keywords, primary data types (`int`, `float`, `double`, `char`), and constants.',
       content_markdown:
-        '### From PDF Lectures 3 & 4\n- **Identifiers**: Names for variables/functions containing only letters, digits, and `_`, starting with a letter or `_` (never a digit, no spaces, cannot be a keyword like `int`, and case-sensitive).\n- **Built-in Data Types**: `int` (whole numbers), `float` (decimal numbers), `double` (higher precision decimals), `char` (single character `\'A\'`), plus qualifiers (`short`, `long`, `signed`, `unsigned`).\n- **Constants vs Variables**: `#define PASS_MARK 40` creates a symbolic constant that cannot change; variables like `int marks = 78;` hold changeable values in memory.',
+        '### Core Concepts\n- **Identifiers**: Names for variables/functions containing only letters, digits, and `_`, starting with a letter or `_` (never a digit, no spaces, cannot be a keyword like `int`, and case-sensitive).\n- **Built-in Data Types**: `int` (whole numbers), `float` (decimal numbers), `double` (higher precision decimals), `char` (single character `\'A\'`), plus qualifiers (`short`, `long`, `signed`, `unsigned`).\n- **Constants vs Variables**: `#define PASS_MARK 40` creates a symbolic constant that cannot change; variables like `int marks = 78;` hold changeable values in memory.',
       example_code:
         '#include <stdio.h>\n#define MAX_MARKS 100\n\nint main(void) {\n    int marks = 85;\n    float gpa = 8.75f;\n    char grade = \'A\';\n    printf("Marks: %d/%d, GPA: %.2f, Grade: %c\\n", marks, MAX_MARKS, gpa, grade);\n    return 0;\n}',
       example_explanation:
@@ -246,7 +244,6 @@ export const C_PROGRAMMING_COURSE: CourseDefinition = {
         ],
       },
       pedagogy: {
-        source_reference: 'C Programming PDF — Module I, Lectures 3 & 4 (pp. 17–24) + Student Record example.',
         what_you_will_learn: [
           'Valid vs invalid identifier rules (and why C is case-sensitive)',
           'Core C types: int, float, double, char and signed/unsigned qualifiers',
@@ -303,7 +300,7 @@ export const C_PROGRAMMING_COURSE: CourseDefinition = {
             prompt: 'What does an uninitialized local variable contain in C?',
             options: ['Guaranteed 0', 'NULL string', 'Unpredictable garbage value', 'Compile error always'],
             correctIndex: 2,
-            explanation: 'Lecture 4 explains that local variables declared without an initial value hold a garbage value.',
+            explanation: 'In C, local variables declared without an initial value hold a garbage value.',
           },
         ],
         challenge_problem: {
@@ -327,7 +324,7 @@ export const C_PROGRAMMING_COURSE: CourseDefinition = {
       concept_summary:
         'Use arithmetic, mixed-mode casting, prefix/postfix increment, relational, ternary `?:`, bitwise, and logical operators safely.',
       content_markdown:
-        '### From PDF Lectures 5 & 6\n- **Integer vs Mixed Arithmetic**: `450 / 500` in C equals `0` because both operands are integers! Dividing by `500.0` (or `(double)total`) promotes to floating-point division.\n- **Increment / Decrement**: Prefix `++y` increments before returning; postfix `x++` returns original value first, then increments.\n- **Bitwise & Logical**: `&&` (AND), `||` (OR), `!` (NOT) return `1` or `0`; bitwise `& | ^ << >>` operate on bits of integers; ternary `cond ? a : b` selects concisely.',
+        '### Core Concepts\n- **Integer vs Mixed Arithmetic**: `450 / 500` in C equals `0` because both operands are integers! Dividing by `500.0` (or `(double)total`) promotes to floating-point division.\n- **Increment / Decrement**: Prefix `++y` increments before returning; postfix `x++` returns original value first, then increments.\n- **Bitwise & Logical**: `&&` (AND), `||` (OR), `!` (NOT) return `1` or `0`; bitwise `& | ^ << >>` operate on bits of integers; ternary `cond ? a : b` selects concisely.',
       example_code:
         '#include <stdio.h>\n\nint main(void) {\n    int m1 = 82, m2 = 91, m3 = 79;\n    int total = m1 + m2 + m3;\n    double percentage = (total / 300.0) * 100.0;\n    printf("Total: %d | Percentage: %.2f%%\\n", total, percentage);\n    return 0;\n}',
       example_explanation:
@@ -360,7 +357,6 @@ export const C_PROGRAMMING_COURSE: CourseDefinition = {
         ],
       },
       pedagogy: {
-        source_reference: 'C Programming PDF — Module I, Lectures 5 & 6 (pp. 25–32) + Student Percentage problem.',
         what_you_will_learn: [
           'Why int/int truncates decimals and how mixed-mode division works',
           'Difference between prefix (++x) and postfix (x++)',
@@ -397,7 +393,7 @@ export const C_PROGRAMMING_COURSE: CourseDefinition = {
         ],
         common_mistakes: [
           { wrong: 'double pct = (total / 300) * 100;', why: 'total / 300 performs integer division -> 0.', fix: 'Use 300.0 instead of 300.' },
-          { wrong: 'if (5.5 % 2 == 0)', why: 'Modulus `%` cannot be applied to floats/doubles in C (PDF Lecture 5).', fix: 'Use `%` only with integers.' },
+          { wrong: 'if (5.5 % 2 == 0)', why: 'Modulus `%` cannot be applied to floats/doubles in C.', fix: 'Use `%` only with integers.' },
         ],
         quick_quiz: [
           {
@@ -405,21 +401,21 @@ export const C_PROGRAMMING_COURSE: CourseDefinition = {
             prompt: 'If `int x = 5; int y = x++;`, what are `y` and `x` afterward?',
             options: ['y=6, x=6', 'y=5, x=6', 'y=5, x=5', 'y=6, x=5'],
             correctIndex: 1,
-            explanation: 'In postfix `x++`, the current value (5) is assigned to `y` first, then `x` increments to 6 (PDF p. 27).',
+            explanation: 'In postfix `x++`, the current value (5) is assigned to `y` first, then `x` increments to 6.',
           },
           {
             id: 'cq-3-2',
             prompt: 'What does integer division `7 / 2` evaluate to in C?',
             options: ['3.5', '3', '4', '0'],
             correctIndex: 1,
-            explanation: 'Dividing two `int` operands truncates the decimal fraction and returns integer `3` (PDF Lecture 5).',
+            explanation: 'Dividing two `int` operands truncates the decimal fraction and returns integer `3`.',
           },
         ],
         challenge_problem: {
           title: 'Shopping Bill with Discount',
           prompt: 'Compute bill for 3 items (`450 + 250 + 300 = 1000`), apply a 10% discount if `bill >= 1000` using ternary `?:`, and print `Final=900.00`.',
           starter_code: '#include <stdio.h>\n\nint main(void) {\n    double bill = 450 + 250 + 300;\n    double final_bill = (bill >= 1000) ? bill * 0.90 : bill;\n    printf("Final=%.2f\\n", final_bill);\n    return 0;\n}\n',
-          expected_hint: 'Ternary syntax from Lecture 5: `condition ? value_if_true : value_if_false`.',
+          expected_hint: 'Ternary syntax: `condition ? value_if_true : value_if_false`.',
         },
         summary_points: [
           'Include a decimal literal like `.0` when dividing integers for percentages.',
@@ -436,7 +432,7 @@ export const C_PROGRAMMING_COURSE: CourseDefinition = {
       concept_summary:
         'Control program branching using `if`, `if-else`, nested conditions, and `else-if` ladders for grading and attendance checks.',
       content_markdown:
-        '### From PDF Lectures 9 & 10\n- **`if` & `if-else`**: Non-zero expressions evaluate as true; `0` is false. Always use `==` for equality (not `=`).\n- **`else-if` Ladder**: Checks conditions from top to bottom and executes only the **first** matching branch, skipping the rest until the final `else` fallback.',
+        '### Core Concepts\n- **`if` & `if-else`**: Non-zero expressions evaluate as true; `0` is false. Always use `==` for equality (not `=`).\n- **`else-if` Ladder**: Checks conditions from top to bottom and executes only the **first** matching branch, skipping the rest until the final `else` fallback.',
       example_code:
         '#include <stdio.h>\n\nint main(void) {\n    int attendance = 78;\n    if (attendance >= 75) {\n        printf("Eligible for Exam\\n");\n    } else {\n        printf("Attendance Shortage\\n");\n    }\n    return 0;\n}',
       example_explanation:
@@ -469,7 +465,6 @@ export const C_PROGRAMMING_COURSE: CourseDefinition = {
         ],
       },
       pedagogy: {
-        source_reference: 'C Programming PDF — Module I, Lectures 9 & 10 (pp. 41–45) + College Attendance Eligibility example.',
         what_you_will_learn: [
           'Bidirectional if-else vs multi-branch else-if ladders',
           'Nested if conditions combined with && and ||',
@@ -494,7 +489,7 @@ export const C_PROGRAMMING_COURSE: CourseDefinition = {
           'Add an `else-if` grade ladder (`>=90` Ex, `>=80` A, `>=70` B, else Pass/Fail).',
         ],
         common_mistakes: [
-          { wrong: 'if (n % 2 = 0)', why: 'Single `=` is assignment, not comparison (note: PDF p.52 shows this common typo!).', fix: 'if (n % 2 == 0)' },
+          { wrong: 'if (n % 2 = 0)', why: 'Single `=` is assignment, not comparison.', fix: 'if (n % 2 == 0)' },
           { wrong: 'if (x > 10); { printf("Hi"); }', why: 'Stray semicolon ends the `if` statement prematurely.', fix: 'Remove semicolon after `if (...)`.' },
         ],
         quick_quiz: [
@@ -503,14 +498,14 @@ export const C_PROGRAMMING_COURSE: CourseDefinition = {
             prompt: 'In an `if ... else if ... else` ladder, if the first `if` is true, what happens to subsequent `else if` blocks?',
             options: ['All are checked', 'Only the last one runs', 'They are skipped', 'Compiler error'],
             correctIndex: 2,
-            explanation: 'PDF Lecture 10 states: once a condition satisfies in the ladder, remaining nested `else if` checks are not executed.',
+            explanation: 'once a condition satisfies in the ladder, remaining nested `else if` checks are not executed.',
           },
           {
             id: 'cq-4-2',
             prompt: 'Why is `if (marks = 100)` a bug compared to `if (marks == 100)`?',
             options: ['== assigns values', '= assigns 100 instead of checking equality', 'C does not support ==', '100 is not valid in if'],
             correctIndex: 1,
-            explanation: 'Single `=` is the assignment operator; equality comparison always uses double `==` (PDF Lecture 9).',
+            explanation: 'Single `=` is the assignment operator; equality comparison always uses double `==`.',
           },
         ],
         challenge_problem: {
@@ -534,7 +529,7 @@ export const C_PROGRAMMING_COURSE: CourseDefinition = {
       concept_summary:
         'Repeat tasks cleanly using entry-controlled `while`/`for` loops, exit-controlled `do-while`, and `break`/`continue` flow controls.',
       content_markdown:
-        '### From PDF Lectures 7 & 8\n- **`while` Loop**: Tests condition *before* entering body. If initially false, runs 0 times.\n- **`do-while` Loop**: Executes body *at least once*, then checks `while(condition);` (notice trailing semicolon!). Great for menu-driven programs.\n- **`for` Loop**: `for(init; condition; update)` packs counter setup, test, and step cleanly on one line.\n- **`break` vs `continue`**: `break` exits the loop immediately; `continue` skips the rest of the current iteration and jumps to the next step.',
+        '### Core Concepts\n- **`while` Loop**: Tests condition *before* entering body. If initially false, runs 0 times.\n- **`do-while` Loop**: Executes body *at least once*, then checks `while(condition);` (notice trailing semicolon!). Great for menu-driven programs.\n- **`for` Loop**: `for(init; condition; update)` packs counter setup, test, and step cleanly on one line.\n- **`break` vs `continue`**: `break` exits the loop immediately; `continue` skips the rest of the current iteration and jumps to the next step.',
       example_code:
         '#include <stdio.h>\n\nint main(void) {\n    int sum = 0;\n    for (int i = 1; i <= 5; i++) {\n        sum = sum + i;\n    }\n    printf("Sum 1..5 = %d\\n", sum);\n    return 0;\n}',
       example_explanation:
@@ -567,7 +562,6 @@ export const C_PROGRAMMING_COURSE: CourseDefinition = {
         ],
       },
       pedagogy: {
-        source_reference: 'C Programming PDF — Module I, Lectures 7 & 8 (pp. 33–40).',
         what_you_will_learn: [
           'Comparing while (0 or more runs) vs do-while (at least 1 run)',
           '3 parts of a for loop header: initialization, condition, update',
@@ -608,14 +602,14 @@ export const C_PROGRAMMING_COURSE: CourseDefinition = {
             prompt: 'Which loop guarantees its body executes at least once even if the condition is initially false?',
             options: ['for loop', 'while loop', 'do-while loop', 'nested if'],
             correctIndex: 2,
-            explanation: 'PDF Lecture 7 explains `do-while` evaluates the condition at the bottom after executing once.',
+            explanation: '`do-while` evaluates the condition at the bottom after executing once.',
           },
           {
             id: 'cq-5-2',
             prompt: 'What is the difference between `break` and `continue` inside a loop?',
             options: ['Both exit the loop', 'break exits the loop immediately; continue skips only the current iteration', 'continue terminates main()', 'There is no difference'],
             correctIndex: 1,
-            explanation: 'PDF Lecture 8 contrasts `break` (exits loop) vs `continue` (jumps directly to the next iteration).',
+            explanation: 'In C, `break` exits the loop immediately, whereas `continue` jumps directly to the next iteration.',
           },
         ],
         challenge_problem: {
@@ -638,7 +632,7 @@ export const C_PROGRAMMING_COURSE: CourseDefinition = {
       concept_summary:
         'Store lists and tables in contiguous arrays and manipulate null-terminated strings (`\\0`) using `<string.h>`.',
       content_markdown:
-        '### From PDF Lectures 11, 12 & 13\n- **1-D Arrays**: Fixed-size contiguous block of identical types indexed `0..n-1`. Cannot assign `b = a;` directly—copy element by element.\n- **2-D Arrays**: Matrices `int mat[rows][cols];` traversed by nested loops.\n- **Strings**: `char name[] = "John";` automatically appends `\'\\0\'` null character at the end. `<string.h>` supplies `strlen()`, `strcmp()`, `strcpy()`, and `strcat()`.',
+        '### Core Concepts\n- **1-D Arrays**: Fixed-size contiguous block of identical types indexed `0..n-1`. Cannot assign `b = a;` directly—copy element by element.\n- **2-D Arrays**: Matrices `int mat[rows][cols];` traversed by nested loops.\n- **Strings**: `char name[] = "John";` automatically appends `\'\\0\'` null character at the end. `<string.h>` supplies `strlen()`, `strcmp()`, `strcpy()`, and `strcat()`.',
       example_code:
         '#include <stdio.h>\n#include <string.h>\n\nint main(void) {\n    int marks[4] = {80, 90, 85, 95};\n    int total = 0;\n    for (int i = 0; i < 4; i++) total += marks[i];\n    char course[] = "ASIST";\n    printf("Total=%d Len=%zu\\n", total, strlen(course));\n    return 0;\n}',
       example_explanation:
@@ -671,7 +665,6 @@ export const C_PROGRAMMING_COURSE: CourseDefinition = {
         ],
       },
       pedagogy: {
-        source_reference: 'C Programming PDF — Module I & II, Lectures 11–13 (pp. 45–63).',
         what_you_will_learn: [
           'Why array indices always start at 0 and end at size - 1',
           'How strings store a trailing `\\0` null terminator',
@@ -687,7 +680,7 @@ export const C_PROGRAMMING_COURSE: CourseDefinition = {
         },
         visual_diagram: {
           kind: 'memory',
-          title: 'Contiguous String Memory ("ASIST\\0") — PDF Lecture 12',
+          title: 'Contiguous String Memory ("ASIST\\0")',
           caption: 'Null terminator marks end of string excluding length',
           cells: [
             { address: '1000', label: 's[0]', value: "'A'", highlight: true },
@@ -717,14 +710,14 @@ export const C_PROGRAMMING_COURSE: CourseDefinition = {
             prompt: 'What value does `strcmp("code", "code")` return when two C strings match?',
             options: ['1', '-1', '0', '4'],
             correctIndex: 2,
-            explanation: 'PDF Lecture 13 notes `strcmp(s1, s2)` returns `0` when strings are identical.',
+            explanation: '`strcmp(s1, s2)` returns `0` when strings are identical.',
           },
           {
             id: 'cq-6-2',
             prompt: 'Which special character marks the end of every string in C?',
             options: ["'\\n'", "'\\0'", "'\\t'", "' '"],
             correctIndex: 1,
-            explanation: 'Strings in C are character arrays terminated by the null character `\\0` (PDF Lecture 12).',
+            explanation: 'Strings in C are character arrays terminated by the null character `\\0`.',
           },
         ],
         challenge_problem: {
@@ -747,7 +740,7 @@ export const C_PROGRAMMING_COURSE: CourseDefinition = {
       concept_summary:
         'Break large monolithic code into modular functions, compare call by value vs pointer call by reference, use `static`/recursion, and trace pointers.',
       content_markdown:
-        '### From PDF Lectures 14–23\n- **Modular Functions**: Declare a **prototype** (`int add(int, int);`), define the function with **formal parameters**, and invoke it with **actual arguments**.\n- **4 Categories**: (1) no args / no return, (2) no args / return, (3) args / no return, (4) args / return.\n- **Call by Value vs Reference**: Call by value copies values (originals stay unchanged). Passing `&x` into `int *p` (call by reference) lets the function modify the caller variable via `*p`!\n- **Storage Classes & Recursion**: `static` retains values across calls; recursive functions call themselves with a base case (e.g., factorial).',
+        '### Core Concepts\n- **Modular Functions**: Declare a **prototype** (`int add(int, int);`), define the function with **formal parameters**, and invoke it with **actual arguments**.\n- **4 Categories**: (1) no args / no return, (2) no args / return, (3) args / no return, (4) args / return.\n- **Call by Value vs Reference**: Call by value copies values (originals stay unchanged). Passing `&x` into `int *p` (call by reference) lets the function modify the caller variable via `*p`!\n- **Storage Classes & Recursion**: `static` retains values across calls; recursive functions call themselves with a base case (e.g., factorial).',
       example_code:
         '#include <stdio.h>\n\nvoid swap(int *a, int *b) {\n    int temp = *a;\n    *a = *b;\n    *b = temp;\n}\n\nint main(void) {\n    int x = 12, y = 32;\n    swap(&x, &y);\n    printf("After swap: x=%d y=%d\\n", x, y);\n    return 0;\n}',
       example_explanation:
@@ -780,7 +773,6 @@ export const C_PROGRAMMING_COURSE: CourseDefinition = {
         ],
       },
       pedagogy: {
-        source_reference: 'C Programming PDF — Module II, Lectures 14–23 (pp. 63–97).',
         what_you_will_learn: [
           'Function prototype, definition, and call',
           'Difference between call by value and pointer-based call by reference',
@@ -791,12 +783,12 @@ export const C_PROGRAMMING_COURSE: CourseDefinition = {
         real_life_example: {
           scenario: 'Menu-Driven Calculator Using Functions',
           story:
-            'Instead of stuffing all calculator math inside `main()`, modular functions (`add`, `sub`, `factorial`) keep code reusable and easy to debug (PDF Lecture 18).',
+            'Instead of stuffing all calculator math inside `main()`, modular functions (`add`, `sub`, `factorial`) keep code reusable and easy to debug.',
           code_connection: 'Passing arguments into clean return-value functions separates calculation from display.',
         },
         visual_diagram: {
           kind: 'memory',
-          title: 'Pointer & Reference Diagram (PDF Lecture 22)',
+          title: 'Pointer & Reference Diagram',
           caption: 'p stores memory address of x; *p dereferences to 32',
           cells: [
             { address: '0x1000', label: 'int x', value: '32', highlight: true },
@@ -826,14 +818,14 @@ export const C_PROGRAMMING_COURSE: CourseDefinition = {
             prompt: 'Which operator retrieves the memory address of a variable `x` in C?',
             options: ['*', '&', '%', '->'],
             correctIndex: 1,
-            explanation: 'PDF Lecture 20 defines `&` as the address operator and `*` as the dereference operator.',
+            explanation: 'In C, `&` is the address-of operator and `*` is the dereference operator.',
           },
           {
             id: 'cq-7-2',
             prompt: 'Which parameter passing mechanism allows a C function to modify the caller’s original variable?',
             options: ['Call by value only', 'Call by reference (passing pointer `&var`)', 'Void return without pointers', 'Preprocessor macro only'],
             correctIndex: 1,
-            explanation: 'PDF Lecture 16: call by reference passes the variable address `&x` into a pointer parameter so swaps/updates persist.',
+            explanation: 'call by reference passes the variable address `&x` into a pointer parameter so swaps/updates persist.',
           },
         ],
         challenge_problem: {
@@ -857,7 +849,7 @@ export const C_PROGRAMMING_COURSE: CourseDefinition = {
       concept_summary:
         'Model heterogenous student records with `struct`, understand memory-sharing `union`, `malloc`/`free`, and `FILE *` concepts.',
       content_markdown:
-        '### From PDF Module III (Lectures 24–31)\n- **Structures (`struct`)**: Group different types (e.g., `roll`, `name`, `marks`) together. Access members with `.` (dot) or `->` via a pointer.\n- **Unions (`union`)**: Look like `struct` syntax, except all members share one overlapping memory location sized to the largest member.\n- **Dynamic Memory & Files**: `malloc(n * sizeof(int))` allocates heap memory at runtime; always check `!= NULL` and release with `free(ptr)`. `FILE *fp = fopen("data.txt", "w");` persists records safely with `fclose(fp)`.',
+        '### Core Concepts\n- **Structures (`struct`)**: Group different types (e.g., `roll`, `name`, `marks`) together. Access members with `.` (dot) or `->` via a pointer.\n- **Unions (`union`)**: Look like `struct` syntax, except all members share one overlapping memory location sized to the largest member.\n- **Dynamic Memory & Files**: `malloc(n * sizeof(int))` allocates heap memory at runtime; always check `!= NULL` and release with `free(ptr)`. `FILE *fp = fopen("data.txt", "w");` persists records safely with `fclose(fp)`.',
       example_code:
         '#include <stdio.h>\n#include <stdlib.h>\n\nstruct Student {\n    int roll;\n    float gpa;\n};\n\nint main(void) {\n    struct Student s1 = {101, 9.1f};\n    printf("Roll=%d GPA=%.1f\\n", s1.roll, s1.gpa);\n    return 0;\n}',
       example_explanation:
@@ -890,7 +882,6 @@ export const C_PROGRAMMING_COURSE: CourseDefinition = {
         ],
       },
       pedagogy: {
-        source_reference: 'C Programming PDF — Module III, Lectures 24–31 (pp. 98–127).',
         what_you_will_learn: [
           'Declaring and accessing struct members vs union memory sharing',
           'Allocating arrays at runtime with malloc() / calloc() and calling free()',
@@ -906,7 +897,7 @@ export const C_PROGRAMMING_COURSE: CourseDefinition = {
         },
         visual_diagram: {
           kind: 'oop',
-          title: 'struct Student vs union Memory Layout (PDF Lecture 26)',
+          title: 'struct Student vs union Memory Layout',
           className: 'struct Student (Separate Memory)',
           attributes: ['int roll (4 bytes)', 'int marks (4 bytes)'],
           methods: ['Access all fields simultaneously with `.` operator'],
@@ -929,7 +920,7 @@ export const C_PROGRAMMING_COURSE: CourseDefinition = {
           'Allocate `int *arr = malloc(3 * sizeof(int));` and remember `free(arr);`.',
         ],
         common_mistakes: [
-          { wrong: 'struct Student { int age = 20; };', why: 'Cannot initialize struct members inside the type definition itself (PDF p.100).', fix: 'Initialize when declaring a struct variable: `struct Student s = {20};`.' },
+          { wrong: 'struct Student { int age = 20; };', why: 'Cannot initialize struct members inside the type definition itself.', fix: 'Initialize when declaring a struct variable: `struct Student s = {20};`.' },
         ],
         quick_quiz: [
           {
@@ -942,14 +933,14 @@ export const C_PROGRAMMING_COURSE: CourseDefinition = {
               'struct uses -> only',
             ],
             correctIndex: 2,
-            explanation: 'PDF Lecture 26: each struct member occupies its own memory, whereas union members share memory.',
+            explanation: 'each struct member occupies its own memory, whereas union members share memory.',
           },
           {
             id: 'cq-8-2',
             prompt: 'Which standard C function releases heap memory previously allocated by `malloc()` or `calloc()`?',
             options: ['delete()', 'free()', 'release()', 'fclose()'],
             correctIndex: 1,
-            explanation: 'PDF Lecture 28: always call `free(ptr)` to return dynamically allocated heap blocks cleanly.',
+            explanation: 'always call `free(ptr)` to return dynamically allocated heap blocks cleanly.',
           },
         ],
         challenge_problem: {

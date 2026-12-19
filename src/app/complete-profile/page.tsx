@@ -6,16 +6,22 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { onAuthStateChanged, signOut, updateProfile } from 'firebase/auth';
 import { AlertCircle, CheckCircle2, Info, Loader2, LogOut, UserCheck } from 'lucide-react';
 import { AcademyLogo } from '@/components/brand/AcademyLogo';
-import { COLLEGE_BRANCHES, STUDY_YEARS } from '@/lib/constants/academy';
+import {
+  ALLOWED_EMAIL_DOMAIN,
+  COLLEGE_BRANCHES,
+  COLLEGE_EMAIL_ERROR,
+  isCollegeEmail,
+  STUDY_YEARS,
+} from '@/lib/constants/academy';
 import { getFirebaseAuth } from '@/lib/firebase/client';
 import { rollNumberSchema } from '@/lib/validation/schemas';
 
 function CompleteProfileForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const nextPath = searchParams.get('next') || '/dashboard';
+  const nextPath = searchParams.get('next') || '/paths';
   const safeNext =
-    nextPath.startsWith('/') && !nextPath.startsWith('//') ? nextPath : '/dashboard';
+    nextPath.startsWith('/') && !nextPath.startsWith('//') ? nextPath : '/paths';
 
   const [fullName, setFullName] = useState('');
   const [rollNumber, setRollNumber] = useState('');
@@ -36,6 +42,13 @@ function CompleteProfileForm() {
     const unsub = onAuthStateChanged(auth, (user) => {
       if (!user) {
         router.replace('/login');
+        return;
+      }
+      if (!isCollegeEmail(user.email || '')) {
+        signOut(auth).catch(() => {});
+        fetch('/api/auth/logout', { method: 'POST' }).catch(() => {});
+        setError(COLLEGE_EMAIL_ERROR);
+        setCheckingAuth(false);
         return;
       }
       setVerifiedEmail(user.email);
@@ -67,6 +80,11 @@ function CompleteProfileForm() {
     if (!user) {
       setError('Your Google session expired. Please sign in again.');
       router.push('/login');
+      return;
+    }
+
+    if (!isCollegeEmail(user.email || '')) {
+      setError(COLLEGE_EMAIL_ERROR);
       return;
     }
 
@@ -161,7 +179,7 @@ function CompleteProfileForm() {
           <div className="mt-3 flex gap-2.5 rounded-lg border border-[#245FA6]/25 bg-[#EAF1FB] p-3 text-xs text-[#245FA6] dark:border-blue-500/25 dark:bg-blue-500/10 dark:text-blue-200">
             <Info className="mt-0.5 h-4 w-4 shrink-0" />
             <span>
-              <strong>Verification Scope:</strong> Personal Google sign-in verifies your email ownership only and does not independently prove college enrollment.
+              <strong>College Email Only:</strong> Only official <strong>@{ALLOWED_EMAIL_DOMAIN}</strong> Google accounts are permitted to complete registration and access the platform.
             </span>
           </div>
 

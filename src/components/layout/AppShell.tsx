@@ -6,6 +6,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import {
   BookOpen,
   Flame,
+  GitBranch,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -30,6 +31,7 @@ const ICON_MAP = {
   Route,
   BookOpen,
   Terminal,
+  GitBranch,
   Trophy,
   User,
 } as const;
@@ -101,7 +103,7 @@ export function AppShell({
             >
               {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
-            <Link href={userSummary ? '/dashboard' : '/'} className="rounded-lg">
+            <Link href={userSummary ? '/paths' : '/'} className="rounded-lg">
               <AcademyLogo size={34} />
             </Link>
           </div>
@@ -195,7 +197,7 @@ export function AppShell({
               const Icon = ICON_MAP[item.icon];
               const active =
                 pathname === item.href ||
-                (item.href !== '/dashboard' && pathname.startsWith(`${item.href}/`));
+                (item.href !== '/paths' && pathname.startsWith(`${item.href}/`));
               return (
                 <Link
                   key={item.href}
@@ -252,7 +254,7 @@ export function AppShell({
                   const Icon = ICON_MAP[item.icon];
                   const active =
                     pathname === item.href ||
-                    (item.href !== '/dashboard' && pathname.startsWith(`${item.href}/`));
+                    (item.href !== '/paths' && pathname.startsWith(`${item.href}/`));
                   return (
                     <Link
                       key={item.href}

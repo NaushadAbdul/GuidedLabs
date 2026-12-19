@@ -2,11 +2,11 @@ import type { CourseDefinition } from '@/types/database';
 
 export const PYTHON_PROGRAMMING_COURSE: CourseDefinition = {
   slug: 'python-programming',
-  title: 'Python Programming (Complete Handbook: Basics to OOP)',
+  title: 'Python Programming',
   subtitle:
     'Learn Python 3 from scratch following Chapters 1–13: variables, strings, collections, loops, functions, file I/O, OOP, inheritance, exceptions & functional tools',
   description:
-    'Complete interactive Python curriculum grounded in The Ultimate Python Handbook (Chapters 1–13), enriched with Amrita Sai College student scenarios, visual IPO & OOP diagrams, line-by-line walkthroughs, flowcharts, quizzes, and live browser Python execution.',
+    'Complete interactive Python curriculum covering fundamentals through Object-Oriented Programming, with Amrita Sai College student scenarios, visual IPO & OOP diagrams, line-by-line walkthroughs, flowcharts, quizzes, and live browser Python execution.',
   category: 'Programming Fundamentals',
   difficulty: 'beginner',
   status: 'published',
@@ -31,7 +31,7 @@ export const PYTHON_PROGRAMMING_COURSE: CourseDefinition = {
   ],
   theory_topics: [
     {
-      title: 'Module 1: Foundations, Data Types, Operators & Strings (Handbook Ch 1–3)',
+      title: 'Module 1: Foundations, Data Types, Operators & Strings',
       summary:
         'Covers what programming is, Python features, modules & pip, REPL, comments, 5 primary data types, arithmetic/logical operators, typecasting, input(), string slicing, and escape sequences.',
       key_points: [
@@ -44,7 +44,7 @@ export const PYTHON_PROGRAMMING_COURSE: CourseDefinition = {
       snippet_language: 'python',
     },
     {
-      title: 'Module 2: Collections, Branching, Loops, Functions & File I/O (Handbook Ch 4–9)',
+      title: 'Module 2: Collections, Branching, Loops, Functions & File I/O',
       summary:
         'Covers mutable lists & immutable tuples (`(1,)`), key-value dicts & unique sets, `if/elif/else`, `while`/`for` with `range()`, `break`/`continue`/`pass`, `def`/recursion, and `with open()` File I/O.',
       key_points: [
@@ -57,7 +57,7 @@ export const PYTHON_PROGRAMMING_COURSE: CourseDefinition = {
       snippet_language: 'python',
     },
     {
-      title: 'Module 3: Object-Oriented & Modern Functional Python (Handbook Ch 10–13)',
+      title: 'Module 3: Object-Oriented & Modern Functional Python',
       summary:
         'Covers OOP blueprints (`class`, objects, `__init__`, `self`, `@staticmethod`), Inheritance (`super()`, Single/Multiple/Multilevel), Encapsulation (`@property`), Polymorphism (`__add__`, `__str__`), Exceptions (`try/except/finally`), Comprehensions, and `lambda`/`map`/`filter`/`reduce`.',
       key_points: [
@@ -74,21 +74,21 @@ export const PYTHON_PROGRAMMING_COURSE: CourseDefinition = {
       slug: 'py-module-1',
       title: 'Module 1: Foundations, Data Types & Strings',
       description:
-        'Handbook Intro & Chapters 1–3: Python environment, modules, comments, variables, data types, operators, typecasting, input(), and string slicing.',
+        'Python environment, modules, comments, variables, data types, operators, typecasting, input(), and string slicing.',
       sort_order: 1,
     },
     {
       slug: 'py-module-2',
       title: 'Module 2: Collections, Loops, Functions & File I/O',
       description:
-        'Handbook Chapters 4–9: Lists, tuples, dictionaries, sets, if/elif/else, while/for loops, functions, recursion, and File I/O.',
+        'Lists, tuples, dictionaries, sets, if/elif/else, while/for loops, functions, recursion, and File I/O.',
       sort_order: 2,
     },
     {
       slug: 'py-module-3',
       title: 'Module 3: OOP & Modern Python Power Tools',
       description:
-        'Handbook Chapters 10–13: Classes, __init__, self, Inheritance, super(), @property Encapsulation, Polymorphism, Exceptions, and map/filter/reduce.',
+        'Classes, __init__, self, Inheritance, super(), @property Encapsulation, Polymorphism, Exceptions, and map/filter/reduce.',
       sort_order: 3,
     },
   ],
@@ -102,14 +102,14 @@ export const PYTHON_PROGRAMMING_COURSE: CourseDefinition = {
       title: 'Python Syntax, Modules, Comments & REPL',
       concept_summary:
         'Write clean first Python programs using comments, built-in vs external modules (`pip`), and formatted console output.',
-      content_markdown: `### Handbook Intro & Chapter 1: Modules, Comments & pip
+      content_markdown: `### Modules, Comments & pip
 - **Programming** tells a computer step-by-step how to process inputs into useful output.
 - **Python** is a simple, readable, cross-platform, open-source high-level language created by Guido van Rossum.
 - A **Module** is a file containing tested Python code written by someone else that you can ` + '`import`' + `:
   - **Built-in Modules** ship inside Python (e.g., ` + '`math`' + `, ` + '`os`' + `, ` + '`random`' + `).
   - **External Modules** are installed via ` + '`pip install <package>`' + ` (e.g., ` + '`flask`' + `, ` + '`numpy`' + `).
 - **Comments**: ` + '`#`' + ` creates a single-line comment; triple quotes ` + '`""" ... """`' + ` document multi-line notes.`,
-      example_code: `# Built-in math module example (Handbook Ch 1)
+      example_code: `# Built-in math module example
 import math
 
 college = "Amrita Sai Institute"
@@ -124,7 +124,6 @@ print("Lab Circle Area:", area)`,
       xp_reward: 50,
       sort_order: 1,
       pedagogy: {
-        source_reference: 'Python Handbook PDF — Intro & Chapter 1 (Modules, Comments & pip, pp. 6–9)',
         what_you_will_learn: [
           'Why Python prioritizes readable English-like syntax and clean indentation',
           'Difference between Built-in Modules (`math`, `os`, `random`) and External `pip` packages (`flask`)',
@@ -252,7 +251,7 @@ print(f"Sqrt(144) = {math.sqrt(144)}")`,
       title: 'Variables, Data Types, Operators & input()',
       concept_summary:
         'Store student marks and text in variables across Python’s 5 primary types, convert `input()` strings with `int()`/`float()`, and compute results with operators.',
-      content_markdown: `### Handbook Chapter 2: Variables, Types & Operators
+      content_markdown: `### Variables, Types & Operators
 - A **Variable** names a container in memory (\`student_name = "Kavya"\`).
 - **Five Primary Data Types**:
   1. ` + '`int`' + ` (whole numbers: ` + '`85`' + `, ` + '`-4`' + `)
@@ -261,7 +260,7 @@ print(f"Sqrt(144) = {math.sqrt(144)}")`,
   4. ` + '`bool`' + ` (` + '`True`' + ` or ` + '`False`' + `)
   5. ` + '`None`' + ` (empty / missing value)
 - **Typecasting & ` + '`input()`' + `**: ` + '`input()`' + ` **always returns a ` + '`str`' + `**, even if the student types ` + '`90`' + `! Convert it using ` + '`int(...)`' + ` or ` + '`float(...)`' + ` before adding numbers.`,
-      example_code: `# Student Marks Calculator (Real-Life Example + Handbook Ch 2)
+      example_code: `# Student Marks Calculator (Real-Life Example)
 student = input("Student Name: ")
 math_marks = int(input("Math Marks: "))
 python_marks = int(input("Python Marks: "))
@@ -278,7 +277,6 @@ print(f"{student} -> Total: {total}, Average: {average:.1f}, Passed: {passed}")`
       xp_reward: 65,
       sort_order: 2,
       pedagogy: {
-        source_reference: 'Python Handbook PDF — Chapter 2 (Variables, Data Types, Operators & input(), pp. 10–12)',
         what_you_will_learn: [
           'How to follow Python identifier rules (letters, digits, underscore; cannot start with a digit)',
           'All 5 core Python types (`int`, `float`, `str`, `bool`, `None`) and inspecting with `type()`',
@@ -417,7 +415,7 @@ print(calculate_report("Ananya", 85, 90, 95))`,
       title: 'Strings, Slicing, Skip Indexing & Escapes',
       concept_summary:
         'Extract roll-number codes and clean student names using indexing, slicing `[start:end:step]`, built-in string methods, and escape sequences.',
-      content_markdown: `### Handbook Chapter 3: Strings
+      content_markdown: `### Strings
 - Strings can use single (` + "`'a'`" + `), double (` + '`"a"`' + `), or triple (` + '`"""a"""`' + `) quotes.
 - **Indexing**: First character is at index ` + '`0`' + `; last character is ` + '`-1`' + `.
 - **String Slicing**: ` + '`text[start:end]`' + ` includes ` + '`start`' + ` and **stops before ` + '`end`' + `**.
@@ -439,7 +437,6 @@ print(notice.capitalize())`,
       xp_reward: 60,
       sort_order: 3,
       pedagogy: {
-        source_reference: 'Python Handbook PDF — Chapter 3 (Strings, Indexing, Slicing & Escapes, pp. 13–16)',
         what_you_will_learn: [
           'How positive (`0..n-1`) and negative (`-1..-n`) character indexing work',
           'How `[start:end]` excludes `end` and how `[start:end:step]` skips characters',
@@ -496,7 +493,7 @@ Dear student,
         quick_quiz: [
           {
             id: 'py3-q1',
-            prompt: 'What does `"amazing"[1:6:2]` evaluate to (exact example from Handbook Ch 3)?',
+            prompt: 'What does `"amazing"[1:6:2]` evaluate to?',
             options: ['"mzn"', '"ai"', '"mzng"', '"maa"'],
             correctIndex: 0,
             explanation: 'Indices `1, 3, 5` of `"amazing"` are `m`, `z`, `n` -> `"mzn"`.',
@@ -583,7 +580,7 @@ print(format_badge("  kiran rao  ", "kiran.rao@gmail.com"))`,
       title: 'Lists, Tuples, Dictionaries & Sets',
       concept_summary:
         'Master Python’s four built-in collection types—ordered mutable Lists, immutable Tuples, key-value Dictionaries, and unique Sets.',
-      content_markdown: `### Handbook Chapters 4 & 5: Collections
+      content_markdown: `### Collections
 1. **Lists (` + '`[...]`' + `)**: Ordered, mutable containers supporting mixed data types.
    - Methods: ` + '`append()`' + `, ` + '`insert(idx, val)`' + `, ` + '`sort()`' + `, ` + '`reverse()`' + `, ` + '`pop(idx)`' + `, ` + '`remove(val)`' + `.
 2. **Tuples (` + '`(...)`' + `)**: Ordered, **immutable** containers!
@@ -594,7 +591,7 @@ print(format_badge("  kiran rao  ", "kiran.rao@gmail.com"))`,
    - Methods: ` + '`items()`' + `, ` + '`keys()`' + `, ` + '`update()`' + `.
 4. **Sets (` + '`{a, b}`' + `)**: Unordered collections of **unique** elements (` + '`empty = set()`' + `).
    - Operations: ` + '`add()`' + `, ` + '`remove()`' + `, ` + '`union()`' + `, ` + '`intersection()`' + `.`,
-      example_code: `# Waffle Shop Menu & Order Cart (Handbook Ch 4-5)
+      example_code: `# Waffle Shop Menu & Order Cart
 menu = {"Classic Waffle": 120, "Choco Overload": 160, "Berry Waffle": 150}
 cart = ["Classic Waffle", "Choco Overload"]
 cart.append("Classic Waffle")
@@ -613,7 +610,6 @@ print(f"Subtotal: Rs {bill_total} | GST tuple: {tax_rates[0]}%")`,
       xp_reward: 75,
       sort_order: 4,
       pedagogy: {
-        source_reference: 'Python Handbook PDF — Chapters 4 & 5 (Lists, Tuples, Dictionaries & Sets, pp. 17–22)',
         what_you_will_learn: [
           'When to choose List (ordered + editable) vs Tuple (ordered + fixed) vs Dict (named lookup) vs Set (unique items)',
           'Why a 1-element tuple MUST include a comma: `(5,)` vs `(5)`',
@@ -751,13 +747,13 @@ print(summarize_order(waffle_menu, ["Classic", "Choco", "Classic"]))`,
       title: 'Conditionals (if/elif/else) & Loops (for/while)',
       concept_summary:
         'Build multi-branch decisions with `if/elif/else`, automate repetitive calculations using `for`, `range()`, and `while`, and control iteration with `break`, `continue`, and `pass`.',
-      content_markdown: `### Handbook Chapters 6 & 7: Decision & Repetition
+      content_markdown: `### Decision & Repetition
 - **Conditional Ladder**: Python evaluates \`if\`, any number of \`elif\` clauses, and optional \`else\` in order, running only the **first matching branch**.
 - **\`while\` Loop**: Repeats while a condition remains \`True\` (always update loop variables so it terminates!).
 - **\`for\` Loop + \`range(start, stop, step)\`**: Iterates directly over items (\`for item in list:\`) or integer ranges (\`stop\` is excluded).
 - **\`for ... else\`**: The \`else\` block runs when the loop finishes naturally **without hitting \`break\`**.
 - **Control Statements**: \`break\` exits the loop immediately, \`continue\` skips to the next iteration, and \`pass\` is an empty placeholder statement.`,
-      example_code: `# Attendance & Marks Scanner (Handbook Ch 6 & 7)
+      example_code: `# Attendance & Marks Scanner
 attendance = [82, 68, 91, 74, 88]
 eligible_count = 0
 
@@ -776,7 +772,6 @@ print("Total Eligible:", eligible_count)`,
       xp_reward: 75,
       sort_order: 5,
       pedagogy: {
-        source_reference: 'Python Handbook PDF — Chapters 6 & 7 (Conditionals & Loops, pp. 23–29)',
         what_you_will_learn: [
           'Multi-way decision logic with `if / elif / else` and `and` / `or` / `not`',
           'Difference between `while` loops (condition-driven) and `for` loops (sequence/range-driven)',
@@ -851,7 +846,7 @@ Total Eligible: 3`,
           },
         ],
         challenge_problem: {
-          title: 'Star Triangle Pattern (Handbook Ch 7 Practice)',
+          title: 'Star Triangle Pattern',
           prompt: 'Print a 3-row right star triangle (`*`, `**`, `***`) using `for i in range(1, 4):`.',
           starter_code: `for i in range(1, 4):
     print("*" * i)`,
@@ -922,13 +917,13 @@ print(analyze_marks([35, 80, 40, 22, 60]))`,
       title: 'Functions, Default Arguments & Recursion',
       concept_summary:
         'Package logic into reusable functions with `def`, pass positional/default arguments, return values, and understand recursion with base cases.',
-      content_markdown: `### Handbook Chapter 8: Functions & Recursions
+      content_markdown: `### Functions & Recursions
 - A **Function** is a named reusable group of statements (\`def greet(name="Student"):\`).
 - **Two Types**: Built-in (\`len()\`, \`print()\`, \`range()\`) and User-defined (\`def calc_gst(...)\`).
 - **Parameters vs Return**: Inputs enter via parameters; results leave via \`return\`. Without \`return\`, a function gives \`None\`.
 - **Default Parameters**: Provide fallback values (e.g., \`def discount(price, rate=0.10):\`).
 - **Recursion**: A function calling itself with a smaller input until reaching a **Base Condition** (like \`factorial(0) == 1\`).`,
-      example_code: `# Student Fee Discount & Recursive Factorial (Handbook Ch 8)
+      example_code: `# Student Fee Discount & Recursive Factorial
 def calculate_fee(base_fee, scholarship_pct=10):
     saved = base_fee * (scholarship_pct / 100)
     return base_fee - saved
@@ -947,7 +942,6 @@ print("5! (Recursive):", factorial(5))`,
       xp_reward: 80,
       sort_order: 6,
       pedagogy: {
-        source_reference: 'Python Handbook PDF — Chapter 8 (Functions & Recursions, pp. 30–33)',
         what_you_will_learn: [
           'How `def` separates function definition from function invocation',
           'Why `return` is essential for passing results back to callers (`None` otherwise)',
@@ -1017,7 +1011,7 @@ print("5! (Recursive):", factorial(5))`,
           },
         ],
         challenge_problem: {
-          title: 'Recursive Sum of First N Natural Numbers (Handbook Ch 8 Q4)',
+          title: 'Recursive Sum of First N Natural Numbers',
           prompt: 'Write `sum_natural(n)` using recursion (`sum_natural(5) == 15`).',
           starter_code: `def sum_natural(n):
     if n <= 0:
@@ -1103,7 +1097,7 @@ print(recursive_sum(6))`,
       title: 'File I/O, Modes & with Context Manager',
       concept_summary:
         'Persist student logs beyond volatile RAM using `open()`, modes (`r`, `w`, `a`), `read()`, `readline()`, `write()`, and the safe `with open(...)` context manager.',
-      content_markdown: `### Handbook Chapter 9: File I/O
+      content_markdown: `### File I/O
 - **RAM is volatile**: variables vanish when your program stops. **Files** save data permanently on disk.
 - **File Modes**:
   - ` + "`'r'`" + ` — Read existing file (default).
@@ -1133,7 +1127,6 @@ print("Last line:", lines[-1])`,
       xp_reward: 75,
       sort_order: 7,
       pedagogy: {
-        source_reference: 'Python Handbook PDF — Chapter 9 (File I/O & Modes, pp. 35–37)',
         what_you_will_learn: [
           'Why RAM is volatile and persistent files are needed across runs',
           'Exact difference between `"r"`, `"w"` (overwrite!), `"a"` (append), and `"+"`',
@@ -1196,7 +1189,7 @@ Last line: Meera,DS,95`,
           },
         ],
         challenge_problem: {
-          title: 'Word Finder in File (Handbook Ch 9 Q1)',
+          title: 'Word Finder in File',
           prompt: 'Write a line to `/tmp/poem.txt`, read it back, and print `True` if `"twinkle"` appears (case-insensitive).',
           starter_code: `with open("/tmp/poem.txt", "w") as f:
     f.write("Twinkle twinkle little star")
@@ -1281,14 +1274,14 @@ print(save_and_count_top("/tmp/scores_lab.txt", sample))`,
       title: 'OOP: Classes, Objects, __init__() & self',
       concept_summary:
         'Model real entities using Classes as blueprints and Objects as instances, initialize state in `__init__()`, understand `self` and Class vs Instance lookup, and write `@staticmethod` helpers.',
-      content_markdown: `### Handbook Chapter 10: Object-Oriented Programming
+      content_markdown: `### Object-Oriented Programming
 - **Class = Blueprint (Blank Student Form)**; **Object = Instantiation (Filled-in Form)**—memory is allocated only when you instantiate an object!
 - **DRY Principle**: Classes group attributes (data) and methods (actions) together so code isn't duplicated.
 - **Class vs Instance Attributes**: If \`student1.branch = "AIML"\` exists on the object AND \`Student.branch = "CSE"\` exists on the class, Python checks the **instance first**!
 - **\`self\` Parameter**: Automatically refers to the specific object calling a method (\`s1.details()\` passes \`s1\` as \`self\`).
 - **\`__init__(self, ...)\` Constructor**: Runs automatically the instant you create an object (\`Student("Diya", 101)\`).
 - **\`@staticmethod\`**: Decorator for utility methods that do NOT need \`self\`.`,
-      example_code: `# Employee & Bank Account OOP Blueprint (Handbook Ch 10)
+      example_code: `# Employee & Bank Account OOP Blueprint
 class Employee:
     company = "ASIST Tech"   # Class attribute (shared default)
 
@@ -1317,7 +1310,6 @@ print(Employee.policy())`,
       xp_reward: 90,
       sort_order: 8,
       pedagogy: {
-        source_reference: 'Python Handbook PDF — Chapter 10 (OOP, Classes, self & __init__, pp. 38–41)',
         what_you_will_learn: [
           'Why Class -> Object follows the Blank Form -> Filled Application analogy (Noun/Adjective/Verb modeling)',
           'How Python looks up instance attributes BEFORE falling back to class attributes',
@@ -1497,13 +1489,13 @@ print(acc.summary())`,
       title: 'Inheritance, Encapsulation (@property) & Polymorphism',
       concept_summary:
         'Extend base classes using Inheritance and `super()`, protect invariants with `@property` getters/setters (Encapsulation), and overload operators with dunder methods (Polymorphism).',
-      content_markdown: `### Handbook Chapter 11: Inheritance & OOP Pillars
+      content_markdown: `### Inheritance & OOP Pillars
 - **Inheritance**: A Child/Derived class inherits attributes and methods from a Parent/Base class (\`class Manager(Employee):\`).
   - Forms covered in PDF: **Single**, **Multiple** (\`class C(A, B):\`), and **Multilevel** (\`GrandParent -> Parent -> Child\`).
 - **\`super().__init__(...)\`**: Calls the parent constructor cleanly instead of repeating assignment code.
 - **Encapsulation (\`@property\` + \`@attr.setter\`)**: Validates updates (like rejecting negative salary/marks) while still letting callers write \`emp.salary = 60000\`.
 - **Polymorphism / Operator Overloading**: Implementing dunder methods (\`__add__\`, \`__sub__\`, \`__mul__\`, \`__str__\`, \`__len__\`) teaches built-in operators like \`+\` and \`print()\` how to work with your objects!`,
-      example_code: `# Inheritance + @property Encapsulation + __add__ Polymorphism (Handbook Ch 11)
+      example_code: `# Inheritance + @property Encapsulation + __add__ Polymorphism
 class Person:
     def __init__(self, name):
         self.name = name
@@ -1537,7 +1529,6 @@ print("Team:", team.name, "Combined Credits:", team.credits)`,
       xp_reward: 95,
       sort_order: 9,
       pedagogy: {
-        source_reference: 'Python Handbook PDF — Chapter 11 (Inheritance, super(), @property & Operator Overloading, pp. 42–46)',
         what_you_will_learn: [
           'How Single, Multiple, and Multilevel inheritance share logic cleanly',
           'How `super()` invokes parent constructors and methods',
@@ -1608,7 +1599,7 @@ print("Team:", team.name, "Combined Credits:", team.credits)`,
           },
         ],
         challenge_problem: {
-          title: '2D Vector Addition & __str__ (Handbook Ch 11)',
+          title: '2D Vector Addition & __str__',
           prompt: 'Write `Vector(x, y)` overloading `__add__` and `__str__` so `print(Vector(2, 3) + Vector(4, 1))` outputs `(6, 4)`.',
           starter_code: `class Vector:
     def __init__(self, x, y):
@@ -1719,7 +1710,7 @@ print(d1 + d2)`,
       title: 'Exceptions, List Comprehensions & Functional Tools',
       concept_summary:
         'Handle errors safely with `try/except/else/finally`, modernize syntax with type hints, `enumerate()`, and list comprehensions, and transform lists using `lambda`, `map`, `filter`, and `reduce`.',
-      content_markdown: `### Handbook Chapters 12 & 13: Advanced & Functional Python
+      content_markdown: `### Advanced & Functional Python
 - **Exception Handling (\`try / except / else / finally\`)**:
   - \`try:\` attempts risky code; \`except ValueError:\` catches specific crashes; \`else:\` runs only if NO error happened; \`finally:\` ALWAYS runs for cleanup.
 - **Modern Python Ch 12 Features**:
@@ -1755,7 +1746,6 @@ print("Honors Sum:", total)`,
       xp_reward: 100,
       sort_order: 10,
       pedagogy: {
-        source_reference: 'Python Handbook PDF — Chapters 12 & 13 (Exceptions, Comprehensions, lambda/map/filter/reduce, pp. 48–56)',
         what_you_will_learn: [
           'Graceful error recovery with `try / except / else / finally` and `raise`',
           'Cleaner loops with `enumerate()`, type hints, `|` dict merge, and list comprehensions',
@@ -1789,7 +1779,7 @@ print("Honors Sum:", total)`,
 Boosted: [90, 96, 74]
 Honors Sum: 186`,
         suggested_modifications: [
-          'Use `"-".join(str(x) for x in honors)` (Handbook Ch 13 `.join()`).',
+          'Use `"-".join(str(x) for x in honors)``).',
           'Wrap division inside `try / except ZeroDivisionError:`.',
         ],
         common_mistakes: [
@@ -1821,7 +1811,7 @@ Honors Sum: 186`,
           },
         ],
         challenge_problem: {
-          title: 'Multiplication Table Comprehension (Handbook Ch 12 Q3)',
+          title: 'Multiplication Table Comprehension',
           prompt: 'Generate `[5, 10, 15, ..., 50]` for `n = 5` using a single list comprehension.',
           starter_code: `n = 5
 table = [n * i for i in range(1, 11)]

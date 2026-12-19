@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { cache } from 'react';
 import { cert, getApps, initializeApp, applicationDefault, type App } from 'firebase-admin/app';
 import { getAuth, type Auth } from 'firebase-admin/auth';
 import { getFirestore, type Firestore } from 'firebase-admin/firestore';
@@ -63,15 +64,29 @@ export interface VerifiedFirebaseUser {
   displayName?: string;
 }
 
-export async function getAuthenticatedUser(request?: Request): Promise<VerifiedFirebaseUser | null> {
+async function resolveAuthenticatedUser(request?: Request): Promise<VerifiedFirebaseUser | null> {
+  const cookieStore = await cookies();
+  const sessionCookie = cookieStore.get(SESSION_COOKIE_NAME)?.value;
+
+  let authHeader = request?.headers.get('authorization') ?? null;
+  if (!authHeader && !sessionCookie) {
+    try {
+      authHeader = (await headers()).get('authorization');
+    } catch {
+      authHeader = null;
+    }
+  }
+
+  if (!sessionCookie && !authHeader?.startsWith('Bearer ')) {
+    return null;
+  }
+
   const adminAuth = getAdminAuth();
   if (!adminAuth) return null;
 
-  const cookieStore = await cookies();
-  const sessionCookie = cookieStore.get(SESSION_COOKIE_NAME)?.value;
   if (sessionCookie) {
     try {
-      const decoded = await adminAuth.verifySessionCookie(sessionCookie, true);
+      const decoded = await adminAuth.verifySessionCookie(sessionCookie, false);
       return {
         uid: decoded.uid,
         email: decoded.email ?? '',
@@ -83,7 +98,6 @@ export async function getAuthenticatedUser(request?: Request): Promise<VerifiedF
     }
   }
 
-  let authHeader = request?.headers.get('authorization') ?? null;
   if (!authHeader) {
     try {
       authHeader = (await headers()).get('authorization');
@@ -110,4 +124,13 @@ export async function getAuthenticatedUser(request?: Request): Promise<VerifiedF
   }
 
   return null;
+}
+
+const getCachedAuthenticatedUser = cache(async () => resolveAuthenticatedUser());
+
+export async function getAuthenticatedUser(request?: Request): Promise<VerifiedFirebaseUser | null> {
+  if (!request) {
+    return getCachedAuthenticatedUser();
+  }
+  return resolveAuthenticatedUser(request);
 }

@@ -94,7 +94,7 @@ function VerifyEmailInner() {
               signing in to access your courses and assessments.
             </>
           ) : (
-            'Before accessing courses, diagnostic assessments, and XP tracking, please verify your personal email address.'
+            'Before accessing courses, diagnostic assessments, and XP tracking, please verify your Amrita Sai college email address (@amritasai.org.in).'
           )}
         </p>
 

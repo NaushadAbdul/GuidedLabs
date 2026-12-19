@@ -33,6 +33,7 @@ export function CodeEditor({
   highlightedLine,
   height = '340px',
   label = 'Source code editor',
+  frameless = false,
 }: {
   language: SupportedLanguage;
   value: string;
@@ -41,6 +42,7 @@ export function CodeEditor({
   highlightedLine?: number | null;
   height?: string;
   label?: string;
+  frameless?: boolean;
 }) {
   const [plainMode, setPlainMode] = useState(false);
   const isFullHeight = height === '100%';
@@ -79,9 +81,9 @@ export function CodeEditor({
 
   return (
     <div
-      className={`flex flex-col overflow-hidden rounded-lg border border-border-subtle bg-[#131C18] ${
-        isFullHeight ? 'h-full' : ''
-      }`}
+      className={`flex flex-col overflow-hidden bg-[#131C18] ${
+        frameless ? '' : 'rounded-lg border border-border-subtle'
+      } ${isFullHeight ? 'h-full' : ''}`}
     >
       <div className="flex shrink-0 items-center justify-between border-b border-white/10 bg-[#0D2E21] px-3 py-1.5 text-[11px] text-[#EAF2EC]">
         <div className="flex items-center gap-2">

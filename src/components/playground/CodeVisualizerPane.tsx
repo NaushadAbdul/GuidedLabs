@@ -294,15 +294,12 @@ export function CodeVisualizerPane({
 
   return (
     <div className="flex h-full flex-col gap-3 overflow-y-auto pr-1">
-      {/* Compact Header + Step Player */}
-      <div className="rounded-xl border border-white/10 bg-[#0F1714] p-3 text-[#E2E8F0]">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-[#4ADE80]">
-              Flowchart Explainer
-            </span>
-            <p className="text-[11px] text-[#94A3B8]">{model.summary}</p>
-          </div>
+      {/* 1. Flowchart Card (with Walkthrough controls directly inside) */}
+      <div className="rounded-xl border border-white/10 bg-[#0F1714] p-3.5 text-[#E2E8F0]">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-2.5">
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-[#4ADE80]">
+            Flowchart
+          </span>
           <div className="flex items-center gap-1">
             <button
               type="button"
@@ -352,6 +349,90 @@ export function CodeVisualizerPane({
           </div>
         </div>
 
+        {/* Flowchart Legend */}
+        <div className="mt-2.5 flex flex-wrap items-center justify-center gap-3 rounded-lg border border-white/10 bg-[#131C18] px-3 py-1.5 text-[10px] text-[#94A3B8]">
+          <span className="inline-flex items-center gap-1">
+            <span className="h-2.5 w-4 rounded-full border border-emerald-400/70" /> Start/End
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <span className="h-2.5 w-3.5 rounded-sm border border-cyan-400" /> Process/Var
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <span className="h-2.5 w-2.5 rotate-45 border border-violet-400" /> Decision
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <span className="h-2.5 w-3.5 border border-amber-400" /> Loop ↺
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <span className="h-2.5 w-3.5 -skew-x-12 border border-emerald-400" /> Output
+          </span>
+        </div>
+
+        {/* True SVG Flowchart Canvas */}
+        <div className="mt-3">
+          {model.steps.length === 0 ? (
+            <p className="py-10 text-center text-xs text-[#94A3B8]">
+              Type any code in the terminal on the left to generate its live flowchart.
+            </p>
+          ) : (
+            <div className="flex flex-col items-center">
+              {/* START Oval */}
+              <div className="rounded-full border-2 border-emerald-400/80 bg-emerald-500/15 px-6 py-1.5 font-mono text-[11px] font-bold tracking-wider text-emerald-300">
+                START
+              </div>
+              <FlowArrow />
+
+              {model.steps.map((step, idx) => {
+                const nextStep = model.steps[idx + 1];
+                const arrowLabel = step.kind === 'condition' ? 'True ↓' : undefined;
+
+                return (
+                  <React.Fragment key={step.id}>
+                    <FlowchartShape
+                      step={step}
+                      isActive={idx === activeIdx}
+                      onClick={() => {
+                        setAutoPlay(false);
+                        setActiveIdx(idx);
+                      }}
+                    />
+
+                    {/* Loop-back indicator after last node of a loop */}
+                    {step.inLoop && (!nextStep || !nextStep.inLoop) && (
+                      <div className="my-1 flex items-center gap-1.5 rounded-full border border-amber-500/40 bg-amber-500/10 px-3 py-0.5 font-mono text-[10px] text-amber-300">
+                        <span>↺ Repeat loop until items finish</span>
+                      </div>
+                    )}
+
+                    {idx < model.steps.length - 1 && <FlowArrow label={arrowLabel} />}
+                  </React.Fragment>
+                );
+              })}
+
+              <FlowArrow />
+              {/* END Oval */}
+              <div className="rounded-full border-2 border-rose-400/75 bg-rose-500/15 px-6 py-1.5 font-mono text-[11px] font-bold tracking-wider text-rose-300">
+                END
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* 2. Flowchart Explainer (Below the Flowchart) */}
+      <div className="rounded-xl border border-white/10 bg-[#0F1714] p-3 text-[#E2E8F0]">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-[#4ADE80]">
+            Flowchart Explainer
+          </span>
+          {model.steps.length > 0 && (
+            <span className="font-mono text-[10px] text-[#94A3B8]">
+              {activeIdx + 1} / {model.steps.length}
+            </span>
+          )}
+        </div>
+        <p className="mt-1 text-[11px] text-[#94A3B8]">{model.summary}</p>
+
         {/* Pinned Plain-English Explanation for Selected Node */}
         {activeStep && (
           <div className="mt-2.5 rounded-lg border border-[#4ADE80]/30 bg-[#123B2A]/40 px-3 py-2 text-xs">
@@ -364,75 +445,6 @@ export function CodeVisualizerPane({
               </span>
             </div>
             <p className="mt-1 leading-relaxed text-[#E2E8F0]">{activeStep.explanation}</p>
-          </div>
-        )}
-      </div>
-
-      {/* Flowchart Legend */}
-      <div className="flex flex-wrap items-center justify-center gap-3 rounded-lg border border-white/10 bg-[#0F1714] px-3 py-1.5 text-[10px] text-[#94A3B8]">
-        <span className="inline-flex items-center gap-1">
-          <span className="h-2.5 w-4 rounded-full border border-emerald-400/70" /> Start/End
-        </span>
-        <span className="inline-flex items-center gap-1">
-          <span className="h-2.5 w-3.5 rounded-sm border border-cyan-400" /> Process/Var
-        </span>
-        <span className="inline-flex items-center gap-1">
-          <span className="h-2.5 w-2.5 rotate-45 border border-violet-400" /> Decision
-        </span>
-        <span className="inline-flex items-center gap-1">
-          <span className="h-2.5 w-3.5 border border-amber-400" /> Loop ↺
-        </span>
-        <span className="inline-flex items-center gap-1">
-          <span className="h-2.5 w-3.5 -skew-x-12 border border-emerald-400" /> Output
-        </span>
-      </div>
-
-      {/* True SVG Flowchart Canvas */}
-      <div className="rounded-xl border border-white/10 bg-[#0F1714] p-4">
-        {model.steps.length === 0 ? (
-          <p className="py-10 text-center text-xs text-[#94A3B8]">
-            Type any code in the terminal on the left to generate its live flowchart.
-          </p>
-        ) : (
-          <div className="flex flex-col items-center">
-            {/* START Oval */}
-            <div className="rounded-full border-2 border-emerald-400/80 bg-emerald-500/15 px-6 py-1.5 font-mono text-[11px] font-bold tracking-wider text-emerald-300">
-              START
-            </div>
-            <FlowArrow />
-
-            {model.steps.map((step, idx) => {
-              const nextStep = model.steps[idx + 1];
-              const arrowLabel = step.kind === 'condition' ? 'True ↓' : undefined;
-
-              return (
-                <React.Fragment key={step.id}>
-                  <FlowchartShape
-                    step={step}
-                    isActive={idx === activeIdx}
-                    onClick={() => {
-                      setAutoPlay(false);
-                      setActiveIdx(idx);
-                    }}
-                  />
-
-                  {/* Loop-back indicator after last node of a loop */}
-                  {step.inLoop && (!nextStep || !nextStep.inLoop) && (
-                    <div className="my-1 flex items-center gap-1.5 rounded-full border border-amber-500/40 bg-amber-500/10 px-3 py-0.5 font-mono text-[10px] text-amber-300">
-                      <span>↺ Repeat loop until items finish</span>
-                    </div>
-                  )}
-
-                  {idx < model.steps.length - 1 && <FlowArrow label={arrowLabel} />}
-                </React.Fragment>
-              );
-            })}
-
-            <FlowArrow />
-            {/* END Oval */}
-            <div className="rounded-full border-2 border-rose-400/75 bg-rose-500/15 px-6 py-1.5 font-mono text-[11px] font-bold tracking-wider text-rose-300">
-              END
-            </div>
           </div>
         )}
       </div>

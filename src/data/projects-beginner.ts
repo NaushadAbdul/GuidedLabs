@@ -274,7 +274,7 @@ print_bill({"Classic Waffle": 2, "Choco Overload": 2, "Cold Coffee": 1})`,
     xp_reward: 170,
     language: 'python',
     problem_statement:
-      'Using Python OOP (Handbook Chapters 10–11), build a `BankAccount` class encapsulating account balance safely, validating positive deposits, blocking withdrawals above balance, and recording a chronological mini-statement list.',
+      'Using Python OOP, build a `BankAccount` class encapsulating account balance safely, validating positive deposits, blocking withdrawals above balance, and recording a chronological mini-statement list.',
     requirements: [
       'Initialize holder name, account number, initial balance, and empty history list in `__init__`.',
       'Guard `_balance` using `@property` so direct invalid negative overrides are rejected.',
@@ -370,7 +370,7 @@ acc.statement()`,
     xp_reward: 180,
     language: 'python',
     problem_statement:
-      'Grounded directly in Handbook Chapters 10–11, build an HR directory managing full-time Employees and Team Managers inheriting base details via `super()`, computing gross pay with bonus percentages, and printing a formatted department payroll summary.',
+      'Build an HR directory managing full-time Employees and Team Managers inheriting base details via `super()`, computing gross pay with bonus percentages, and printing a formatted department payroll summary.',
     requirements: [
       'Create base `Employee(emp_id, name, base_salary)` with shared class attribute `organization`.',
       'Create `Manager(Employee)` adding `team_size` and `bonus_pct` via `super().__init__`.',

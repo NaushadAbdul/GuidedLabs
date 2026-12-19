@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { COLLEGE_EMAIL_ERROR, isCollegeEmail } from '@/lib/constants/academy';
 import { getAdminAuth, getAdminDb, SESSION_COOKIE_NAME } from '@/lib/firebase/admin';
 
 const FIVE_DAYS_MS = 5 * 24 * 60 * 60 * 1000;
@@ -22,6 +23,12 @@ export async function POST(request: Request) {
 
   try {
     const decoded = await adminAuth.verifyIdToken(body.idToken, true);
+    if (!isCollegeEmail(decoded.email || '')) {
+      return NextResponse.json(
+        { error: COLLEGE_EMAIL_ERROR, invalidDomain: true },
+        { status: 403 }
+      );
+    }
     if (!decoded.email_verified) {
       return NextResponse.json(
         { error: 'Please verify your email address before signing in.', requiresVerification: true },

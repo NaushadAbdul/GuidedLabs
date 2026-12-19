@@ -8,6 +8,7 @@ import {
   Clock,
   FolderGit2,
   Layers,
+  Lock,
   Play,
   ShieldCheck,
 } from 'lucide-react';
@@ -15,6 +16,11 @@ import { AcademyPageFrame } from '@/components/layout/AcademyPageFrame';
 import { CourseArtwork } from '@/components/courses/CourseArtwork';
 import { getCourseBySlug } from '@/data/courses';
 import { getProjectBySlug } from '@/data/projects';
+import {
+  computeCourseExamProgress,
+  GRAND_TEST_ID,
+  PASSING_SCORE_PERCENT,
+} from '@/lib/exams/engine';
 import { getAdminDb, getAuthenticatedUser } from '@/lib/firebase/admin';
 
 export const dynamic = 'force-dynamic';
@@ -29,12 +35,14 @@ export default async function CourseDetailPage({
   if (!course) notFound();
 
   const completedSlugs = new Set<string>();
+  const moduleExamRecords = new Map<string, { passed: boolean; bestScore: number }>();
+  let grandTestRecord: { passed: boolean; bestScore: number } | null = null;
   let certificateCode: string | null = null;
 
   const user = await getAuthenticatedUser();
   const db = getAdminDb();
   if (user && db) {
-    const [progSnap, certSnap] = await Promise.all([
+    const [progSnap, certSnap, modExamSnap, grandExamSnap] = await Promise.all([
       db
         .collection('lesson_progress')
         .doc(user.uid)
@@ -48,19 +56,53 @@ export default async function CourseDetailPage({
         .where('course_slug', '==', course.slug)
         .limit(1)
         .get(),
+      db
+        .collection('module_exams')
+        .doc(user.uid)
+        .collection('exams')
+        .where('course_slug', '==', course.slug)
+        .get(),
+      db.collection('course_exams').doc(user.uid).collection('exams').doc(course.slug).get(),
     ]);
 
     for (const d of progSnap.docs) completedSlugs.add(d.data().lesson_slug);
     if (!certSnap.empty) {
       certificateCode = certSnap.docs[0].data().certificate_code;
     }
+    for (const d of modExamSnap.docs) {
+      const data = d.data();
+      if (typeof data?.module_slug === 'string') {
+        moduleExamRecords.set(data.module_slug, {
+          passed: Boolean(data.passed),
+          bestScore: Number(data.best_score ?? data.score_percent ?? 0),
+        });
+      }
+    }
+    if (grandExamSnap.exists) {
+      const g = grandExamSnap.data()!;
+      grandTestRecord = {
+        passed: Boolean(g.passed),
+        bestScore: Number(g.best_score ?? g.score_percent ?? 0),
+      };
+    }
   }
+
+  const examProgress = computeCourseExamProgress({
+    course,
+    completedLessonSlugs: completedSlugs,
+    moduleExamRecords,
+    grandTestRecord,
+  });
+  const moduleStateMap = new Map(examProgress.modules.map((m) => [m.moduleSlug, m]));
 
   const sortedLessons = [...course.lessons].sort((a, b) => a.sort_order - b.sort_order);
   const totalLessons = sortedLessons.length;
   const doneCount = sortedLessons.filter((l) => completedSlugs.has(l.slug)).length;
   const progressPct = totalLessons > 0 ? Math.round((doneCount / totalLessons) * 100) : 0;
-  const nextLesson = sortedLessons.find((l) => !completedSlugs.has(l.slug)) ?? sortedLessons[0];
+  const nextLesson =
+    sortedLessons.find(
+      (l) => !completedSlugs.has(l.slug) && moduleStateMap.get(l.module_slug)?.lessonsUnlocked
+    ) ?? sortedLessons[0];
   const includedProjects = (course.included_projects ?? [])
     .map((ps) => getProjectBySlug(ps))
     .filter((p): p is NonNullable<typeof p> => Boolean(p));
@@ -232,19 +274,71 @@ export default async function CourseDetailPage({
             </h2>
           </div>
 
-          {course.modules.map((mod) => {
+          {course.modules.map((mod, modIdx) => {
             const modLessons = sortedLessons.filter((l) => l.module_slug === mod.slug);
+            const modState = moduleStateMap.get(mod.slug);
+            const lessonsUnlocked = modState?.lessonsUnlocked ?? modIdx === 0;
+            const examUnlocked = Boolean(modState?.examUnlocked);
+            const examPassed = Boolean(modState?.examPassed);
+            const examBestScore = modState?.examBestScore ?? null;
+            const examQuestionCount = modState?.examQuestionCount ?? 0;
+
             return (
               <div
                 key={mod.slug}
-                className="rounded-xl border border-border-subtle bg-bg-secondary p-5"
+                className={`rounded-xl border bg-bg-secondary p-5 ${
+                  lessonsUnlocked ? 'border-border-subtle' : 'border-border-subtle opacity-80'
+                }`}
               >
-                <h3 className="font-display text-lg font-semibold text-text-primary">{mod.title}</h3>
-                <p className="mt-1 text-xs text-text-muted">{mod.description}</p>
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div>
+                    <h3 className="font-display text-lg font-semibold text-text-primary">
+                      {mod.title}
+                    </h3>
+                    <p className="mt-1 text-xs text-text-muted">{mod.description}</p>
+                  </div>
+                  {!lessonsUnlocked ? (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-bg-elevated px-2.5 py-1 text-[11px] font-semibold text-text-muted">
+                      <Lock className="h-3 w-3" /> Pass previous module exam
+                    </span>
+                  ) : examPassed ? (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[#EAF2EC] px-2.5 py-1 text-[11px] font-semibold text-[#123B2A] dark:bg-emerald-500/20 dark:text-[#4ADE80]">
+                      <CheckCircle2 className="h-3 w-3" /> Module Exam Passed ({examBestScore}%)
+                    </span>
+                  ) : (
+                    <span className="font-mono text-[11px] text-text-muted">
+                      {modState?.completedLessons ?? 0}/{modState?.totalLessons ?? modLessons.length} done
+                    </span>
+                  )}
+                </div>
 
                 <div className="mt-4 space-y-2.5">
                   {modLessons.map((lesson) => {
                     const done = completedSlugs.has(lesson.slug);
+                    if (!lessonsUnlocked) {
+                      return (
+                        <div
+                          key={lesson.slug}
+                          className="flex items-center justify-between gap-4 rounded-lg border border-border-subtle bg-bg-primary/60 p-4"
+                        >
+                          <div className="flex items-start gap-3">
+                            <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-bg-elevated text-text-muted">
+                              <Lock className="h-3.5 w-3.5" />
+                            </div>
+                            <div>
+                              <p className="text-sm font-semibold text-text-muted">
+                                {lesson.title}
+                              </p>
+                              <p className="mt-0.5 text-xs text-text-muted">
+                                Locked — pass {modState?.previousModuleTitle ?? 'previous module'} exam ({PASSING_SCORE_PERCENT}%) to unlock.
+                              </p>
+                            </div>
+                          </div>
+                          <span className="font-mono text-xs text-text-muted">Locked</span>
+                        </div>
+                      );
+                    }
+
                     return (
                       <Link
                         key={lesson.slug}
@@ -284,9 +378,120 @@ export default async function CourseDetailPage({
                     );
                   })}
                 </div>
+
+                {/* Required Module Exam Card */}
+                {examQuestionCount > 0 && (
+                  <div
+                    className={`mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border p-4 ${
+                      examPassed
+                        ? 'border-[#287D46]/40 bg-[#EAF2EC]/70 dark:border-emerald-500/30 dark:bg-emerald-500/10'
+                        : examUnlocked
+                          ? 'border-[#B68A45]/45 bg-[#FEF7E6] dark:border-amber-500/35 dark:bg-amber-500/10'
+                          : 'border-border-subtle bg-bg-primary/60'
+                    }`}
+                  >
+                    <div className="flex items-start gap-2.5">
+                      {examPassed ? (
+                        <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#287D46] dark:text-[#4ADE80]" />
+                      ) : examUnlocked ? (
+                        <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#9A6700] dark:text-amber-300" />
+                      ) : (
+                        <Lock className="mt-0.5 h-5 w-5 shrink-0 text-text-muted" />
+                      )}
+                      <div>
+                        <p className="text-sm font-semibold text-text-primary">
+                          Module {modIdx + 1} Exam ({examQuestionCount} questions • Pass: {PASSING_SCORE_PERCENT}%)
+                        </p>
+                        <p className="text-xs text-text-secondary">
+                          {examPassed
+                            ? `Passed with best score ${examBestScore}%. Locked fullscreen exam mode.`
+                            : examUnlocked
+                              ? 'All module lessons complete! Take this locked exam to unlock the next stage.'
+                              : 'Complete all lessons in this module to unlock its locked exam.'}
+                        </p>
+                      </div>
+                    </div>
+
+                    {examUnlocked ? (
+                      <Link
+                        href={`/courses/${course.slug}/exams/${mod.slug}`}
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-[#123B2A] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0D2E21]"
+                      >
+                        <Lock className="h-3.5 w-3.5" />
+                        {examPassed ? 'Retake Exam' : 'Write Module Exam'}
+                      </Link>
+                    ) : (
+                      <span className="rounded-lg border border-border-subtle bg-bg-elevated px-3 py-1.5 text-xs font-medium text-text-muted">
+                        Locked
+                      </span>
+                    )}
+                  </div>
+                )}
               </div>
             );
           })}
+
+          {/* Course Grand Test Card */}
+          {examProgress.grandTestQuestionCount > 0 && (
+            <div
+              className={`rounded-2xl border-2 p-6 ${
+                examProgress.grandTestPassed
+                  ? 'border-[#287D46] bg-[#EAF2EC] dark:border-emerald-500/50 dark:bg-emerald-500/10'
+                  : examProgress.grandTestUnlocked
+                    ? 'border-[#123B2A] bg-bg-secondary shadow-card'
+                    : 'border-dashed border-border-strong bg-bg-secondary/75'
+              }`}
+            >
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div className="flex items-start gap-3.5">
+                  <div
+                    className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${
+                      examProgress.grandTestPassed
+                        ? 'bg-[#287D46] text-white'
+                        : examProgress.grandTestUnlocked
+                          ? 'bg-[#123B2A] text-white'
+                          : 'bg-bg-elevated text-text-muted'
+                    }`}
+                  >
+                    {examProgress.grandTestUnlocked ? (
+                      <Award className="h-6 w-6" />
+                    ) : (
+                      <Lock className="h-6 w-6" />
+                    )}
+                  </div>
+                  <div>
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-[#123B2A] dark:text-[#4ADE80]">
+                      Final Assessment • Locked Exam Mode
+                    </span>
+                    <h3 className="font-display text-xl font-bold text-text-primary">
+                      Course Grand Test ({examProgress.grandTestQuestionCount} questions • Pass: {PASSING_SCORE_PERCENT}%)
+                    </h3>
+                    <p className="mt-1 text-sm text-text-secondary">
+                      {examProgress.grandTestPassed
+                        ? `Congratulations! You passed the Grand Test with a best score of ${examProgress.grandTestBestScore}%.`
+                        : examProgress.grandTestUnlocked
+                          ? 'All module exams passed! Write the locked full-course Grand Test covering every module.'
+                          : 'Complete every module and pass all module exams to unlock the Grand Test.'}
+                    </p>
+                  </div>
+                </div>
+
+                {examProgress.grandTestUnlocked ? (
+                  <Link
+                    href={`/courses/${course.slug}/exams/${GRAND_TEST_ID}`}
+                    className="inline-flex items-center gap-2 rounded-lg bg-[#123B2A] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#0D2E21]"
+                  >
+                    <Lock className="h-4 w-4" />
+                    {examProgress.grandTestPassed ? 'Retake Grand Test' : 'Write Grand Test'}
+                  </Link>
+                ) : (
+                  <span className="inline-flex items-center gap-1.5 rounded-lg border border-border-subtle bg-bg-elevated px-4 py-2 text-xs font-semibold text-text-muted">
+                    <Lock className="h-3.5 w-3.5" /> Complete All Modules First
+                  </span>
+                )}
+              </div>
+            </div>
+          )}
         </section>
 
         {/* Projects Included in This Course */}
