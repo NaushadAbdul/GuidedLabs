@@ -77,13 +77,13 @@ export default async function LandingPage() {
           <div className="flex items-center gap-2.5">
             <Link
               href="/login"
-              className="rounded-lg border border-[#DBE3E9] bg-white px-3.5 py-2 font-sans text-sm font-medium text-[#2D6BA3] transition hover:bg-[#DBE3E9]"
+              className="rounded-full border border-[#D4E2EE] bg-white px-4 py-2 font-sans text-sm font-medium text-[#1F4C75] transition hover:bg-[#EAF3FC]"
             >
               Sign In
             </Link>
             <Link
               href="/register"
-              className="rounded-lg bg-[#2D6BA3] px-4 py-2 font-sans text-sm font-semibold text-white transition hover:bg-[#215382]"
+              className="template-btn-blue rounded-full px-5 py-2 font-sans text-sm font-semibold"
             >
               Create Account
             </Link>
@@ -91,16 +91,16 @@ export default async function LandingPage() {
         </div>
       </header>
 
-      {/* Hero Section (Clean, Balanced Academic Minimalism) */}
-      <section className="border-b border-[#DBE3E9] bg-white py-14 sm:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+      {/* Hero Section (Dreamy Sky-Blue to Pear Academic Template) */}
+      <section className="template-hero-banner mx-auto mt-5 max-w-7xl px-6 py-12 sm:px-10 sm:py-16">
+        <div className="mx-auto max-w-7xl">
           <div className="grid items-center gap-12 lg:grid-cols-12">
             <div className="lg:col-span-6">
-              <p className="inline-block rounded-md border border-[#C5CA84] bg-[#E1E5AC] px-3 py-1 font-sans text-xs font-semibold uppercase tracking-wider text-[#26301D]">
+              <p className="inline-block rounded-full border border-[#DCE6C8] bg-[#EEF5DE] px-3.5 py-1 font-sans text-xs font-semibold uppercase tracking-wider text-[#2C3A1D]">
                 Interactive Programming Education
               </p>
 
-              <h1 className="mt-5 font-display text-3xl font-bold leading-[1.14] tracking-tight text-[#2D6BA3] sm:text-[44px] lg:text-[52px]">
+              <h1 className="mt-5 font-display text-3xl font-bold leading-[1.14] tracking-tight text-[#10253A] sm:text-[44px] lg:text-[52px]">
                 Learn Programming. Build Skills. Create Your Future.
               </h1>
 
@@ -113,16 +113,16 @@ export default async function LandingPage() {
               <div className="mt-8 flex flex-wrap items-center gap-3.5">
                 <Link
                   href="/courses"
-                  className="inline-flex items-center gap-2 rounded-lg bg-[#2D6BA3] px-5 py-3 font-sans text-[15px] font-semibold text-white transition hover:bg-[#215382]"
+                  className="template-btn-blue inline-flex items-center gap-2 rounded-full px-6 py-3 font-sans text-[15px] font-semibold"
                 >
                   Explore Courses
                   <ArrowRight className="h-4 w-4" />
                 </Link>
                 <Link
                   href="/playground"
-                  className="inline-flex items-center gap-2 rounded-lg border border-[#DBE3E9] bg-white px-5 py-3 font-sans text-[15px] font-semibold text-[#2D6BA3] transition hover:bg-[#DBE3E9]"
+                  className="inline-flex items-center gap-2 rounded-full border border-[#C8DAEA] bg-white/90 px-6 py-3 font-sans text-[15px] font-semibold text-[#1E4B73] transition hover:bg-white"
                 >
-                  <Terminal className="h-4 w-4 text-[#6AA6DA]" />
+                  <Terminal className="h-4 w-4 text-[#3583C6]" />
                   Open Coding Playground
                 </Link>
               </div>

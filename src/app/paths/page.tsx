@@ -66,120 +66,149 @@ export default async function MyLearningPage() {
   return (
     <AcademyPageFrame>
       <div className="space-y-6">
-        {/* Student Identity & Welcome Card */}
-        <section className="rounded-xl border border-border-subtle bg-bg-secondary p-6 shadow-card">
-          <div className="flex flex-col justify-between gap-5 md:flex-row md:items-center">
-            <div>
+        {/* Top Row: Welcome Hero Banner (8 cols) + Your Progress Card (4 cols) */}
+        <section className="grid gap-5 lg:grid-cols-12">
+          <div className="template-hero-banner relative flex flex-col justify-between overflow-hidden p-6 sm:p-7 lg:col-span-8">
+            <div className="relative z-10">
               <div className="flex flex-wrap items-center gap-3">
                 <h1 className="font-display text-2xl font-bold text-text-heading sm:text-[32px] sm:leading-tight">
-                  Welcome back, {profile.full_name}
+                  Welcome back, {profile.full_name}!
                 </h1>
-                <span className="inline-flex items-center rounded-lg border border-[#C5CA84]/60 bg-[#2D6BA3] px-3 py-1 font-mono text-xs font-bold tracking-wider text-white shadow-sm">
+                <span className="inline-flex items-center rounded-full border border-[#3583C6]/25 bg-white/80 px-3 py-1 font-mono text-xs font-bold tracking-wider text-[#265E8F] shadow-sm">
                   Roll No: {profile.roll_number}
                 </span>
               </div>
-              <p className="mt-1.5 text-base font-normal text-text-secondary">
-                My Learning — track your courses, progress, exams, and coding practice in one place.
+              <p className="mt-2 max-w-xl text-sm font-normal text-text-secondary sm:text-[15px]">
+                Keep learning. Build amazing projects. Track your courses, exams, and coding practice in one place.
               </p>
               <p className="mt-1 text-xs font-medium text-text-muted">
                 {profile.branch} • Year {profile.year_of_study} • Level {data.levelInfo.level} ({data.levelInfo.title})
               </p>
+
+              <div className="mt-5 flex flex-wrap items-center gap-3">
+                <Link
+                  href={
+                    data.recommendedNextLesson
+                      ? `/courses/${data.recommendedNextLesson.courseSlug}/lessons/${data.recommendedNextLesson.lessonSlug}`
+                      : '/courses'
+                  }
+                  className="template-btn-blue inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold"
+                >
+                  Continue Learning <ArrowRight className="h-4 w-4" />
+                </Link>
+                <Link
+                  href="/assessment"
+                  className="inline-flex items-center gap-2 rounded-full border border-[#C6DAEB] bg-white/85 px-4 py-2.5 text-sm font-semibold text-text-heading transition hover:bg-white"
+                >
+                  <Compass className="h-4 w-4 text-[#3583C6]" />
+                  {data.hasCompletedAssessment ? 'Retake Skill Assessment' : 'Take Skill Assessment'}
+                </Link>
+              </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3">
-              <Link
-                href="/assessment"
-                className="inline-flex items-center gap-2 rounded-lg bg-[#2D6BA3] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#215382]"
-              >
-                <Compass className="h-4 w-4" />
-                {data.hasCompletedAssessment ? 'Retake Skill Assessment' : 'Take Skill Assessment'}
-              </Link>
-            </div>
+            {!data.hasCompletedAssessment && (
+              <div className="relative z-10 mt-5 flex flex-col justify-between gap-3 rounded-2xl border border-white/70 bg-white/75 p-4 backdrop-blur-sm sm:flex-row sm:items-center">
+                <div className="flex items-start gap-3">
+                  <Sparkles className="mt-0.5 h-5 w-5 shrink-0 text-[#3583C6]" />
+                  <div>
+                    <h2 className="text-sm font-semibold text-text-heading">
+                      Start with your skill assessment or jump into a course
+                    </h2>
+                    <p className="mt-0.5 text-xs text-text-secondary">
+                      Takes ~5 minutes in locked exam mode and evaluates your current programming level.
+                    </p>
+                  </div>
+                </div>
+                <Link
+                  href="/assessment"
+                  className="template-btn-blue inline-flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold"
+                >
+                  Begin <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+              </div>
+            )}
           </div>
 
-          {!data.hasCompletedAssessment && (
-            <div className="mt-5 flex flex-col justify-between gap-4 rounded-lg border border-border-strong bg-bg-elevated p-4 sm:flex-row sm:items-center">
-              <div className="flex items-start gap-3">
-                <Sparkles className="mt-0.5 h-5 w-5 shrink-0 text-[#2D6BA3] dark:text-emerald-300" />
-                <div>
-                  <h2 className="text-sm font-semibold text-text-heading">
-                    Start with your skill assessment or jump into a course
-                  </h2>
-                  <p className="mt-0.5 text-xs text-text-secondary">
-                    Takes ~5 minutes in locked exam mode and evaluates your current programming level.
-                  </p>
-                </div>
+          <div className="template-card flex flex-col justify-between p-6 lg:col-span-4">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="font-display text-base font-bold text-text-heading">Your Progress</p>
+                <p className="mt-1 text-xs text-text-muted">Overall Completion</p>
               </div>
-              <Link
-                href="/assessment"
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-[#2D6BA3] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#215382]"
-              >
-                Begin Assessment <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
+              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#E8F2FC] text-[#3583C6]">
+                <BookOpen className="h-5 w-5" />
+              </span>
             </div>
-          )}
+
+            <div className="mt-5">
+              <div className="flex items-baseline justify-between">
+                <p className="font-display text-4xl font-bold text-text-heading">
+                  {data.overallProgressPercent}%
+                </p>
+                <span className="rounded-full bg-[#EAF4DF] px-2.5 py-0.5 text-xs font-semibold text-[#3C6A22]">
+                  {data.completedLessonsCount}/{data.totalPublishedLessons} lessons
+                </span>
+              </div>
+              <div className="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-bg-elevated">
+                <div
+                  className="template-progress-fill h-full rounded-full transition-all duration-300"
+                  style={{ width: `${Math.max(4, data.overallProgressPercent)}%` }}
+                />
+              </div>
+            </div>
+          </div>
         </section>
 
-        {/* Core KPI Grid */}
+        {/* Core KPI Grid (Template Pastel Circular Icon Badges) */}
         <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="rounded-xl border border-border-subtle bg-bg-secondary p-4">
-            <div className="flex items-center justify-between text-xs text-text-muted">
-              <span>XP &amp; Academic Level</span>
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-bg-elevated text-[#2D6BA3] dark:text-emerald-300">
-                <Zap className="h-4 w-4" />
-              </span>
+          <div className="template-card flex items-center gap-4 p-4">
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#E8F2FC] text-[#3583C6]">
+              <Zap className="h-5 w-5" />
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="font-display text-xl font-bold text-text-heading">{data.totalXp} XP</p>
+              <p className="truncate text-xs text-text-muted">
+                Lv.{data.levelInfo.level} • {data.levelInfo.xpToNextLevel} XP to next
+              </p>
             </div>
-            <p className="mt-2 font-display text-2xl font-bold text-text-primary">{data.totalXp} XP</p>
-            <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-bg-subtle">
-              <div
-                className="h-full rounded-full bg-[#2D6BA3] dark:bg-[#2D6BA3]"
-                style={{ width: `${data.levelInfo.progressPercent}%` }}
-              />
-            </div>
-            <p className="mt-1.5 text-[11px] text-text-muted">
-              Lv.{data.levelInfo.level} • {data.levelInfo.xpToNextLevel} XP to next level
-            </p>
           </div>
 
-          <div className="rounded-xl border border-border-subtle bg-bg-secondary p-4">
-            <div className="flex items-center justify-between text-xs text-text-muted">
-              <span>Learning Streak</span>
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#FEF7E6] text-[#9A6700]">
-                <Flame className="h-4 w-4" />
-              </span>
+          <div className="template-card flex items-center gap-4 p-4">
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#EAF1FB] text-[#3583C6]">
+              <Flame className="h-5 w-5" />
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="font-display text-xl font-bold text-text-heading">
+                {data.currentStreak} {data.currentStreak === 1 ? 'day' : 'days'}
+              </p>
+              <p className="truncate text-xs text-text-muted">
+                Longest: {data.longestStreak} days
+              </p>
             </div>
-            <p className="mt-2 font-display text-2xl font-bold text-text-primary">{data.currentStreak} days</p>
-            <p className="mt-3 text-xs text-text-muted">
-              Longest streak: <strong className="text-text-secondary">{data.longestStreak} days</strong>
-            </p>
           </div>
 
-          <div className="rounded-xl border border-border-subtle bg-bg-secondary p-4">
-            <div className="flex items-center justify-between text-xs text-text-muted">
-              <span>Curriculum Progress</span>
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-bg-elevated text-[#2D6BA3]">
-                <BookOpen className="h-4 w-4" />
-              </span>
+          <div className="template-card flex items-center gap-4 p-4">
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#EAF4DF] text-[#4C7A2B]">
+              <BookOpen className="h-5 w-5" />
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="font-display text-xl font-bold text-text-heading">
+                {data.overallProgressPercent}%
+              </p>
+              <p className="truncate text-xs text-text-muted">Curriculum Progress</p>
             </div>
-            <p className="mt-2 font-display text-2xl font-bold text-text-primary">{data.overallProgressPercent}%</p>
-            <p className="mt-3 text-xs text-text-muted">
-              {data.completedLessonsCount} of {data.totalPublishedLessons} published lessons passed
-            </p>
           </div>
 
-          <div className="rounded-xl border border-border-subtle bg-bg-secondary p-4">
-            <div className="flex items-center justify-between text-xs text-text-muted">
-              <span>Recorded Study Time</span>
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#EAF1FB] text-[#245FA6]">
-                <Clock className="h-4 w-4" />
-              </span>
+          <div className="template-card flex items-center gap-4 p-4">
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#E8F2FC] text-[#2B6BA3]">
+              <Clock className="h-5 w-5" />
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="font-display text-xl font-bold text-text-heading">
+                {data.estimatedMinutesLearned} min
+              </p>
+              <p className="truncate text-xs text-text-muted">Study Time</p>
             </div>
-            <p className="mt-2 font-display text-2xl font-bold text-text-primary">
-              {data.estimatedMinutesLearned} min
-            </p>
-            <p className="mt-3 text-xs text-text-muted">
-              Calculated from completed exercises &amp; run sessions
-            </p>
           </div>
         </section>
 

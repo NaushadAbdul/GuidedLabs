@@ -12,7 +12,9 @@ import {
   Menu,
   Moon,
   Play,
+  Rocket,
   Route,
+  Search,
   Sun,
   Terminal,
   Trophy,
@@ -91,20 +93,27 @@ export function AppShell({
       )}
 
       {/* Official Academic Top Header */}
-      <header className="sticky top-0 z-40 border-b border-border-subtle bg-bg-secondary">
+      <header className="sticky top-0 z-40 border-b border-border-subtle bg-bg-secondary/95 backdrop-blur-sm">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
-          <div className="flex items-center gap-3">
+          <div className="flex min-w-0 flex-1 items-center gap-3">
             <button
               type="button"
               onClick={() => setMobileOpen((v) => !v)}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border-subtle bg-bg-primary text-text-primary hover:bg-bg-elevated lg:hidden"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-border-subtle bg-bg-primary text-text-primary hover:bg-bg-elevated lg:hidden"
               aria-label="Toggle navigation menu"
               aria-expanded={mobileOpen}
             >
               {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
-            <Link href={userSummary ? '/paths' : '/'} className="rounded-lg">
+            <Link href={userSummary ? '/paths' : '/'} className="shrink-0 rounded-lg">
               <AcademyLogo size={34} />
+            </Link>
+            <Link
+              href="/courses"
+              className="ml-2 hidden w-full max-w-xs items-center gap-2 rounded-full border border-border-subtle bg-bg-subtle px-4 py-1.5 text-sm text-text-muted transition hover:border-border-strong md:inline-flex"
+            >
+              <Search className="h-4 w-4 shrink-0 text-[#5BA8E2]" />
+              <span className="truncate">Search for courses, projects...</span>
             </Link>
           </div>
 
@@ -112,26 +121,26 @@ export function AppShell({
             {userSummary ? (
               <>
                 <div
-                  className="hidden items-center gap-3 rounded-lg border border-border-subtle bg-bg-primary px-3 py-1.5 md:flex"
+                  className="hidden items-center gap-3 rounded-full border border-border-subtle bg-bg-subtle px-3.5 py-1.5 md:flex"
                   title={`Level ${userSummary.level}: ${userSummary.levelTitle}`}
                 >
-                  <div className="flex items-center gap-1.5 text-xs font-semibold text-[#2D6BA3] dark:text-[#DBE3E9]">
+                  <div className="flex items-center gap-1.5 text-xs font-semibold text-text-heading">
                     <Zap className="h-3.5 w-3.5 text-[#6A7830]" />
                     <span>{userSummary.totalXp} XP</span>
                   </div>
-                  <div className="h-3.5 w-px bg-border-subtle" />
+                  <div className="h-3.5 w-px bg-border-strong" />
                   <div className="flex items-center gap-1 text-xs font-semibold text-[#9A6700] dark:text-amber-300">
                     <Flame className="h-3.5 w-3.5" />
                     <span>{userSummary.currentStreak}d</span>
                   </div>
-                  <div className="h-3.5 w-px bg-border-subtle" />
+                  <div className="h-3.5 w-px bg-border-strong" />
                   <div className="flex items-center gap-2">
                     <span className="text-[11px] font-medium text-text-muted">
                       Lv.{userSummary.level}
                     </span>
-                    <div className="h-1.5 w-16 overflow-hidden rounded-full bg-border-subtle">
+                    <div className="h-1.5 w-14 overflow-hidden rounded-full bg-border-subtle">
                       <div
-                        className="h-full rounded-full bg-[#2D6BA3] transition-all duration-300 dark:bg-[#2D6BA3]"
+                        className="template-progress-fill h-full rounded-full transition-all duration-300"
                         style={{ width: `${userSummary.progressPercent}%` }}
                       />
                     </div>
@@ -140,7 +149,7 @@ export function AppShell({
 
                 <Link
                   href={userSummary.continueHref}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#2D6BA3] px-3.5 py-2 font-sans text-sm font-semibold text-white transition hover:bg-[#215382]"
+                  className="template-btn-blue inline-flex items-center gap-1.5 rounded-full px-4 py-2 font-sans text-xs font-semibold sm:text-sm"
                 >
                   <Play className="h-3.5 w-3.5 fill-current" />
                   <span className="hidden sm:inline">{userSummary.continueLabel}</span>
@@ -151,25 +160,25 @@ export function AppShell({
               <div className="flex items-center gap-2.5">
                 <Link
                   href="/courses"
-                  className="hidden rounded-lg px-3 py-2 text-sm font-medium text-text-nav hover:bg-bg-elevated sm:inline-flex"
+                  className="hidden rounded-full px-3.5 py-2 text-sm font-medium text-text-nav hover:bg-bg-elevated sm:inline-flex"
                 >
                   Courses
                 </Link>
                 <Link
                   href="/playground"
-                  className="hidden rounded-lg px-3 py-2 text-sm font-medium text-text-nav hover:bg-bg-elevated sm:inline-flex"
+                  className="hidden rounded-full px-3.5 py-2 text-sm font-medium text-text-nav hover:bg-bg-elevated sm:inline-flex"
                 >
                   Playground
                 </Link>
                 <Link
                   href="/login"
-                  className="rounded-lg border border-border-subtle bg-bg-secondary px-3.5 py-2 text-sm font-medium text-text-primary hover:bg-bg-elevated"
+                  className="rounded-full border border-border-subtle bg-bg-secondary px-4 py-2 text-sm font-medium text-text-primary hover:bg-bg-elevated"
                 >
                   Sign In
                 </Link>
                 <Link
                   href="/register"
-                  className="rounded-lg bg-[#2D6BA3] px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-[#215382]"
+                  className="template-btn-blue rounded-full px-4 py-2 text-sm font-semibold"
                 >
                   Create Account
                 </Link>
@@ -179,7 +188,7 @@ export function AppShell({
             <button
               type="button"
               onClick={toggleTheme}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border-subtle bg-bg-primary text-text-secondary transition hover:border-border-strong hover:text-text-primary"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border-subtle bg-bg-subtle text-text-secondary transition hover:border-border-strong hover:text-text-primary"
               aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
               title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
             >
@@ -191,43 +200,60 @@ export function AppShell({
 
       <div className="mx-auto flex max-w-7xl">
         {/* Desktop Academic Sidebar */}
-        <aside className="hidden w-64 shrink-0 border-r border-border-subtle bg-bg-secondary px-3.5 py-6 lg:block">
-          <nav aria-label="Main navigation" className="space-y-1">
-            {MAIN_NAV_ITEMS.map((item) => {
-              const Icon = ICON_MAP[item.icon];
-              const active =
-                pathname === item.href ||
-                (item.href !== '/paths' && pathname.startsWith(`${item.href}/`));
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-[14.5px] font-medium transition ${
-                    active
-                      ? 'bg-[#2D6BA3] text-white'
-                      : 'text-text-primary hover:bg-bg-elevated hover:text-text-heading'
-                  }`}
-                >
-                  <Icon className="h-4 w-4 shrink-0" />
-                  <span>{item.label}</span>
-                </Link>
-              );
-            })}
-          </nav>
+        <aside className="hidden w-64 shrink-0 border-r border-border-subtle bg-bg-secondary px-4 py-6 lg:flex lg:min-h-[calc(100vh-4rem)] lg:flex-col lg:justify-between">
+          <div>
+            <nav aria-label="Main navigation" className="space-y-1.5">
+              {MAIN_NAV_ITEMS.map((item) => {
+                const Icon = ICON_MAP[item.icon];
+                const active =
+                  pathname === item.href ||
+                  (item.href !== '/paths' && pathname.startsWith(`${item.href}/`));
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className={`flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-[14.5px] font-medium transition ${
+                      active
+                        ? 'template-nav-active font-semibold'
+                        : 'text-text-secondary hover:bg-bg-elevated hover:text-text-heading'
+                    }`}
+                  >
+                    <Icon className="h-4 w-4 shrink-0" />
+                    <span>{item.label}</span>
+                  </Link>
+                );
+              })}
+            </nav>
 
-          {userSummary && (
-            <div className="mt-6 border-t border-border-subtle pt-4">
-              <button
-                type="button"
-                onClick={handleLogout}
-                disabled={loggingOut}
-                className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-text-secondary transition hover:bg-[#FEECEC] hover:text-[#B42318]"
-              >
-                <LogOut className="h-4 w-4" />
-                <span>{loggingOut ? 'Signing out...' : 'Sign out'}</span>
-              </button>
+            {userSummary && (
+              <div className="mt-5 border-t border-border-subtle pt-4">
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  disabled={loggingOut}
+                  className="flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium text-text-secondary transition hover:bg-[#FEECEC] hover:text-[#B42318]"
+                >
+                  <LogOut className="h-4 w-4" />
+                  <span>{loggingOut ? 'Signing out...' : 'Sign out'}</span>
+                </button>
+              </div>
+            )}
+          </div>
+
+          <div className="template-sidebar-promo mt-8 p-4 text-center">
+            <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-2xl bg-white/80 text-[#3583C6] shadow-sm">
+              <Rocket className="h-5 w-5" />
             </div>
-          )}
+            <p className="mt-2.5 font-display text-sm font-bold text-text-heading">
+              Your Learning Journey Awaits!
+            </p>
+            <Link
+              href={userSummary ? userSummary.continueHref : '/courses'}
+              className="template-btn-blue mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-full px-3 py-2 text-xs font-semibold"
+            >
+              Start Learning →
+            </Link>
+          </div>
         </aside>
 
         {/* Mobile Drawer */}

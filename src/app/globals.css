@@ -4,23 +4,23 @@
 
 :root,
 [data-theme='light'] {
-  --bg-primary: #fbfbf8;
+  --bg-primary: #f4f8fc;
   --bg-secondary: #ffffff;
-  --bg-elevated: #dbe3e9;
-  --bg-subtle: #eef3f6;
-  --accent-cornflower: #6aa6da;
-  --accent-cornflower-deep: #2d6ba3;
-  --accent-cornflower-hover: #215382;
-  --accent-pear: #e1e5ac;
-  --accent-pear-ink: #2a331d;
-  --text-primary: #1f2a33;
-  --text-heading: #1b4368;
-  --text-secondary: #4f606e;
-  --text-muted: #6e7f8c;
-  --text-nav: #1b4368;
+  --bg-elevated: #e8f1fa;
+  --bg-subtle: #eff5fa;
+  --accent-cornflower: #5ba8e2;
+  --accent-cornflower-deep: #3583c6;
+  --accent-cornflower-hover: #296fab;
+  --accent-pear: #e8efc2;
+  --accent-pear-ink: #2c3a1d;
+  --text-primary: #16293d;
+  --text-heading: #10253a;
+  --text-secondary: #54697d;
+  --text-muted: #768899;
+  --text-nav: #1b3b57;
   --text-code: #1f2d3a;
-  --border-subtle: #dbe3e9;
-  --border-strong: #b6c8d6;
+  --border-subtle: #e2ebf3;
+  --border-strong: #c4d6e5;
 }
 
 [data-theme='dark'] {
@@ -29,8 +29,8 @@
   --bg-elevated: #1c2c3c;
   --bg-subtle: #24374a;
   --accent-cornflower: #6aa6da;
-  --accent-cornflower-deep: #6aa6da;
-  --accent-cornflower-hover: #83b8e4;
+  --accent-cornflower-deep: #5ba8e2;
+  --accent-cornflower-hover: #7bb9e8;
   --accent-pear: #e1e5ac;
   --accent-pear-ink: #1e2614;
   --text-primary: #eef3f7;
@@ -71,8 +71,61 @@ samp {
   font-family: var(--font-mono), 'JetBrains Mono', ui-monospace, monospace;
 }
 
+/* Soft airy template utilities */
 .academy-grid-bg {
   background-color: var(--bg-primary);
+}
+
+.template-card {
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-subtle);
+  border-radius: 1.125rem;
+  box-shadow: 0 10px 28px -16px rgba(45, 107, 163, 0.16);
+}
+
+.template-hero-banner {
+  background: linear-gradient(118deg, #e1effb 0%, #eef5fc 54%, #eef5de 100%);
+  border: 1px solid #d7e6f3;
+  border-radius: 1.25rem;
+  box-shadow: 0 14px 32px -18px rgba(45, 107, 163, 0.2);
+}
+
+[data-theme='dark'] .template-hero-banner {
+  background: linear-gradient(118deg, #16293d 0%, #1a3045 60%, #1f332c 100%);
+  border-color: #29425a;
+}
+
+.template-sidebar-promo {
+  background: linear-gradient(180deg, #f5f9eb 0%, #ebf2dd 100%);
+  border: 1px solid #dce6c8;
+  border-radius: 1.125rem;
+}
+
+[data-theme='dark'] .template-sidebar-promo {
+  background: linear-gradient(180deg, #1e2a20 0%, #18231a 100%);
+  border-color: #2f4030;
+}
+
+.template-nav-active {
+  background: linear-gradient(90deg, #5ca9e3 0%, #3b8fd4 100%);
+  color: #ffffff;
+  box-shadow: 0 8px 18px -6px rgba(59, 143, 212, 0.5);
+}
+
+.template-btn-blue {
+  background: linear-gradient(90deg, #53a2e0 0%, #3583c6 100%);
+  color: #ffffff;
+  box-shadow: 0 8px 18px -8px rgba(53, 131, 198, 0.55);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+}
+
+.template-btn-blue:hover:not(:disabled) {
+  filter: brightness(0.96);
+  box-shadow: 0 10px 22px -8px rgba(53, 131, 198, 0.65);
+}
+
+.template-progress-fill {
+  background: linear-gradient(90deg, #62afe7 0%, #3483c7 100%);
 }
 
 .btn-primary {
@@ -80,34 +133,35 @@ samp {
   font-size: 0.9375rem;
   font-weight: 600;
   color: #ffffff;
-  background-color: #2d6ba3;
-  border-radius: 8px;
-  transition: background-color 0.15s ease;
+  background: linear-gradient(90deg, #53a2e0 0%, #3583c6 100%);
+  border-radius: 9999px;
+  box-shadow: 0 8px 18px -8px rgba(53, 131, 198, 0.5);
+  transition: filter 0.15s ease;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background-color: #215382;
+  filter: brightness(0.95);
 }
 
 .btn-secondary {
   font-family: var(--font-sans), 'Inter', system-ui, sans-serif;
   font-size: 0.9375rem;
   font-weight: 600;
-  color: #1b4368;
-  border: 1px solid #dbe3e9;
+  color: #1e4b73;
+  border: 1px solid #d7e3ee;
   background-color: #ffffff;
-  border-radius: 8px;
+  border-radius: 9999px;
   transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
 .btn-secondary:hover:not(:disabled) {
-  background-color: #dbe3e9;
-  border-color: #b6c8d6;
+  background-color: #edf4fa;
+  border-color: #b6cde0;
 }
 
-/* Accessible keyboard focus indicator (Cornflower Deep) */
+/* Accessible keyboard focus indicator */
 *:focus-visible {
-  outline: 2px solid #2d6ba3;
+  outline: 2px solid #3583c6;
   outline-offset: 2px;
 }
 
@@ -122,10 +176,10 @@ samp {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(106, 166, 218, 0.35);
+  background: rgba(91, 168, 226, 0.35);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(45, 107, 163, 0.6);
+  background: rgba(53, 131, 198, 0.6);
 }
