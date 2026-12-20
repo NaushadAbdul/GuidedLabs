@@ -5,6 +5,7 @@ import {
   Terminal,
 } from 'lucide-react';
 import { AcademyLogo } from '@/components/brand/AcademyLogo';
+import { SkyGlassBackdrop } from '@/components/layout/SkyGlassBackdrop';
 import { getPublishedCoursesLive } from '@/lib/courses/repository';
 import { getAuthenticatedUser } from '@/lib/firebase/admin';
 import { isFirebaseAdminConfigured } from '@/lib/firebase/config';
@@ -19,9 +20,10 @@ export default async function LandingPage() {
   const publishedCourses = await getPublishedCoursesLive();
 
   return (
-    <div className="min-h-screen bg-[#FBFBF8] text-[#1F2A33]">
-      {/* Section 4: Official Academic Website Header */}
-      <header className="sticky top-0 z-30 border-b border-[#DBE3E9] bg-white">
+    <div className="relative min-h-screen text-[#0A3566]">
+      <SkyGlassBackdrop />
+      {/* Section 4: Official Frosted Academic Header */}
+      <header className="sticky top-0 z-30 border-b border-white/60 bg-white/55 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
           <Link href="/" className="rounded-lg">
             <AcademyLogo size={36} />
@@ -143,20 +145,20 @@ export default async function LandingPage() {
 
             {/* Restrained Right-Side Code Editor Preview */}
             <div className="lg:col-span-6">
-              <div className="overflow-hidden rounded-xl border border-[#B6C8D6] bg-[#FBFBF8] shadow-card">
-                <div className="flex items-center justify-between border-b border-[#B6C8D6] bg-[#DBE3E9] px-4 py-3">
+              <div className="overflow-hidden rounded-2xl border border-white/80 bg-white/80 shadow-[0_18px_40px_rgba(14,72,144,0.12)] backdrop-blur-xl">
+                <div className="flex items-center justify-between border-b border-white/70 bg-gradient-to-r from-[#EAF4FD]/90 to-[#DCEBFB]/90 px-4 py-3">
                   <div className="flex items-center gap-2">
-                    <Code2 className="h-4 w-4 text-[#2D6BA3]" />
-                    <span className="font-mono text-xs font-semibold text-[#1F2A33]">
+                    <Code2 className="h-4 w-4 text-[#1D6FD1]" />
+                    <span className="font-mono text-xs font-semibold text-[#0A3566]">
                       student_marks_analyzer.py
                     </span>
                   </div>
-                  <span className="rounded bg-[#E1E5AC] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#26301D]">
+                  <span className="rounded-full bg-[#E1E5AC] px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#26301D]">
                     Python 3 • Pyodide Sandbox
                   </span>
                 </div>
 
-                <pre className="overflow-x-auto bg-[#FBFBF8] p-5 font-mono text-[14.5px] leading-6 text-[#1F2D3A]">
+                <pre className="overflow-x-auto bg-white/65 p-5 font-mono text-[14.5px] leading-6 text-[#0A3566]">
                   <code>{`def compute_grade(marks):
     total = sum(marks)
     average = total / len(marks)
@@ -167,11 +169,11 @@ avg, verdict = compute_grade([78, 84, 90])
 print(f"Average: {avg}% | Status: {verdict}")`}</code>
                 </pre>
 
-                <div className="flex items-center justify-between border-t border-white/25 bg-[#6AA6DA] px-4 py-3 font-mono text-xs">
+                <div className="flex items-center justify-between border-t border-white/40 bg-gradient-to-r from-[#1A73D9] to-[#2B8EF0] px-4 py-3 font-mono text-xs">
                   <span className="font-semibold text-white">
                     Output: Average: 84.0% | Status: Eligible
                   </span>
-                  <span className="rounded bg-[#E1E5AC] px-2 py-0.5 text-[10px] font-semibold text-[#26301D]">
+                  <span className="rounded-full bg-[#E1E5AC] px-2.5 py-0.5 text-[10px] font-semibold text-[#26301D]">
                     Execution verified
                   </span>
                 </div>
@@ -185,10 +187,10 @@ print(f"Average: {avg}% | Status: {verdict}")`}</code>
       <section className="py-14 sm:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <div className="max-w-2xl">
-            <p className="text-xs font-semibold uppercase tracking-wider text-[#6AA6DA]">
+            <p className="text-xs font-semibold uppercase tracking-wider text-[#1D6FD1]">
               Learning Methodology
             </p>
-            <h2 className="mt-1.5 font-display text-2xl font-bold text-[#2D6BA3] sm:text-[28px]">
+            <h2 className="mt-1.5 font-display text-2xl font-bold text-[#0A3566] sm:text-[28px]">
               A Clear Five-Step Study Workflow
             </h2>
           </div>
@@ -203,16 +205,16 @@ print(f"Average: {avg}% | Status: {verdict}")`}</code>
             ].map((phase) => (
               <div
                 key={phase.step}
-                className="flex flex-col justify-between rounded-xl border border-[#DBE3E9] bg-white p-5"
+                className="template-card flex flex-col justify-between p-5"
               >
                 <div>
-                  <span className="font-mono text-xs font-semibold text-[#6A7830]">
+                  <span className="font-mono text-xs font-semibold text-[#1D6FD1]">
                     STEP {phase.step}
                   </span>
-                  <h3 className="mt-1.5 font-display text-base font-semibold text-[#2D6BA3]">
+                  <h3 className="mt-1.5 font-display text-base font-semibold text-[#0A3566]">
                     {phase.title}
                   </h3>
-                  <p className="mt-1.5 text-sm text-[#4F606E]">{phase.desc}</p>
+                  <p className="mt-1.5 text-sm text-[#4A6685]">{phase.desc}</p>
                 </div>
               </div>
             ))}
@@ -223,15 +225,15 @@ print(f"Average: {avg}% | Status: {verdict}")`}</code>
       {/* Academic Value Section */}
       <section id="about" className="py-14 sm:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <div className="grid gap-8 rounded-xl border border-[#DBE3E9] bg-white p-6 sm:p-10 lg:grid-cols-12">
+          <div className="template-card grid gap-8 p-6 sm:p-10 lg:grid-cols-12">
             <div className="lg:col-span-5">
-              <p className="text-xs font-semibold uppercase tracking-wider text-[#6AA6DA]">
+              <p className="text-xs font-semibold uppercase tracking-wider text-[#1D6FD1]">
                 Academic Mission
               </p>
-              <h2 className="mt-1.5 font-display text-2xl font-bold text-[#2D6BA3] sm:text-[28px]">
+              <h2 className="mt-1.5 font-display text-2xl font-bold text-[#0A3566] sm:text-[28px]">
                 Building Technical Readiness Through Practical Study
               </h2>
-              <p className="mt-3 text-sm leading-relaxed text-[#4F606E]">
+              <p className="mt-3 text-sm leading-relaxed text-[#4A6685]">
                 Amrita Sai provides a disciplined environment for engineering and technology learners
                 to move systematically from first syntax to structured software engineering habits.
               </p>
@@ -248,10 +250,10 @@ print(f"Average: {avg}% | Status: {verdict}")`}</code>
               ].map((pillar) => (
                 <div
                   key={pillar}
-                  className="flex items-center gap-3 rounded-lg border border-[#DBE3E9] bg-[#FBFBF8] px-4 py-3"
+                  className="flex items-center gap-3 rounded-xl border border-white/80 bg-white/75 px-4 py-3 shadow-sm"
                 >
-                  <CheckCircle2 className="h-4 w-4 shrink-0 text-[#2D6BA3]" />
-                  <span className="text-sm font-medium text-[#1F2A33]">{pillar}</span>
+                  <CheckCircle2 className="h-4 w-4 shrink-0 text-[#1D6FD1]" />
+                  <span className="text-sm font-medium text-[#0A3566]">{pillar}</span>
                 </div>
               ))}
             </div>
@@ -260,7 +262,7 @@ print(f"Average: {avg}% | Status: {verdict}")`}</code>
       </section>
 
       {/* Minimal Academic Footer */}
-      <footer className="border-t border-[#DBE3E9] bg-[#215382] py-12 text-[#DBE3E9]">
+      <footer className="border-t border-white/40 bg-gradient-to-br from-[#0F559E]/95 to-[#1C79C8]/95 py-12 text-[#EAF4FD] backdrop-blur-xl">
         <div className="mx-auto grid max-w-7xl gap-8 px-4 sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
           <div>
             <AcademyLogo size={32} inverted />

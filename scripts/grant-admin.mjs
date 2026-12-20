@@ -59,7 +59,7 @@ async function main() {
     ? await auth.getUserByEmail(identifier)
     : await auth.getUser(identifier);
 
-  if (role === 'admin' || role === 'faculty') {
+  if (user.disabled) {
     await auth.updateUser(user.uid, { disabled: false });
   }
 
@@ -74,6 +74,9 @@ async function main() {
     .set(
       {
         uid: user.uid,
+        ...(user.email ? { email: user.email } : {}),
+        ...(user.displayName ? { full_name: user.displayName } : {}),
+        email_verified: Boolean(user.emailVerified),
         role,
         updated_at: new Date().toISOString(),
       },

@@ -30,13 +30,27 @@ export async function POST(request: Request) {
     const db = getAdminDb();
     const profileSnap = db ? await db.collection('profiles').doc(decoded.uid).get() : null;
     const profileRole = profileSnap?.data()?.role as string | undefined;
+
+    // Also inspect live Firebase Auth customClaims in case ID token claims are slightly stale
+    let recordAdmin = false;
+    if (!envAdmin && decoded.admin !== true && !isPrivilegedRole(String(decoded.role ?? '')) && !isPrivilegedRole(profileRole)) {
+      try {
+        const authRecord = await adminAuth.getUser(decoded.uid);
+        const claims = authRecord.customClaims ?? {};
+        recordAdmin = Boolean(claims.admin === true || isPrivilegedRole(String(claims.role ?? '')));
+      } catch {
+        recordAdmin = false;
+      }
+    }
+
     const hasAdminAccess =
       envAdmin ||
       decoded.admin === true ||
       isPrivilegedRole(String(decoded.role ?? '')) ||
-      isPrivilegedRole(profileRole);
+      isPrivilegedRole(profileRole) ||
+      recordAdmin;
 
-    // Block every non-@amritasai.org.in login unless the account is an authorized admin/faculty
+    // Block every non-@amritasai.org.in login EXCEPT verified admin/faculty accounts
     if (!isCollegeEmail(email) && !hasAdminAccess) {
       await adminAuth.updateUser(decoded.uid, { disabled: true }).catch(() => {});
       const blockedRes = NextResponse.json(
@@ -52,6 +66,23 @@ export async function POST(request: Request) {
         { error: 'Please verify your email address before signing in.', requiresVerification: true },
         { status: 403 }
       );
+    }
+
+    if (hasAdminAccess && db && !profileSnap?.data()?.email) {
+      await db
+        .collection('profiles')
+        .doc(decoded.uid)
+        .set(
+          {
+            uid: decoded.uid,
+            email,
+            email_verified: true,
+            role: isPrivilegedRole(profileRole) ? profileRole : 'admin',
+            updated_at: new Date().toISOString(),
+          },
+          { merge: true }
+        )
+        .catch(() => {});
     }
 
     const sessionCookie = await adminAuth.createSessionCookie(body.idToken, {

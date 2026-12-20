@@ -6,7 +6,7 @@ export function AreaLineChart({
   data,
   seriesLabel,
   height = 220,
-  color = '#3583C6',
+  color = '#2E81D3',
 }: {
   data: { label: string; value: number; secondary?: number }[];
   seriesLabel: string;
@@ -25,8 +25,8 @@ export function AreaLineChart({
   }
 
   const width = 640;
-  const padX = 32;
-  const padY = 20;
+  const padX = 36;
+  const padY = 24;
   const innerW = width - padX * 2;
   const innerH = height - padY * 2;
   const maxVal = Math.max(1, ...data.map((d) => Math.max(d.value, d.secondary ?? 0)));
@@ -37,8 +37,29 @@ export function AreaLineChart({
     return { x, y, ...d };
   });
 
-  const linePath = points.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`).join(' ');
+  // Smooth cubic bezier spline matching template curve
+  const buildSmoothPath = (pts: typeof points) => {
+    if (pts.length === 0) return '';
+    if (pts.length === 1) return `M ${pts[0].x} ${pts[0].y}`;
+    let path = `M ${pts[0].x} ${pts[0].y}`;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p0 = pts[i];
+      const p1 = pts[i + 1];
+      const cpX = (p0.x + p1.x) / 2;
+      path += ` C ${cpX} ${p0.y}, ${cpX} ${p1.y}, ${p1.x} ${p1.y}`;
+    }
+    return path;
+  };
+
+  const linePath = buildSmoothPath(points);
   const areaPath = `${linePath} L ${points[points.length - 1].x} ${padY + innerH} L ${points[0].x} ${padY + innerH} Z`;
+
+  let peakIdx = 0;
+  for (let i = 1; i < points.length; i++) {
+    if (points[i].value >= points[peakIdx].value) peakIdx = i;
+  }
+  const activeIdx = hoveredIdx !== null ? hoveredIdx : peakIdx;
+  const calloutPoint = points[activeIdx];
 
   return (
     <div className="relative w-full">
@@ -50,7 +71,7 @@ export function AreaLineChart({
       >
         <defs>
           <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor={color} stopOpacity="0.28" />
+            <stop offset="0%" stopColor={color} stopOpacity="0.34" />
             <stop offset="100%" stopColor={color} stopOpacity="0.02" />
           </linearGradient>
         </defs>
@@ -65,14 +86,14 @@ export function AreaLineChart({
                 y1={y}
                 x2={width - padX}
                 y2={y}
-                stroke="var(--border-subtle)"
+                stroke="rgba(162, 194, 224, 0.45)"
                 strokeDasharray="3 3"
               />
               <text
-                x={padX - 6}
+                x={padX - 8}
                 y={y + 3}
                 textAnchor="end"
-                className="fill-[var(--text-muted)] text-[10px]"
+                className="fill-[#5E7892] text-[10px]"
               >
                 {val}
               </text>
@@ -85,7 +106,7 @@ export function AreaLineChart({
           d={linePath}
           fill="none"
           stroke={color}
-          strokeWidth="2.5"
+          strokeWidth="2.8"
           strokeLinecap="round"
           strokeLinejoin="round"
         />
@@ -95,9 +116,9 @@ export function AreaLineChart({
             <circle
               cx={p.x}
               cy={p.y}
-              r={hoveredIdx === idx ? 5.5 : 3.5}
-              fill={hoveredIdx === idx ? '#296fab' : color}
-              stroke="var(--bg-secondary)"
+              r={activeIdx === idx ? 5.5 : 3.5}
+              fill={activeIdx === idx ? '#1B66B3' : color}
+              stroke="#FFFFFF"
               strokeWidth="2"
               className="cursor-pointer transition-all"
               onMouseEnter={() => setHoveredIdx(idx)}
@@ -108,7 +129,7 @@ export function AreaLineChart({
                 x={p.x}
                 y={height - 3}
                 textAnchor="middle"
-                className="fill-[var(--text-muted)] text-[10px]"
+                className="fill-[#5E7892] text-[10px]"
               >
                 {p.label}
               </text>
@@ -117,12 +138,11 @@ export function AreaLineChart({
         ))}
       </svg>
 
-      {hoveredIdx !== null && points[hoveredIdx] && (
-        <div className="pointer-events-none absolute right-3 top-2 rounded-xl border border-border-subtle bg-bg-secondary px-3 py-1.5 text-xs shadow-sm">
-          <span className="font-semibold text-text-heading">{points[hoveredIdx].label}</span>
-          <span className="ml-2 font-mono text-[#3583C6]">
-            {points[hoveredIdx].value} {seriesLabel}
-          </span>
+      {calloutPoint && (
+        <div className="pointer-events-none absolute right-2 top-1 rounded-full border border-white/90 bg-white/90 px-3 py-1 text-[11px] font-semibold text-[#0A3566] shadow-sm backdrop-blur-md">
+          <span>{calloutPoint.value}</span>{' '}
+          <span className="font-normal text-[#48627E]">{seriesLabel}</span>
+          <span className="ml-1.5 font-mono text-[10px] text-[#2977C7]">({calloutPoint.label})</span>
         </div>
       )}
     </div>
@@ -153,10 +173,12 @@ export function BarDistributionChart({
               <span className="shrink-0 font-mono font-semibold text-text-heading">
                 {item.value}
                 {valueSuffix}
-                {item.sub ? <span className="ml-1.5 font-sans font-normal text-text-muted">({item.sub})</span> : null}
+                {item.sub ? (
+                  <span className="ml-1.5 font-sans font-normal text-text-muted">({item.sub})</span>
+                ) : null}
               </span>
             </div>
-            <div className="h-2 w-full overflow-hidden rounded-full bg-bg-elevated">
+            <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#E1ECF7]">
               <div
                 className="template-progress-fill h-full rounded-full transition-all duration-300"
                 style={{ width: `${Math.max(4, pct)}%` }}
@@ -172,11 +194,15 @@ export function BarDistributionChart({
 export function CompletionRing({
   percent,
   label,
-  size = 86,
+  valueText,
+  size = 84,
+  strokeColor = '#2E81D3',
 }: {
   percent: number;
   label: string;
+  valueText?: string;
   size?: number;
+  strokeColor?: string;
 }) {
   const stroke = 8;
   const radius = (size - stroke) / 2;
@@ -185,7 +211,7 @@ export function CompletionRing({
   const offset = circumference - (clamped / 100) * circumference;
 
   return (
-    <div className="flex flex-col items-center gap-1.5">
+    <div className="flex flex-col items-center gap-1.5 text-center">
       <div className="relative flex items-center justify-center" style={{ width: size, height: size }}>
         <svg width={size} height={size} className="-rotate-90">
           <circle
@@ -193,7 +219,7 @@ export function CompletionRing({
             cy={size / 2}
             r={radius}
             fill="none"
-            stroke="var(--bg-elevated)"
+            stroke="rgba(209, 226, 243, 0.7)"
             strokeWidth={stroke}
           />
           <circle
@@ -201,18 +227,18 @@ export function CompletionRing({
             cy={size / 2}
             r={radius}
             fill="none"
-            stroke="#3583C6"
+            stroke={strokeColor}
             strokeWidth={stroke}
             strokeDasharray={circumference}
             strokeDashoffset={offset}
             strokeLinecap="round"
           />
         </svg>
-        <span className="absolute font-display text-sm font-bold text-text-heading">
-          {clamped}%
+        <span className="absolute font-display text-sm font-bold text-[#0A3566]">
+          {valueText ?? `${clamped}%`}
         </span>
       </div>
-      <span className="text-[11px] font-medium text-text-muted">{label}</span>
+      <span className="text-[11px] font-medium text-[#48627E]">{label}</span>
     </div>
   );
 }
