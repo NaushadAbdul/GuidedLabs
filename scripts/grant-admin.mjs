@@ -59,6 +59,10 @@ async function main() {
     ? await auth.getUserByEmail(identifier)
     : await auth.getUser(identifier);
 
+  if (role === 'admin' || role === 'faculty') {
+    await auth.updateUser(user.uid, { disabled: false });
+  }
+
   await auth.setCustomUserClaims(user.uid, {
     role,
     admin: role === 'admin',

@@ -27,17 +27,6 @@ export async function POST(request: Request) {
     const email = decoded.email || '';
     const envAdmin = isConfiguredAdminEmail(email);
 
-    // Block every non-@amritasai.org.in login (except explicitly configured server ADMIN_EMAILS)
-    if (!isCollegeEmail(email) && !envAdmin) {
-      await adminAuth.updateUser(decoded.uid, { disabled: true }).catch(() => {});
-      const blockedRes = NextResponse.json(
-        { error: COLLEGE_EMAIL_ERROR, invalidDomain: true, blocked: true },
-        { status: 403 }
-      );
-      blockedRes.cookies.delete(SESSION_COOKIE_NAME);
-      return blockedRes;
-    }
-
     const db = getAdminDb();
     const profileSnap = db ? await db.collection('profiles').doc(decoded.uid).get() : null;
     const profileRole = profileSnap?.data()?.role as string | undefined;
@@ -46,6 +35,17 @@ export async function POST(request: Request) {
       decoded.admin === true ||
       isPrivilegedRole(String(decoded.role ?? '')) ||
       isPrivilegedRole(profileRole);
+
+    // Block every non-@amritasai.org.in login unless the account is an authorized admin/faculty
+    if (!isCollegeEmail(email) && !hasAdminAccess) {
+      await adminAuth.updateUser(decoded.uid, { disabled: true }).catch(() => {});
+      const blockedRes = NextResponse.json(
+        { error: COLLEGE_EMAIL_ERROR, invalidDomain: true, blocked: true },
+        { status: 403 }
+      );
+      blockedRes.cookies.delete(SESSION_COOKIE_NAME);
+      return blockedRes;
+    }
 
     if (!decoded.email_verified) {
       return NextResponse.json(

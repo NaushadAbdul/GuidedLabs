@@ -11,6 +11,7 @@ import {
   type User,
 } from 'firebase/auth';
 import { Loader2 } from 'lucide-react';
+import { ALLOWED_EMAIL_DOMAIN } from '@/lib/constants/academy';
 import { getFirebaseAuth } from '@/lib/firebase/client';
 
 function GoogleLogoSvg() {
@@ -149,6 +150,10 @@ export function GoogleAuthButton({
       } else if (code === 'auth/account-exists-with-different-credential') {
         onError(
           'An account already exists with this email using password login. Sign in with your password first.'
+        );
+      } else if (code === 'auth/user-disabled') {
+        onError(
+          `This account has been disabled or blocked. Only active @${ALLOWED_EMAIL_DOMAIN} college accounts (or authorized admins) can sign in.`
         );
       } else {
         onError(err instanceof Error ? err.message : 'Google sign-in failed.');
