@@ -4,28 +4,38 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
+  Bell,
   BookOpen,
+  ClipboardCheck,
   FolderGit2,
   GitBranch,
   LayoutDashboard,
   LogOut,
+  Megaphone,
   Menu,
+  Moon,
+  Pin,
   Route,
   Search,
+  ShieldCheck,
+  Sun,
   Terminal,
   Trophy,
   User,
   X,
 } from 'lucide-react';
 import { AcademyLogo } from '@/components/brand/AcademyLogo';
+import { useTheme } from '@/components/theme/ThemeProvider';
 import { MAIN_NAV_ITEMS } from '@/lib/constants/academy';
 import { getFirebaseAuth } from '@/lib/firebase/client';
+import type { AdminAnnouncement } from '@/types/database';
 import { signOut } from 'firebase/auth';
 
 const ICON_MAP = {
   LayoutDashboard,
   Route,
   BookOpen,
+  ClipboardCheck,
   FolderGit2,
   Terminal,
   GitBranch,
@@ -53,15 +63,25 @@ export function AppShell({
   children,
   userSummary,
   backendConfigured = true,
+  canAccessAdmin = false,
+  announcements = [],
+  maintenanceBanner = '',
 }: {
   children: React.ReactNode;
   userSummary: AppShellUserSummary | null;
   backendConfigured?: boolean;
+  canAccessAdmin?: boolean;
+  announcements?: AdminAnnouncement[];
+  maintenanceBanner?: string;
 }) {
   const pathname = usePathname();
   const router = useRouter();
+  const { theme, toggleTheme } = useTheme();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
+  const [notifOpen, setNotifOpen] = useState(false);
+
+  const pinnedAnnouncement = announcements.find((a) => a.pinned) ?? null;
 
   const handleLogout = async () => {
     setLoggingOut(true);
@@ -83,6 +103,15 @@ export function AppShell({
         >
           Setup Notice: Firebase Admin SDK credentials are not configured in <code>.env.local</code>.
           Catalog browsing and local code sandboxes work; server-verified auth and cloud progress require Firebase Admin keys.
+        </div>
+      )}
+
+      {maintenanceBanner && (
+        <div
+          role="status"
+          className="border-b border-[#3583C6]/25 bg-[#E8F1FA] px-4 py-2 text-center text-xs font-medium text-[#10253A] dark:bg-[#1c2c3c] dark:text-[#eef3f7]"
+        >
+          {maintenanceBanner}
         </div>
       )}
 
@@ -111,34 +140,110 @@ export function AppShell({
             </Link>
           </div>
 
-          {!userSummary && (
-            <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2">
+            {canAccessAdmin && (
               <Link
-                href="/courses"
-                className="hidden rounded-full px-3.5 py-2 text-sm font-medium text-text-nav hover:bg-bg-elevated sm:inline-flex"
+                href="/admin"
+                className="hidden items-center gap-1.5 rounded-full border border-[#3583C6]/35 bg-[#E8F1FA] px-3.5 py-1.5 text-xs font-semibold text-[#1B3B57] transition hover:bg-[#d8e8f7] dark:bg-[#1c2c3c] dark:text-[#eef3f7] sm:inline-flex"
               >
-                Courses
+                <ShieldCheck className="h-3.5 w-3.5 text-[#3583C6]" />
+                Admin Console
               </Link>
-              <Link
-                href="/playground"
-                className="hidden rounded-full px-3.5 py-2 text-sm font-medium text-text-nav hover:bg-bg-elevated sm:inline-flex"
-              >
-                Playground
-              </Link>
-              <Link
-                href="/login"
-                className="rounded-full border border-border-subtle bg-bg-secondary px-4 py-2 text-sm font-medium text-text-primary hover:bg-bg-elevated"
-              >
-                Sign In
-              </Link>
-              <Link
-                href="/register"
-                className="template-btn-blue rounded-full px-4 py-2 text-sm font-semibold"
-              >
-                Create Account
-              </Link>
-            </div>
-          )}
+            )}
+
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label="Toggle color theme"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border-subtle bg-bg-subtle text-text-secondary transition hover:bg-bg-elevated hover:text-text-heading"
+            >
+              {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            </button>
+
+            {userSummary && (
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => setNotifOpen((v) => !v)}
+                  aria-label="Platform announcements"
+                  className="relative inline-flex h-9 w-9 items-center justify-center rounded-full border border-border-subtle bg-bg-subtle text-text-secondary transition hover:bg-bg-elevated hover:text-text-heading"
+                >
+                  <Bell className="h-4 w-4" />
+                  {announcements.length > 0 && (
+                    <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-[#3583C6]" />
+                  )}
+                </button>
+                {notifOpen && (
+                  <div className="template-card absolute right-0 mt-2 w-80 p-3 shadow-lg">
+                    <div className="flex items-center justify-between border-b border-border-subtle pb-2">
+                      <span className="flex items-center gap-1.5 text-xs font-semibold text-text-heading">
+                        <Megaphone className="h-3.5 w-3.5 text-[#3583C6]" /> Announcements
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setNotifOpen(false)}
+                        className="text-xs text-text-muted hover:text-text-primary"
+                      >
+                        Close
+                      </button>
+                    </div>
+                    {announcements.length === 0 ? (
+                      <p className="py-4 text-center text-xs text-text-muted">
+                        No announcements yet.
+                      </p>
+                    ) : (
+                      <div className="mt-2 max-h-72 space-y-2 overflow-y-auto">
+                        {announcements.map((a) => (
+                          <div
+                            key={a.id}
+                            className="rounded-xl border border-border-subtle bg-bg-primary p-2.5 text-xs"
+                          >
+                            <div className="flex items-center justify-between gap-1">
+                              <span className="font-semibold text-text-heading">{a.title}</span>
+                              {a.pinned && <Pin className="h-3 w-3 shrink-0 text-[#3583C6]" />}
+                            </div>
+                            <p className="mt-1 text-text-secondary">{a.message}</p>
+                            <p className="mt-1 text-[10px] text-text-muted">
+                              {new Date(a.created_at).toLocaleDateString()}
+                            </p>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {!userSummary && (
+              <div className="flex items-center gap-2.5">
+                <Link
+                  href="/courses"
+                  className="hidden rounded-full px-3.5 py-2 text-sm font-medium text-text-nav hover:bg-bg-elevated sm:inline-flex"
+                >
+                  Courses
+                </Link>
+                <Link
+                  href="/playground"
+                  className="hidden rounded-full px-3.5 py-2 text-sm font-medium text-text-nav hover:bg-bg-elevated sm:inline-flex"
+                >
+                  Playground
+                </Link>
+                <Link
+                  href="/login"
+                  className="rounded-full border border-border-subtle bg-bg-secondary px-4 py-2 text-sm font-medium text-text-primary hover:bg-bg-elevated"
+                >
+                  Sign In
+                </Link>
+                <Link
+                  href="/register"
+                  className="template-btn-blue rounded-full px-4 py-2 text-sm font-semibold"
+                >
+                  Create Account
+                </Link>
+              </div>
+            )}
+          </div>
         </div>
       </header>
 
@@ -166,6 +271,16 @@ export function AppShell({
                 </Link>
               );
             })}
+
+            {canAccessAdmin && (
+              <Link
+                href="/admin"
+                className="mt-3 flex items-center gap-3 rounded-xl border border-[#3583C6]/25 bg-[#E8F1FA]/70 px-3.5 py-2.5 text-[14px] font-semibold text-[#1B3B57] transition hover:bg-[#d8e8f7] dark:bg-[#1c2c3c] dark:text-[#eef3f7]"
+              >
+                <ShieldCheck className="h-4 w-4 shrink-0 text-[#3583C6]" />
+                <span>Admin Console</span>
+              </Link>
+            )}
           </nav>
 
           {userSummary && (
@@ -224,6 +339,16 @@ export function AppShell({
                     </Link>
                   );
                 })}
+                {canAccessAdmin && (
+                  <Link
+                    href="/admin"
+                    onClick={() => setMobileOpen(false)}
+                    className="mt-2 flex items-center gap-3 rounded-lg border border-[#3583C6]/25 bg-[#E8F1FA] px-3 py-2.5 text-sm font-semibold text-[#1B3B57]"
+                  >
+                    <ShieldCheck className="h-4 w-4 text-[#3583C6]" />
+                    <span>Admin Console</span>
+                  </Link>
+                )}
               </nav>
               {userSummary && (
                 <button
@@ -240,7 +365,18 @@ export function AppShell({
         )}
 
         {/* Main Content */}
-        <main className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8">{children}</main>
+        <main className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8">
+          {pinnedAnnouncement && (
+            <div className="mb-5 flex items-start gap-3 rounded-2xl border border-[#DCE6C8] bg-[#F5F9EB] px-4 py-3 text-xs text-[#2C3A1D] dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-200">
+              <Megaphone className="mt-0.5 h-4 w-4 shrink-0 text-[#4C7A2B]" />
+              <div className="min-w-0 flex-1">
+                <span className="font-semibold">{pinnedAnnouncement.title}: </span>
+                <span>{pinnedAnnouncement.message}</span>
+              </div>
+            </div>
+          )}
+          {children}
+        </main>
       </div>
     </div>
   );

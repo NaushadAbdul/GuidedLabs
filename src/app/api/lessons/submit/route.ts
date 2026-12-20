@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getLessonFromCourse } from '@/data/courses';
+import { getLessonFromCourseLive } from '@/lib/courses/repository';
 import { evaluateTestCases } from '@/lib/execution/evaluator';
 import { getAdminDb, getAuthenticatedUser } from '@/lib/firebase/admin';
 import {
@@ -46,7 +46,7 @@ export async function POST(request: Request) {
     sqlRows?: { columns: string[]; values: unknown[][] }[];
   };
 
-  const found = getLessonFromCourse(courseSlug, lessonSlug);
+  const found = await getLessonFromCourseLive(courseSlug, lessonSlug);
   if (!found || found.lesson.exercise.id !== exerciseId) {
     return NextResponse.json({ error: 'Lesson or exercise not found.' }, { status: 404 });
   }

@@ -1,5 +1,6 @@
 import { ACHIEVEMENTS_CATALOG } from '@/data/achievements';
-import { getCourseBySlug } from '@/data/courses';
+import { getPlatformGeneralSettings } from '@/lib/admin/settings';
+import { getCourseBySlugLive } from '@/lib/courses/repository';
 import { getAdminDb } from '@/lib/firebase/admin';
 
 function sanitizeDocId(raw: string): string {
@@ -169,8 +170,16 @@ export async function syncStudentAchievementsAndCertificates(params: {
   let issuedCertificateCode: string | null = null;
 
   if (params.courseSlugJustCompleted) {
-    const course = getCourseBySlug(params.courseSlugJustCompleted);
-    if (course && course.status === 'published' && course.lessons.length > 0) {
+    const [course, generalSettings] = await Promise.all([
+      getCourseBySlugLive(params.courseSlugJustCompleted),
+      getPlatformGeneralSettings(),
+    ]);
+    if (
+      generalSettings.auto_issue_certificates &&
+      course &&
+      course.status === 'published' &&
+      course.lessons.length > 0
+    ) {
       const doneInCourse = lessonsSnap.docs.filter(
         (d) => d.data().course_slug === course.slug
       ).length;

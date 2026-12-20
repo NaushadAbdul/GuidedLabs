@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { isConfiguredAdminEmail, isPrivilegedRole } from '@/lib/admin/auth';
 import { COLLEGE_EMAIL_ERROR, isCollegeEmail } from '@/lib/constants/academy';
 import { getAdminAuth, getAdminDb, SESSION_COOKIE_NAME } from '@/lib/firebase/admin';
 
@@ -23,12 +24,29 @@ export async function POST(request: Request) {
 
   try {
     const decoded = await adminAuth.verifyIdToken(body.idToken, true);
-    if (!isCollegeEmail(decoded.email || '')) {
-      return NextResponse.json(
-        { error: COLLEGE_EMAIL_ERROR, invalidDomain: true },
+    const email = decoded.email || '';
+    const envAdmin = isConfiguredAdminEmail(email);
+
+    // Block every non-@amritasai.org.in login (except explicitly configured server ADMIN_EMAILS)
+    if (!isCollegeEmail(email) && !envAdmin) {
+      await adminAuth.updateUser(decoded.uid, { disabled: true }).catch(() => {});
+      const blockedRes = NextResponse.json(
+        { error: COLLEGE_EMAIL_ERROR, invalidDomain: true, blocked: true },
         { status: 403 }
       );
+      blockedRes.cookies.delete(SESSION_COOKIE_NAME);
+      return blockedRes;
     }
+
+    const db = getAdminDb();
+    const profileSnap = db ? await db.collection('profiles').doc(decoded.uid).get() : null;
+    const profileRole = profileSnap?.data()?.role as string | undefined;
+    const hasAdminAccess =
+      envAdmin ||
+      decoded.admin === true ||
+      isPrivilegedRole(String(decoded.role ?? '')) ||
+      isPrivilegedRole(profileRole);
+
     if (!decoded.email_verified) {
       return NextResponse.json(
         { error: 'Please verify your email address before signing in.', requiresVerification: true },
@@ -40,8 +58,6 @@ export async function POST(request: Request) {
       expiresIn: FIVE_DAYS_MS,
     });
 
-    const db = getAdminDb();
-    const profileSnap = db ? await db.collection('profiles').doc(decoded.uid).get() : null;
     const hasProfile = Boolean(profileSnap?.exists);
 
     const forwardedProto = request.headers.get('x-forwarded-proto');
@@ -49,7 +65,12 @@ export async function POST(request: Request) {
       forwardedProto === 'https' ||
       (forwardedProto == null && request.url.startsWith('https://'));
 
-    const response = NextResponse.json({ ok: true, uid: decoded.uid, hasProfile });
+    const response = NextResponse.json({
+      ok: true,
+      uid: decoded.uid,
+      hasProfile,
+      isAdmin: hasAdminAccess,
+    });
     response.cookies.set(SESSION_COOKIE_NAME, sessionCookie, {
       maxAge: FIVE_DAYS_MS / 1000,
       httpOnly: true,

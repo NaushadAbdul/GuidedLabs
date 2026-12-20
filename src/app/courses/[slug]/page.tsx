@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 import { AcademyPageFrame } from '@/components/layout/AcademyPageFrame';
 import { CourseArtwork } from '@/components/courses/CourseArtwork';
-import { getCourseBySlug } from '@/data/courses';
+import { getCourseBySlugLive } from '@/lib/courses/repository';
 import { getProjectBySlug } from '@/data/projects';
 import {
   computeCourseExamProgress,
@@ -31,7 +31,7 @@ export default async function CourseDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const course = getCourseBySlug(slug);
+  const course = await getCourseBySlugLive(slug);
   if (!course) notFound();
 
   const completedSlugs = new Set<string>();

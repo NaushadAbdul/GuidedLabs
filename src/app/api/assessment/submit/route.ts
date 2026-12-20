@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getPublishedCourses } from '@/data/courses';
+import { getPublishedCoursesLive } from '@/lib/courses/repository';
 import { evaluateDiagnosticAssessment } from '@/lib/assessment/engine';
 import { getAdminDb, getAuthenticatedUser } from '@/lib/firebase/admin';
 import {
@@ -62,7 +62,7 @@ export async function POST(request: Request) {
 
   const completedCourseSlugs: string[] = [];
   const inProgressCourseSlugs: string[] = [];
-  for (const course of getPublishedCourses()) {
+  for (const course of await getPublishedCoursesLive()) {
     const doneCount = course.lessons.filter((l) =>
       completedMap.has(`${course.slug}:${l.slug}`)
     ).length;

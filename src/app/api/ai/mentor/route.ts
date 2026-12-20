@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { askAiMentor } from '@/lib/ai/mentor';
+import { getPlatformAiSettings } from '@/lib/admin/settings';
 import { getAdminDb, getAuthenticatedUser } from '@/lib/firebase/admin';
 import { isFirebaseAdminConfigured } from '@/lib/firebase/config';
 import { checkRateLimit } from '@/lib/security/rate-limit';
@@ -18,16 +19,25 @@ export async function POST(request: Request) {
     userId = user.uid;
   }
 
+  const aiSettings = await getPlatformAiSettings();
+  if (!aiSettings.ai_enabled) {
+    return NextResponse.json(
+      { error: 'The AI Learning Mentor has been temporarily paused by the administrator.' },
+      { status: 503 }
+    );
+  }
+
+  const rateLimitCount = Math.max(1, aiSettings.rate_limit_per_10min || 15);
   const rate = checkRateLimit({
     key: `ai-mentor:${userId}`,
-    limit: 15,
+    limit: rateLimitCount,
     windowMs: 10 * 60_000,
   });
 
   if (!rate.allowed) {
     return NextResponse.json(
       {
-        error: `AI Mentor rate limit reached (15 requests per 10 minutes). Try again in ${rate.retryAfterSec}s.`,
+        error: `AI Mentor rate limit reached (${rateLimitCount} requests per 10 minutes). Try again in ${rate.retryAfterSec}s.`,
       },
       { status: 429 }
     );
@@ -48,8 +58,19 @@ export async function POST(request: Request) {
     );
   }
 
+  if (!aiSettings.allowed_actions.includes(parsed.data.action)) {
+    return NextResponse.json(
+      { error: `The "${parsed.data.action}" AI action is currently disabled by administrators.` },
+      { status: 403 }
+    );
+  }
+
   try {
-    const result = await askAiMentor(parsed.data);
+    const result = await askAiMentor({
+      ...parsed.data,
+      systemPromptAddendum: aiSettings.system_prompt_addendum,
+      maxOutputTokens: aiSettings.max_output_tokens,
+    });
     const db = getAdminDb();
 
     if (db && userId !== 'guest' && result.available) {

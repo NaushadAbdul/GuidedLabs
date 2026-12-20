@@ -11,11 +11,6 @@ import {
   type User,
 } from 'firebase/auth';
 import { Loader2 } from 'lucide-react';
-import {
-  ALLOWED_EMAIL_DOMAIN,
-  COLLEGE_EMAIL_ERROR,
-  isCollegeEmail,
-} from '@/lib/constants/academy';
 import { getFirebaseAuth } from '@/lib/firebase/client';
 
 function GoogleLogoSvg() {
@@ -60,14 +55,6 @@ export function GoogleAuthButton({
 
   const establishSessionAndRoute = useCallback(
     async (user: User) => {
-      if (!isCollegeEmail(user.email || '')) {
-        const auth = getFirebaseAuth();
-        if (auth) await signOut(auth).catch(() => {});
-        onError(COLLEGE_EMAIL_ERROR);
-        setLoading(false);
-        return;
-      }
-
       const idToken = await user.getIdToken(true);
       const sessionRes = await fetch('/api/auth/session', {
         method: 'POST',
@@ -76,13 +63,19 @@ export function GoogleAuthButton({
       });
       const sessionData = await sessionRes.json();
       if (!sessionRes.ok) {
+        if (sessionData.invalidDomain) {
+          const auth = getFirebaseAuth();
+          if (auth) await signOut(auth).catch(() => {});
+        }
         onError(sessionData.error || 'Could not establish server session.');
         setLoading(false);
         return;
       }
 
-      if (sessionData.hasProfile) {
-        router.push(safeNext);
+      if (sessionData.hasProfile || sessionData.isAdmin) {
+        const target =
+          safeNext === '/paths' && sessionData.isAdmin ? '/admin' : safeNext;
+        router.push(target);
       } else {
         router.push(`/complete-profile?next=${encodeURIComponent(safeNext)}`);
       }
@@ -125,7 +118,7 @@ export function GoogleAuthButton({
 
     setLoading(true);
     const provider = new GoogleAuthProvider();
-    provider.setCustomParameters({ prompt: 'select_account', hd: ALLOWED_EMAIL_DOMAIN });
+    provider.setCustomParameters({ prompt: 'select_account' });
 
     try {
       const cred = await signInWithPopup(auth, provider);

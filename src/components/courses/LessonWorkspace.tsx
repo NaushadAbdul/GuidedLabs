@@ -22,6 +22,7 @@ import {
   RotateCcw,
   Send,
   Sparkles,
+  Square,
   Terminal,
   Trophy,
   X,
@@ -34,6 +35,8 @@ import { LessonVisualDiagrams } from '@/components/courses/LessonVisualDiagrams'
 import { QuickQuizWidget } from '@/components/courses/QuickQuizWidget';
 import { CodeVisualizerPane } from '@/components/playground/CodeVisualizerPane';
 import { TerminalVisualizerPanel } from '@/components/playground/TerminalVisualizerPanel';
+import { LANGUAGE_RUNTIME_BADGES } from '@/lib/execution/error-helper';
+import { detectInputPrompts } from '@/lib/execution/input-prompts';
 import { executeStudentCode, type ExtendedExecutionResult } from '@/lib/execution/runner';
 import { getClientAuthHeaders } from '@/lib/firebase/client-headers';
 import type { CourseDefinition, LessonDefinition } from '@/types/database';
@@ -71,6 +74,14 @@ export function LessonWorkspace({
   const [isFlipped, setIsFlipped] = useState(false);
   const [bottomTab, setBottomTab] = useState<BottomTab>('console');
   const [highlightedLine, setHighlightedLine] = useState<number | null>(null);
+  const [customStdin, setCustomStdin] = useState(lesson.exercise.test_cases[0]?.input_data ?? '');
+  const [showStdinBox, setShowStdinBox] = useState(
+    Boolean(lesson.exercise.test_cases[0]?.input_data)
+  );
+  const [inputPromptModal, setInputPromptModal] = useState<{
+    prompts: string[];
+    values: string[];
+  } | null>(null);
   const [outputHeight, setOutputHeight] = useState(275);
   const [isDraggingOutput, setIsDraggingOutput] = useState(false);
   const [leftPanePct, setLeftPanePct] = useState(42);
@@ -78,6 +89,7 @@ export function LessonWorkspace({
   const splitContainerRef = useRef<HTMLDivElement | null>(null);
   const rightColRef = useRef<HTMLElement | null>(null);
   const dragStartRef = useRef<{ y: number; height: number } | null>(null);
+  const runAbortRef = useRef<AbortController | null>(null);
   const [revealedHints, setRevealedHints] = useState(() =>
     lesson.exercise.hints.length > 0 ? 1 : 0
   );
@@ -243,7 +255,17 @@ export function LessonWorkspace({
     });
   }, []);
 
-  const handleRun = async () => {
+  useEffect(() => {
+    return () => {
+      runAbortRef.current?.abort();
+    };
+  }, []);
+
+  const executeRun = async (stdinOverride?: string) => {
+    runAbortRef.current?.abort();
+    const controller = new AbortController();
+    runAbortRef.current = controller;
+
     setRunning(true);
     setAttempted(true);
     setSubmitBanner(null);
@@ -251,9 +273,23 @@ export function LessonWorkspace({
       const exec = await executeStudentCode({
         language: lesson.exercise.language,
         code,
+        stdin: stdinOverride ?? customStdin,
         testCases,
+        signal: controller.signal,
       });
       setResult(exec);
+      if (!controller.signal.aborted && exec.runner !== 'remote-api' && exec.runner !== 'unavailable') {
+        fetch('/api/logs/execution', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            language: lesson.exercise.language,
+            runner: exec.runner,
+            durationMs: Math.round(exec.durationMs || 0),
+            status: exec.stderr ? 'runtime_error' : 'success',
+          }),
+        }).catch(() => {});
+      }
       if (exec.stderr) {
         setBottomTab('console');
       } else if (
@@ -266,8 +302,31 @@ export function LessonWorkspace({
         setBottomTab('tests');
       }
     } finally {
+      if (runAbortRef.current === controller) {
+        runAbortRef.current = null;
+      }
       setRunning(false);
     }
+  };
+
+  const handleStop = () => {
+    runAbortRef.current?.abort();
+    runAbortRef.current = null;
+    setRunning(false);
+  };
+
+  const handleRun = async () => {
+    const prompts = detectInputPrompts(lesson.exercise.language, code);
+    if (prompts.length > 0 && !customStdin.trim()) {
+      setBottomTab('console');
+      setOutputHeight((h) => Math.max(h, 300));
+      setInputPromptModal({
+        prompts,
+        values: prompts.map(() => ''),
+      });
+      return;
+    }
+    await executeRun(customStdin);
   };
 
   const handleSubmit = async () => {
@@ -278,6 +337,7 @@ export function LessonWorkspace({
       const exec = await executeStudentCode({
         language: lesson.exercise.language,
         code,
+        stdin: testCases[0]?.input_data ?? '',
         testCases,
       });
       setResult(exec);
@@ -355,6 +415,8 @@ export function LessonWorkspace({
 
   const handleReset = () => {
     setCode(lesson.exercise.starter_code);
+    setCustomStdin(lesson.exercise.test_cases[0]?.input_data ?? '');
+    setInputPromptModal(null);
     setResult(null);
     setSubmitBanner(null);
   };
@@ -1019,6 +1081,17 @@ export function LessonWorkspace({
                 Reset
               </button>
 
+              {running && (
+                <button
+                  type="button"
+                  onClick={handleStop}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#B42318] px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-[#911C13]"
+                >
+                  <Square className="h-3 w-3 fill-current" />
+                  Stop
+                </button>
+              )}
+
               <button
                 type="button"
                 onClick={handleRun}
@@ -1211,6 +1284,114 @@ export function LessonWorkspace({
             <div className="min-h-0 flex-1 overflow-y-auto p-3 sm:p-4">
               {bottomTab === 'console' ? (
                 <div className="space-y-3">
+                  {lesson.exercise.language !== 'html' &&
+                    lesson.exercise.language !== 'css' &&
+                    lesson.exercise.language !== 'sql' && (
+                      <div className="rounded-lg border border-white/20 bg-[#628094]/80 p-2.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[11px] font-semibold uppercase tracking-wider text-[#DCEAF2]">
+                            Custom Input (stdin)
+                          </span>
+                          <div className="flex items-center gap-2">
+                            {customStdin.trim() && (
+                              <button
+                                type="button"
+                                onClick={() => setCustomStdin('')}
+                                className="text-[11px] font-medium text-[#FFE0DD] hover:underline"
+                              >
+                                Clear
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => setShowStdinBox((v) => !v)}
+                              className="rounded bg-white/15 px-2 py-0.5 text-[11px] font-semibold text-white hover:bg-white/25"
+                            >
+                              {showStdinBox ? 'Hide' : customStdin ? 'Edit Input' : 'Add Input'}
+                            </button>
+                          </div>
+                        </div>
+                        {showStdinBox && (
+                          <div className="mt-2">
+                            <textarea
+                              rows={2}
+                              value={customStdin}
+                              onChange={(e) => setCustomStdin(e.target.value)}
+                              placeholder="Enter input lines for input() / scanf() — one line per prompt (e.g. 5↵10)"
+                              className="w-full rounded-md border border-white/25 bg-[#536E81] px-2.5 py-1.5 font-mono text-xs text-white placeholder-[#DCEAF2]/70 focus:border-[#F2B8B5] focus:outline-none"
+                            />
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                  {inputPromptModal && (
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        const nextStdin = inputPromptModal.values.join('\n');
+                        setCustomStdin(nextStdin);
+                        setShowStdinBox(true);
+                        setInputPromptModal(null);
+                        executeRun(nextStdin);
+                      }}
+                      className="rounded-lg border border-[#F2B8B5]/60 bg-[#5C788B] p-3 text-xs text-white"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="font-semibold text-[#FFE0DD]">
+                          Your program reads input() — enter values below:
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => setInputPromptModal(null)}
+                          className="text-white/75 hover:text-white"
+                          aria-label="Close input prompt"
+                        >
+                          <X className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                      <div className="mt-2.5 space-y-2">
+                        {inputPromptModal.prompts.map((label, idx) => (
+                          <div key={idx} className="flex flex-col gap-1 sm:flex-row sm:items-center">
+                            <label className="min-w-[140px] font-mono text-[11px] text-[#DCEAF2]">
+                              {label}
+                            </label>
+                            <input
+                              type="text"
+                              autoFocus={idx === 0}
+                              value={inputPromptModal.values[idx] ?? ''}
+                              onChange={(e) => {
+                                const nextValues = [...inputPromptModal.values];
+                                nextValues[idx] = e.target.value;
+                                setInputPromptModal({ ...inputPromptModal, values: nextValues });
+                              }}
+                              placeholder={`Value ${idx + 1}`}
+                              className="flex-1 rounded-md border border-white/25 bg-[#4D6677] px-2.5 py-1 font-mono text-xs text-white placeholder-[#DCEAF2]/60 focus:border-[#F2B8B5] focus:outline-none"
+                            />
+                          </div>
+                        ))}
+                      </div>
+                      <div className="mt-3 flex flex-wrap items-center gap-2">
+                        <button
+                          type="submit"
+                          className="inline-flex items-center gap-1.5 rounded-full bg-[#3583C6] px-3.5 py-1 text-[11px] font-semibold text-white hover:brightness-110"
+                        >
+                          <Play className="h-3 w-3" /> Run with Input
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setInputPromptModal(null);
+                            executeRun('');
+                          }}
+                          className="rounded-full border border-white/25 px-3 py-1 text-[11px] font-medium text-[#E8F2F8] hover:bg-white/10"
+                        >
+                          Run Empty
+                        </button>
+                      </div>
+                    </form>
+                  )}
+
                   {isHtmlPreview && (
                     <div className="overflow-hidden rounded-lg border border-white/30 bg-white">
                       <iframe
@@ -1223,12 +1404,17 @@ export function LessonWorkspace({
                   )}
 
                   {!result ? (
-                    <p className="font-mono text-xs text-[#E8F2F8]">
-                      $ Click <span className="font-semibold text-[#FFE0DD]">Run Code</span> to
-                      execute your solution or{' '}
-                      <span className="font-semibold text-[#CFF5D8]">Submit Code</span> to evaluate
-                      test cases and record XP.
-                    </p>
+                    <div className="space-y-1.5">
+                      <p className="font-mono text-xs text-[#E8F2F8]">
+                        $ Click <span className="font-semibold text-[#FFE0DD]">Run Code</span> to
+                        execute your solution or{' '}
+                        <span className="font-semibold text-[#CFF5D8]">Submit Code</span> to evaluate
+                        test cases and record XP.
+                      </p>
+                      <p className="text-[11px] text-[#DCEAF2]">
+                        {LANGUAGE_RUNTIME_BADGES[lesson.exercise.language]}
+                      </p>
+                    </div>
                   ) : (
                     <>
                       {result.stdout && (
@@ -1250,9 +1436,17 @@ export function LessonWorkspace({
                         </div>
                       )}
                       {result.stderr && (
-                        <pre className="whitespace-pre-wrap rounded-lg border border-[#F2B8B5]/60 bg-[#7A4E52] p-3 font-mono text-xs text-[#FFE9E7]">
-                          {result.stderr}
-                        </pre>
+                        <div className="space-y-2">
+                          <pre className="whitespace-pre-wrap rounded-lg border border-[#F2B8B5]/60 bg-[#7A4E52] p-3 font-mono text-xs text-[#FFE9E7]">
+                            {result.stderr}
+                          </pre>
+                          {result.friendlyHint && (
+                            <div className="flex items-start gap-2 rounded-lg border border-[#E8EFC2]/50 bg-[#4E6950] px-3 py-2 text-xs text-[#F5F9EB]">
+                              <Lightbulb className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#E8EFC2]" />
+                              <span>{result.friendlyHint}</span>
+                            </div>
+                          )}
+                        </div>
                       )}
                       {result.sqlRows && result.sqlRows.length > 0 && (
                         <div className="overflow-x-auto rounded-lg border border-white/25 bg-[#628094] p-2">
@@ -1342,7 +1536,7 @@ export function LessonWorkspace({
                   <TerminalVisualizerPanel
                     language={lesson.exercise.language}
                     code={code}
-                    stdin={testCases[0]?.input_data ?? ''}
+                    stdin={customStdin}
                     onHighlightLine={setHighlightedLine}
                     onClose={() => setBottomTab('console')}
                   />

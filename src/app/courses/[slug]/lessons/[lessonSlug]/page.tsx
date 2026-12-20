@@ -3,7 +3,7 @@ import { notFound, redirect } from 'next/navigation';
 import { Lock } from 'lucide-react';
 import { AcademyPageFrame } from '@/components/layout/AcademyPageFrame';
 import { LessonWorkspace } from '@/components/courses/LessonWorkspace';
-import { getLessonFromCourse } from '@/data/courses';
+import { getLessonFromCourseLive } from '@/lib/courses/repository';
 import { computeCourseExamProgress, PASSING_SCORE_PERCENT } from '@/lib/exams/engine';
 import { getAdminDb, getAuthenticatedUser } from '@/lib/firebase/admin';
 import { isFirebaseAdminConfigured, isRemoteRunnerConfigured } from '@/lib/firebase/config';
@@ -16,7 +16,7 @@ export default async function LessonPage({
   params: Promise<{ slug: string; lessonSlug: string }>;
 }) {
   const { slug, lessonSlug } = await params;
-  const found = getLessonFromCourse(slug, lessonSlug);
+  const found = await getLessonFromCourseLive(slug, lessonSlug);
   if (!found) notFound();
 
   let initiallyCompleted = false;

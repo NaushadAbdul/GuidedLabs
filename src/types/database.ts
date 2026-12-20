@@ -1,4 +1,4 @@
-export type UserRole = 'student' | 'faculty';
+export type UserRole = 'student' | 'faculty' | 'admin';
 
 export type DifficultyLevel = 'beginner' | 'intermediate' | 'advanced';
 
@@ -132,6 +132,8 @@ export interface LessonPedagogy {
   suggested_modifications: string[];
   common_mistakes: LessonMistake[];
   quick_quiz: LessonQuizQuestion[];
+  practice_questions?: string[];
+  real_world_applications?: string[];
   challenge_problem: {
     title: string;
     prompt: string;
@@ -153,6 +155,8 @@ export interface LessonDefinition {
   estimated_minutes: number;
   xp_reward: number;
   sort_order: number;
+  source_pages?: number[];
+  level_tier?: 'basic' | 'intermediate' | 'advanced';
   exercise: LessonExercise;
   pedagogy?: LessonPedagogy;
 }
@@ -162,6 +166,9 @@ export interface CourseModuleDefinition {
   title: string;
   description: string;
   sort_order: number;
+  difficulty?: DifficultyLevel;
+  level_tier?: 'basic' | 'intermediate' | 'advanced';
+  estimated_hours?: number;
 }
 
 export interface CourseTheoryTopic {
@@ -315,4 +322,90 @@ export interface ExecutionResult {
     expected?: string;
     actual?: string;
   }[];
+}
+
+export interface AdminAnnouncement {
+  id: string;
+  title: string;
+  message: string;
+  priority: 'info' | 'important' | 'urgent';
+  audience: 'all' | 'branch' | 'year';
+  target_branch?: string;
+  target_year?: number | null;
+  pinned: boolean;
+  published: boolean;
+  author_uid: string;
+  author_name: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface AdminAssignment {
+  id: string;
+  title: string;
+  course_slug: string;
+  description: string;
+  language: SupportedLanguage;
+  starter_code: string;
+  due_date: string | null;
+  xp_reward: number;
+  max_score: number;
+  published: boolean;
+  created_by: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface AssignmentSubmissionRecord {
+  id: string;
+  assignment_id: string;
+  assignment_title?: string;
+  user_id: string;
+  student_name?: string;
+  student_roll?: string;
+  language: SupportedLanguage;
+  source_code: string;
+  stdout: string;
+  stderr: string;
+  status: 'submitted' | 'reviewed' | 'needs_revision';
+  score: number | null;
+  feedback: string;
+  submitted_at: string;
+  reviewed_at: string | null;
+  reviewed_by: string | null;
+}
+
+export interface PlatformGeneralSettings {
+  platform_name: string;
+  college_name: string;
+  allowed_email_domain: string;
+  registration_open: boolean;
+  maintenance_banner: string;
+  auto_issue_certificates: boolean;
+  default_leaderboard_opt_in: boolean;
+  updated_at: string;
+  updated_by?: string;
+}
+
+export interface PlatformAiSettings {
+  ai_enabled: boolean;
+  rate_limit_per_10min: number;
+  allowed_actions: ('explain' | 'hint' | 'debug' | 'practice' | 'alternative' | 'translate')[];
+  system_prompt_addendum: string;
+  max_output_tokens: number;
+  updated_at: string;
+  updated_by?: string;
+}
+
+export interface AdminAuditLog {
+  id: string;
+  actor_uid: string;
+  actor_email: string;
+  actor_name: string;
+  action: string;
+  resource_type: string;
+  resource_id: string;
+  summary: string;
+  metadata?: Record<string, unknown>;
+  created_at: string;
 }

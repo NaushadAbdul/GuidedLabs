@@ -12,12 +12,14 @@ import {
   ExternalLink,
   GitBranch,
   Github,
+  Lightbulb,
   ListChecks,
   Loader2,
   Play,
   RotateCcw,
   Save,
   Sparkles,
+  Square,
   Terminal,
   X,
 } from 'lucide-react';
@@ -65,6 +67,7 @@ export function ProjectWorkspaceClient({
   const splitContainerRef = useRef<HTMLDivElement | null>(null);
   const rightColRef = useRef<HTMLElement | null>(null);
   const dragStartRef = useRef<{ y: number; height: number } | null>(null);
+  const runAbortRef = useRef<AbortController | null>(null);
 
   const enriched = BEGINNER_PROJECT_ENRICHMENTS[project.slug];
   const problemStatement = project.problem_statement ?? enriched?.problem_statement;
@@ -173,17 +176,40 @@ export function ProjectWorkspaceClient({
     );
   };
 
+  useEffect(() => {
+    return () => {
+      runAbortRef.current?.abort();
+    };
+  }, []);
+
   const handleRun = useCallback(async () => {
+    runAbortRef.current?.abort();
+    const controller = new AbortController();
+    runAbortRef.current = controller;
+
     setRunning(true);
     setBottomTab('terminal');
-    const res = await executeStudentCode({
-      language: project.language,
-      code,
-      stdin,
-    });
-    setExecResult(res);
-    setRunning(false);
+    try {
+      const res = await executeStudentCode({
+        language: project.language,
+        code,
+        stdin,
+        signal: controller.signal,
+      });
+      setExecResult(res);
+    } finally {
+      if (runAbortRef.current === controller) {
+        runAbortRef.current = null;
+      }
+      setRunning(false);
+    }
   }, [project.language, code, stdin]);
+
+  const handleStop = useCallback(() => {
+    runAbortRef.current?.abort();
+    runAbortRef.current = null;
+    setRunning(false);
+  }, []);
 
   const handleDownloadFile = () => {
     const blob = new Blob([code], { type: 'text/plain;charset=utf-8' });
@@ -366,6 +392,16 @@ export function ProjectWorkspaceClient({
           >
             <Github className="h-3.5 w-3.5" /> Push to GitHub
           </button>
+          {running && (
+            <button
+              type="button"
+              onClick={handleStop}
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#B42318] px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-[#911C13]"
+            >
+              <Square className="h-3 w-3 fill-current" />
+              Stop
+            </button>
+          )}
           <button
             type="button"
             onClick={handleRun}
@@ -840,9 +876,17 @@ export function ProjectWorkspaceClient({
                         </pre>
                       )}
                       {execResult.stderr && (
-                        <pre className="whitespace-pre-wrap rounded-lg border border-[#F2B8B5]/60 bg-[#7A4E52] p-3 font-mono text-xs text-[#FFE9E7]">
-                          {execResult.stderr}
-                        </pre>
+                        <div className="space-y-2">
+                          <pre className="whitespace-pre-wrap rounded-lg border border-[#F2B8B5]/60 bg-[#7A4E52] p-3 font-mono text-xs text-[#FFE9E7]">
+                            {execResult.stderr}
+                          </pre>
+                          {execResult.friendlyHint && (
+                            <div className="flex items-start gap-2 rounded-lg border border-[#E8EFC2]/50 bg-[#4E6950] px-3 py-2 text-xs text-[#F5F9EB]">
+                              <Lightbulb className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#E8EFC2]" />
+                              <span>{execResult.friendlyHint}</span>
+                            </div>
+                          )}
+                        </div>
                       )}
                       {!execResult.stdout && !execResult.stderr && (
                         <p className="font-mono text-xs text-[#E8F2F8]">

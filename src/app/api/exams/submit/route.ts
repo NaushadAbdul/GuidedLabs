@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import { getCourseBySlug } from '@/data/courses';
+import { getCourseBySlugLive } from '@/lib/courses/repository';
 import {
   buildGrandTestQuestions,
   buildModuleExamQuestions,
@@ -48,7 +48,7 @@ export async function POST(request: Request) {
   }
 
   const { courseSlug, examId, answers, violations } = parsed.data;
-  const course = getCourseBySlug(courseSlug);
+  const course = await getCourseBySlugLive(courseSlug);
   if (!course || course.status !== 'published') {
     return NextResponse.json({ error: 'Course not found.' }, { status: 404 });
   }

@@ -3,7 +3,7 @@ import { notFound, redirect } from 'next/navigation';
 import { Lock } from 'lucide-react';
 import { AcademyPageFrame } from '@/components/layout/AcademyPageFrame';
 import { CourseExamRunner } from '@/components/exams/CourseExamRunner';
-import { getCourseBySlug } from '@/data/courses';
+import { getCourseBySlugLive } from '@/lib/courses/repository';
 import {
   buildGrandTestQuestions,
   buildModuleExamQuestions,
@@ -23,7 +23,7 @@ export default async function CourseExamPage({
   params: Promise<{ slug: string; examId: string }>;
 }) {
   const { slug, examId } = await params;
-  const course = getCourseBySlug(slug);
+  const course = await getCourseBySlugLive(slug);
   if (!course || course.status !== 'published') notFound();
 
   const isGrandTest = examId === GRAND_TEST_ID;

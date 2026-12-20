@@ -6,6 +6,7 @@ import {
   COLLEGE_EMAIL_ERROR,
   isCollegeEmail,
 } from '@/lib/constants/academy';
+import { getPlatformGeneralSettings } from '@/lib/admin/settings';
 import { getAdminAuth, getAdminDb } from '@/lib/firebase/admin';
 import { rollNumberSchema } from '@/lib/validation/schemas';
 
@@ -34,6 +35,14 @@ export async function POST(request: Request) {
           'Firebase Admin SDK is not configured. Set FIREBASE_CLIENT_EMAIL and FIREBASE_PRIVATE_KEY (or GOOGLE_APPLICATION_CREDENTIALS) in .env.local.',
       },
       { status: 503 }
+    );
+  }
+
+  const generalSettings = await getPlatformGeneralSettings();
+  if (!generalSettings.registration_open) {
+    return NextResponse.json(
+      { error: 'New student registration is currently paused by the administrator.' },
+      { status: 403 }
     );
   }
 
@@ -124,7 +133,7 @@ export async function POST(request: Request) {
         experience_level: 'beginner',
         career_goal: 'software-development',
         learning_goals: [],
-        leaderboard_opt_in: false,
+        leaderboard_opt_in: Boolean(generalSettings.default_leaderboard_opt_in),
         onboarding_completed: false,
         email_verified: emailVerified,
         created_at: now,

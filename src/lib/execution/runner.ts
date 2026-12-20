@@ -1,5 +1,6 @@
 import { getClientAuthHeaders } from '@/lib/firebase/client-headers';
 import { evaluateTestCases } from './evaluator';
+import { formatBeginnerError } from './error-helper';
 import type { ExecutionResult, ExerciseTestCase, SupportedLanguage } from '@/types/database';
 
 interface WorkerPayload {
@@ -15,13 +16,50 @@ interface WorkerPayload {
 function runInWorker(
   workerPath: string,
   payload: Record<string, unknown>,
-  timeoutMs: number
+  timeoutMs: number,
+  signal?: AbortSignal
 ): Promise<WorkerPayload> {
   return new Promise((resolve) => {
-    const worker = new Worker(workerPath);
     const id = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 
+    if (signal?.aborted) {
+      resolve({
+        id,
+        success: false,
+        stdout: '',
+        stderr: 'Execution stopped by user.',
+        durationMs: 0,
+      });
+      return;
+    }
+
+    const worker = new Worker(workerPath);
+    const started = performance.now();
+    let settled = false;
+
+    const cleanup = () => {
+      clearTimeout(timer);
+      signal?.removeEventListener('abort', onAbort);
+    };
+
+    const onAbort = () => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      worker.terminate();
+      resolve({
+        id,
+        success: false,
+        stdout: '',
+        stderr: 'Execution stopped by user.',
+        durationMs: Math.round(performance.now() - started),
+      });
+    };
+
     const timer = setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      cleanup();
       worker.terminate();
       resolve({
         id,
@@ -32,14 +70,20 @@ function runInWorker(
       });
     }, timeoutMs);
 
+    signal?.addEventListener('abort', onAbort, { once: true });
+
     worker.onmessage = (event: MessageEvent<WorkerPayload>) => {
-      clearTimeout(timer);
+      if (settled) return;
+      settled = true;
+      cleanup();
       worker.terminate();
       resolve(event.data);
     };
 
     worker.onerror = (err) => {
-      clearTimeout(timer);
+      if (settled) return;
+      settled = true;
+      cleanup();
       worker.terminate();
       resolve({
         id,
@@ -57,6 +101,7 @@ function runInWorker(
 export interface ExtendedExecutionResult extends ExecutionResult {
   sqlRows?: { columns: string[]; values: unknown[][] }[];
   passedAll?: boolean;
+  friendlyHint?: string;
 }
 
 export async function executeStudentCode(params: {
@@ -64,22 +109,29 @@ export async function executeStudentCode(params: {
   code: string;
   stdin?: string;
   testCases?: ExerciseTestCase[];
+  signal?: AbortSignal;
 }): Promise<ExtendedExecutionResult> {
-  const { language, code, stdin = '', testCases = [] } = params;
+  const { language, code, stdin = '', testCases = [], signal } = params;
 
   if (language === 'python') {
     const assertions = testCases
       .filter((tc) => tc.test_type === 'python_assert')
       .map((tc) => ({ id: tc.id, code: tc.expected_output }));
 
-    // Pyodide first boot downloads WASM from CDN; allow 25s first time, 8s execution
-    const res = await runInWorker('/workers/pyodide-worker.js', { code, stdin, assertions }, 25000);
+    // Allow enough time for Pyodide WASM + auto-imported PyPI packages on first load
+    const res = await runInWorker(
+      '/workers/pyodide-worker.js',
+      { code, stdin, assertions },
+      45000,
+      signal
+    );
+    const { cleanedStderr, friendlyHint } = formatBeginnerError('python', res.stderr);
     const evaluated = testCases.length
       ? evaluateTestCases({
           testCases,
           sourceCode: code,
           stdout: res.stdout,
-          stderr: res.stderr,
+          stderr: cleanedStderr,
           assertResults: res.assertResults,
         })
       : null;
@@ -87,7 +139,8 @@ export async function executeStudentCode(params: {
     return {
       success: res.success,
       stdout: res.stdout,
-      stderr: res.stderr,
+      stderr: cleanedStderr,
+      friendlyHint,
       durationMs: res.durationMs,
       runner: 'pyodide-worker',
       testResults: evaluated?.results,
@@ -100,13 +153,14 @@ export async function executeStudentCode(params: {
       .filter((tc) => tc.test_type === 'js_assert')
       .map((tc) => ({ id: tc.id, code: tc.expected_output }));
 
-    const res = await runInWorker('/workers/js-worker.js', { code, assertions }, 5000);
+    const res = await runInWorker('/workers/js-worker.js', { code, stdin, assertions }, 5000, signal);
+    const { cleanedStderr, friendlyHint } = formatBeginnerError('javascript', res.stderr);
     const evaluated = testCases.length
       ? evaluateTestCases({
           testCases,
           sourceCode: code,
           stdout: res.stdout,
-          stderr: res.stderr,
+          stderr: cleanedStderr,
           assertResults: res.assertResults,
         })
       : null;
@@ -114,7 +168,8 @@ export async function executeStudentCode(params: {
     return {
       success: res.success,
       stdout: res.stdout,
-      stderr: res.stderr,
+      stderr: cleanedStderr,
+      friendlyHint,
       durationMs: res.durationMs,
       runner: 'js-worker',
       testResults: evaluated?.results,
@@ -123,13 +178,14 @@ export async function executeStudentCode(params: {
   }
 
   if (language === 'sql') {
-    const res = await runInWorker('/workers/sql-worker.js', { code }, 8000);
+    const res = await runInWorker('/workers/sql-worker.js', { code }, 8000, signal);
+    const { cleanedStderr, friendlyHint } = formatBeginnerError('sql', res.stderr);
     const evaluated = testCases.length
       ? evaluateTestCases({
           testCases,
           sourceCode: code,
           stdout: res.stdout,
-          stderr: res.stderr,
+          stderr: cleanedStderr,
           sqlRows: res.sqlRows,
         })
       : null;
@@ -137,7 +193,8 @@ export async function executeStudentCode(params: {
     return {
       success: res.success,
       stdout: res.stdout,
-      stderr: res.stderr,
+      stderr: cleanedStderr,
+      friendlyHint,
       durationMs: res.durationMs,
       runner: 'sql-wasm-worker',
       sqlRows: res.sqlRows,
@@ -173,6 +230,7 @@ export async function executeStudentCode(params: {
     const response = await fetch('/api/execute', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...authHeaders },
+      signal,
       body: JSON.stringify({ language, sourceCode: code, stdin }),
     });
     const json = await response.json();
@@ -186,31 +244,41 @@ export async function executeStudentCode(params: {
       };
     }
 
+    const rawStderr = json.stderr ?? '';
+    const { cleanedStderr, friendlyHint } = formatBeginnerError(language, rawStderr);
+
     const evaluated = testCases.length
       ? evaluateTestCases({
           testCases,
           sourceCode: code,
           stdout: json.stdout ?? '',
-          stderr: json.stderr ?? '',
+          stderr: cleanedStderr,
         })
       : null;
 
     return {
       success: Boolean(json.success),
       stdout: json.stdout ?? '',
-      stderr: json.stderr ?? '',
+      stderr: cleanedStderr,
+      friendlyHint,
       durationMs: json.durationMs ?? 0,
       runner: 'remote-api',
       testResults: evaluated?.results,
       passedAll: evaluated?.passedAll,
     };
   } catch (err) {
+    const aborted =
+      Boolean(signal?.aborted) || (err instanceof DOMException && err.name === 'AbortError');
     return {
       success: false,
       stdout: '',
-      stderr: err instanceof Error ? err.message : 'Network error calling execution service.',
+      stderr: aborted
+        ? 'Execution stopped by user.'
+        : err instanceof Error
+          ? err.message
+          : 'Network error calling execution service.',
       durationMs: 0,
-      runner: 'unavailable',
+      runner: aborted ? 'remote-api' : 'unavailable',
     };
   }
 }

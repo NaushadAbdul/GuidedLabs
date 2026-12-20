@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 import { AuthSplitShell } from '@/components/auth/AuthSplitShell';
 import { GoogleAuthButton } from '@/components/auth/GoogleAuthButton';
-import { COLLEGE_EMAIL_ERROR, isCollegeEmail } from '@/lib/constants/academy';
+import { ALLOWED_EMAIL_DOMAIN, isCollegeEmail } from '@/lib/constants/academy';
 import { getFirebaseAuth } from '@/lib/firebase/client';
 
 function LoginForm() {
@@ -38,11 +38,6 @@ function LoginForm() {
     setError(null);
 
     const normalizedEmail = email.trim().toLowerCase();
-    if (!isCollegeEmail(normalizedEmail)) {
-      setError(COLLEGE_EMAIL_ERROR);
-      return;
-    }
-
     setLoading(true);
 
     const auth = getFirebaseAuth();
@@ -56,19 +51,13 @@ function LoginForm() {
       const cred = await signInWithEmailAndPassword(auth, normalizedEmail, password);
       await cred.user.reload();
 
-      if (!isCollegeEmail(cred.user.email || '')) {
-        await signOut(auth).catch(() => {});
-        setError(COLLEGE_EMAIL_ERROR);
-        setLoading(false);
-        return;
-      }
+      const idToken = await cred.user.getIdToken(true);
 
-      if (!cred.user.emailVerified) {
+      if (!cred.user.emailVerified && isCollegeEmail(cred.user.email || normalizedEmail)) {
         router.push(`/verify-email?email=${encodeURIComponent(cred.user.email || normalizedEmail)}`);
         return;
       }
 
-      const idToken = await cred.user.getIdToken(true);
       const sessionRes = await fetch('/api/auth/session', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -77,14 +66,25 @@ function LoginForm() {
 
       const sessionData = await sessionRes.json();
       if (!sessionRes.ok) {
+        if (sessionData.invalidDomain) {
+          await signOut(auth).catch(() => {});
+        } else if (sessionData.requiresVerification) {
+          router.push(`/verify-email?email=${encodeURIComponent(cred.user.email || normalizedEmail)}`);
+          return;
+        }
         setError(sessionData.error || 'Could not establish server session.');
         setLoading(false);
         return;
       }
 
+      const explicitNext = searchParams.get('next');
       const safeNext =
-        nextPath.startsWith('/') && !nextPath.startsWith('//') ? nextPath : '/paths';
-      if (sessionData.hasProfile === false) {
+        explicitNext && explicitNext.startsWith('/') && !explicitNext.startsWith('//')
+          ? explicitNext
+          : sessionData.isAdmin
+            ? '/admin'
+            : '/paths';
+      if (sessionData.hasProfile === false && !sessionData.isAdmin) {
         router.push(`/complete-profile?next=${encodeURIComponent(safeNext)}`);
       } else {
         router.push(safeNext);
@@ -98,6 +98,10 @@ function LoginForm() {
         code === 'auth/user-not-found'
       ) {
         setError('Invalid email or password.');
+      } else if (code === 'auth/user-disabled') {
+        setError(
+          `This account has been blocked. Only active @${ALLOWED_EMAIL_DOMAIN} college accounts are allowed.`
+        );
       } else {
         setError(err instanceof Error ? err.message : 'Sign-in failed.');
       }
@@ -112,7 +116,8 @@ function LoginForm() {
           Login to Your Account
         </h1>
         <p className="mt-1 text-xs text-[#3F5E7E] sm:text-sm">
-          Access your courses, projects and more
+          Access your courses, projects and more with your{' '}
+          <span className="font-semibold text-[#0A3566]">@{ALLOWED_EMAIL_DOMAIN}</span> email
         </p>
 
         {justVerified && (
@@ -153,7 +158,7 @@ function LoginForm() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="Enter your email address"
+              placeholder={`student@${ALLOWED_EMAIL_DOMAIN}`}
               className="w-full bg-transparent px-3 py-1 text-sm text-[#0F2F57] placeholder:text-[#7E96AF] focus:outline-none"
             />
           </div>

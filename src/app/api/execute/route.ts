@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getAuthenticatedUser } from '@/lib/firebase/admin';
+import { getAdminDb, getAuthenticatedUser } from '@/lib/firebase/admin';
 import { isRemoteRunnerConfigured } from '@/lib/firebase/config';
 import { checkRateLimit } from '@/lib/security/rate-limit';
 import { remoteExecutionSchema } from '@/lib/validation/schemas';
@@ -178,10 +178,28 @@ export async function POST(request: Request) {
   const provider = (process.env.CODE_EXECUTION_PROVIDER || 'compiler12').trim().toLowerCase();
   const apiKey = process.env.CODE_EXECUTION_API_KEY?.trim() || undefined;
   const started = Date.now();
+  const db = getAdminDb();
+
+  const logExecution = async (status: string, durationMs: number, runnerName: string) => {
+    if (!db) return;
+    await db
+      .collection('code_execution_logs')
+      .add({
+        user_id: user?.uid ?? 'guest',
+        language,
+        runner: runnerName,
+        duration_ms: durationMs,
+        status,
+        created_at: new Date().toISOString(),
+      })
+      .catch(() => {});
+  };
 
   try {
     if (provider === 'compiler12') {
-      return await executeWithCompiler12({ endpoint, language, sourceCode, stdin, apiKey });
+      const compilerRes = await executeWithCompiler12({ endpoint, language, sourceCode, stdin, apiKey });
+      await logExecution(compilerRes.ok ? 'ok' : 'error', Date.now() - started, 'compiler12');
+      return compilerRes;
     }
 
     const spec = PISTON_LANGUAGE_MAP[language];
@@ -217,12 +235,15 @@ export async function POST(request: Request) {
     const runOut = data?.run?.stdout || '';
     const runErr = data?.run?.stderr || '';
     const combinedErr = [compileErr, runErr].filter(Boolean).join('\n');
+    const durationMs = Date.now() - started;
+    const success = !combinedErr && (data?.run?.code ?? 0) === 0;
+    await logExecution(success ? 'success' : 'runtime_error', durationMs, 'piston');
 
     return NextResponse.json({
-      success: !combinedErr && (data?.run?.code ?? 0) === 0,
+      success,
       stdout: runOut,
       stderr: combinedErr,
-      durationMs: Date.now() - started,
+      durationMs,
       runner: 'remote-api',
     });
   } catch (err) {

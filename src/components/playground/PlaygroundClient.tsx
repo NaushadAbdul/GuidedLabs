@@ -6,6 +6,7 @@ import {
   AlertTriangle,
   ArrowLeft,
   GitBranch,
+  Lightbulb,
   Loader2,
   Play,
   RotateCcw,
@@ -17,6 +18,7 @@ import { AcademyLogo } from '@/components/brand/AcademyLogo';
 import { CodeEditor } from '@/components/coding/CodeEditor';
 import { CodeVisualizerPane } from '@/components/playground/CodeVisualizerPane';
 import { TerminalVisualizerPanel } from '@/components/playground/TerminalVisualizerPanel';
+import { LANGUAGE_RUNTIME_BADGES } from '@/lib/execution/error-helper';
 import { executeStudentCode, type ExtendedExecutionResult } from '@/lib/execution/runner';
 import type { SupportedLanguage } from '@/types/database';
 
@@ -124,6 +126,7 @@ export function PlaygroundClient({
   const [isDraggingOutput, setIsDraggingOutput] = useState<boolean>(false);
 
   const wsRef = useRef<WebSocket | null>(null);
+  const batchAbortRef = useRef<AbortController | null>(null);
   const outputRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const terminalColRef = useRef<HTMLElement | null>(null);
@@ -135,6 +138,8 @@ export function PlaygroundClient({
   const useInteractiveWs = remoteRunnerConfigured && supportsInput;
 
   const closeActiveWs = useCallback(() => {
+    batchAbortRef.current?.abort();
+    batchAbortRef.current = null;
     const ws = wsRef.current;
     wsRef.current = null;
     if (ws) {
@@ -228,19 +233,47 @@ export function PlaygroundClient({
   };
 
   const runBatchFallback = useCallback(async () => {
+    batchAbortRef.current?.abort();
+    const controller = new AbortController();
+    batchAbortRef.current = controller;
     setLiveStatus('running');
-    const exec = await executeStudentCode({ language, code });
-    setResult(exec);
-    setLiveOutput('');
-    setLiveStatus(null);
-    setRunning(false);
-  }, [language, code]);
+    try {
+      const exec = await executeStudentCode({
+        language,
+        code,
+        stdin: terminalInput,
+        signal: controller.signal,
+      });
+      setResult(exec);
+      setLiveOutput('');
+      setLiveStatus(null);
+      if (!controller.signal.aborted && exec.runner !== 'remote-api' && exec.runner !== 'unavailable') {
+        fetch('/api/logs/execution', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            language,
+            runner: exec.runner,
+            durationMs: Math.round(exec.durationMs || 0),
+            status: exec.stderr ? 'runtime_error' : 'success',
+          }),
+        }).catch(() => {});
+      }
+    } finally {
+      if (batchAbortRef.current === controller) {
+        batchAbortRef.current = null;
+      }
+      setRunning(false);
+    }
+  }, [language, code, terminalInput]);
 
   const handleRun = useCallback(async () => {
     closeActiveWs();
     setResult(null);
     setLiveOutput('');
-    setTerminalInput('');
+    if (useInteractiveWs) {
+      setTerminalInput('');
+    }
     setRunning(true);
 
     if (!useInteractiveWs) {
@@ -354,6 +387,12 @@ export function PlaygroundClient({
     if (ws && ws.readyState === WebSocket.OPEN) {
       ws.send(JSON.stringify({ type: 'stop' }));
     }
+    if (batchAbortRef.current) {
+      batchAbortRef.current.abort();
+      batchAbortRef.current = null;
+      setLiveStatus(null);
+      setRunning(false);
+    }
   }, []);
 
   const handleSendEof = useCallback(() => {
@@ -448,11 +487,11 @@ export function PlaygroundClient({
           >
             <RotateCcw className="h-3 w-3" /> Reset
           </button>
-          {isInteractiveActive && (
+          {(isInteractiveActive || running) && (
             <button
               type="button"
               onClick={handleStop}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#B42318] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[#911C13]"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#B42318] px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-[#911C13]"
             >
               <Square className="h-3 w-3 fill-current" />
               Stop
@@ -683,13 +722,35 @@ export function PlaygroundClient({
                       />
                     </>
                   ) : !result ? (
-                    <span className="text-[#E6F1F7]">
-                      $ Ready. Type your code above and press Run Code (Ctrl/Cmd + Enter).
-                    </span>
+                    <div className="space-y-2">
+                      <span className="block text-[#E6F1F7]">
+                        $ Ready. Type your code above and press Run Code (Ctrl/Cmd + Enter).
+                      </span>
+                      <span className="block text-[11px] text-[#DCEAF2]">
+                        {LANGUAGE_RUNTIME_BADGES[language]}
+                      </span>
+                      {!useInteractiveWs && language !== 'sql' && (
+                        <textarea
+                          rows={2}
+                          value={terminalInput}
+                          onChange={(e) => setTerminalInput(e.target.value)}
+                          placeholder="Optional input (stdin) — one line per input() / prompt() call..."
+                          className="mt-1 w-full rounded-md border border-white/25 bg-[#536E81] px-2.5 py-1.5 font-mono text-xs text-white placeholder-[#DCEAF2]/70 focus:border-[#F2B8B5] focus:outline-none"
+                        />
+                      )}
+                    </div>
                   ) : liveOutput ? (
                     <span>{liveOutput}</span>
                   ) : result.stderr ? (
-                    <span className="rounded bg-[#8F595C]/50 px-1.5 py-0.5 text-[#FFE6E4]">{`Error:\n${result.stderr}`}</span>
+                    <div className="space-y-2">
+                      <span className="block rounded bg-[#8F595C]/50 px-2 py-1.5 text-[#FFE6E4]">{`Error:\n${result.stderr}`}</span>
+                      {result.friendlyHint && (
+                        <div className="flex items-start gap-2 rounded-lg border border-[#E8EFC2]/50 bg-[#4E6950] px-3 py-2 font-sans text-xs text-[#F5F9EB]">
+                          <Lightbulb className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#E8EFC2]" />
+                          <span>{result.friendlyHint}</span>
+                        </div>
+                      )}
+                    </div>
                   ) : (
                     <span>{result.stdout || '(Finished with no output)'}</span>
                   )}

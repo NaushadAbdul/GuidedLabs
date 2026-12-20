@@ -5,7 +5,7 @@ import {
   Terminal,
 } from 'lucide-react';
 import { AcademyLogo } from '@/components/brand/AcademyLogo';
-import { getPublishedCourses } from '@/data/courses';
+import { getPublishedCoursesLive } from '@/lib/courses/repository';
 import { getAuthenticatedUser } from '@/lib/firebase/admin';
 import { isFirebaseAdminConfigured } from '@/lib/firebase/config';
 
@@ -16,7 +16,7 @@ export default async function LandingPage() {
     isSignedIn = Boolean(user?.emailVerified);
   }
 
-  const publishedCourses = getPublishedCourses();
+  const publishedCourses = await getPublishedCoursesLive();
 
   return (
     <div className="min-h-screen bg-[#FBFBF8] text-[#1F2A33]">

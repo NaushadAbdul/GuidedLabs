@@ -5,6 +5,8 @@ import {
 } from '@/lib/assessment/engine';
 import { generatePersonalizedRoadmap } from '@/lib/roadmap/engine';
 import { evaluateTestCases } from '@/lib/execution/evaluator';
+import { formatBeginnerError } from '@/lib/execution/error-helper';
+import { detectInputPrompts } from '@/lib/execution/input-prompts';
 import { calculateLevelFromXp, isCollegeEmail } from '@/lib/constants/academy';
 import { checkRateLimit } from '@/lib/security/rate-limit';
 import { generateCertificatePdf } from '@/lib/certificates/pdf';
@@ -525,5 +527,36 @@ int main(void) {
       expect(proj.sample_io?.output).toBeTruthy();
       expect(proj.starter_code.trim().length).toBeGreaterThan(20);
     }
+  });
+
+  it('detects Python input() prompts and C/Java stdin calls while ignoring comments', () => {
+    const pyCode = [
+      '# input("ignored comment")',
+      'a = int(input("Enter first number"))',
+      "b = int(input('Enter second number'))",
+      'print(a + b)',
+    ].join('\n');
+    expect(detectInputPrompts('python', pyCode)).toEqual([
+      'Enter first number',
+      'Enter second number',
+    ]);
+    expect(detectInputPrompts('python', 'x = 5\nprint(x)')).toEqual([]);
+    expect(detectInputPrompts('c', 'int a; scanf("%d", &a);')).toEqual(['Input #1']);
+    expect(detectInputPrompts('java', 'int n = sc.nextInt();')).toEqual(['Input #1']);
+
+    const pyHint = formatBeginnerError(
+      'python',
+      "ValueError: invalid literal for int() with base 10: ''"
+    );
+    expect(pyHint.friendlyHint).toMatch(/Custom Input/i);
+
+    const javaHint = formatBeginnerError(
+      'java',
+      'Hello.java:1: error: class Hello is public, should be declared in a file named Hello.java'
+    );
+    expect(javaHint.friendlyHint).toMatch(/Main/);
+
+    const cHint = formatBeginnerError('c', "main.c:4:5: error: expected ';' before 'return'");
+    expect(cHint.friendlyHint).toMatch(/semicolon/i);
   });
 });

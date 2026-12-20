@@ -369,5 +369,38 @@ service cloud.firestore {
       allow get, list: if isResourceUserOwner();
       allow write: if false;
     }
+
+    // 17. Admin-managed courses (published read-only for authenticated users; writes Admin SDK only)
+    match /courses/{courseSlug} {
+      allow get, list: if isAuthenticated() && resource.data.status == 'published';
+      allow write: if false;
+    }
+
+    // 18. Platform announcements (published read-only for authenticated users; writes Admin SDK only)
+    match /announcements/{announcementId} {
+      allow get, list: if isAuthenticated() && resource.data.published == true;
+      allow write: if false;
+    }
+
+    // 19. Coding assignments (published read-only for verified users; writes Admin SDK only)
+    match /assignments/{assignmentId} {
+      allow get, list: if isVerifiedUser() && resource.data.published == true;
+      allow write: if false;
+    }
+
+    // 20. Student assignment submissions (verified owner read only; writes via verified API / Admin SDK)
+    match /assignment_submissions/{submissionId} {
+      allow get, list: if isVerifiedUser() && isResourceUserOwner();
+      allow write: if false;
+    }
+
+    // 21. Admin audit logs & platform settings (Admin SDK only)
+    match /admin_audit_logs/{logId} {
+      allow read, write: if false;
+    }
+
+    match /platform_settings/{docId} {
+      allow read, write: if false;
+    }
   }
 }

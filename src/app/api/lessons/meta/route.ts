@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getLessonFromCourse } from '@/data/courses';
+import { getLessonFromCourseLive } from '@/lib/courses/repository';
 import { getAdminDb, getAuthenticatedUser } from '@/lib/firebase/admin';
 import { lessonMetaSchema } from '@/lib/validation/schemas';
 
@@ -33,7 +33,7 @@ export async function POST(request: Request) {
   }
 
   const { courseSlug, lessonSlug, bookmarked, quizScore, quizTotal } = parsed.data;
-  const found = getLessonFromCourse(courseSlug, lessonSlug);
+  const found = await getLessonFromCourseLive(courseSlug, lessonSlug);
   if (!found) {
     return NextResponse.json({ error: 'Lesson not found.' }, { status: 404 });
   }

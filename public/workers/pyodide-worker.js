@@ -1,5 +1,21 @@
 /* eslint-disable no-undef */
 let pyodideReadyPromise = null;
+let micropipReadyPromise = null;
+const installedPyPiPackages = new Set();
+const failedPyPiPackages = new Set();
+
+const PACKAGE_ALIAS_MAP = {
+  bs4: 'beautifulsoup4',
+  PIL: 'pillow',
+  yaml: 'pyyaml',
+  sklearn: 'scikit-learn',
+  cv2: 'opencv-python',
+  dotenv: 'python-dotenv',
+  dateutil: 'python-dateutil',
+  Crypto: 'pycryptodome',
+  jwt: 'pyjwt',
+  Bio: 'biopython',
+};
 
 async function getPyodide() {
   if (!pyodideReadyPromise) {
@@ -8,10 +24,101 @@ async function getPyodide() {
       const pyodide = await loadPyodide({
         indexURL: 'https://cdn.jsdelivr.net/pyodide/v0.27.4/full/',
       });
+      await pyodide.runPythonAsync(`
+import os
+os.environ.setdefault("MPLBACKEND", "Agg")
+`);
       return pyodide;
     })();
   }
   return pyodideReadyPromise;
+}
+
+async function ensureMicropip(pyodide) {
+  if (!micropipReadyPromise) {
+    micropipReadyPromise = (async () => {
+      await pyodide.loadPackage('micropip');
+      return pyodide.pyimport('micropip');
+    })();
+  }
+  return micropipReadyPromise;
+}
+
+function extractMissingModuleName(errorMessage) {
+  const match = String(errorMessage || '').match(
+    /ModuleNotFoundError:\s+No module named ['"]([^'"]+)['"]/
+  );
+  if (!match) return null;
+  return match[1].split('.')[0].trim();
+}
+
+function resolvePackageName(moduleName) {
+  return PACKAGE_ALIAS_MAP[moduleName] || moduleName;
+}
+
+async function preloadPyodideImports(pyodide, code) {
+  try {
+    await pyodide.loadPackagesFromImports(code);
+  } catch {
+    // Non-Pyodide packages are handled on demand via micropip fallback below.
+  }
+}
+
+async function tryInstallMissingModule(pyodide, errorMessage) {
+  const modName = extractMissingModuleName(errorMessage);
+  if (!modName) return { installed: false, pkgName: null };
+
+  const pkgName = resolvePackageName(modName);
+  if (installedPyPiPackages.has(pkgName) || failedPyPiPackages.has(pkgName)) {
+    return { installed: false, pkgName };
+  }
+
+  try {
+    const micropip = await ensureMicropip(pyodide);
+    await micropip.install(pkgName);
+    installedPyPiPackages.add(pkgName);
+    return { installed: true, pkgName };
+  } catch {
+    failedPyPiPackages.add(pkgName);
+    return { installed: false, pkgName };
+  }
+}
+
+function cleanPythonTraceback(rawError) {
+  const text = String(rawError || '');
+  if (!text) return '';
+  const lines = text.split('\n');
+  const cleaned = [];
+  let skipWrapperFrame = false;
+
+  for (const line of lines) {
+    if (line.includes('/_pyodide/_base.py') || line.includes('/pyodide/')) {
+      skipWrapperFrame = true;
+      continue;
+    }
+    if (skipWrapperFrame) {
+      if (line.startsWith('    ') || /^\s*\^+\s*$/.test(line)) {
+        continue;
+      }
+      skipWrapperFrame = false;
+    }
+    cleaned.push(line.replace('File "<exec>"', 'Your code'));
+  }
+
+  return cleaned.join('\n').trim() || text.trim();
+}
+
+async function configureHeadlessMatplotlib(pyodide) {
+  await pyodide
+    .runPythonAsync(
+      `
+import sys
+if "matplotlib.pyplot" in sys.modules:
+    _plt = sys.modules["matplotlib.pyplot"]
+    _plt.show = lambda *args, **kwargs: None
+`
+    )
+    .catch(() => {});
 }
 
 self.onmessage = async (event) => {
@@ -31,15 +138,18 @@ self.onmessage = async (event) => {
       batched: (msg) => stderrLines.push(msg),
     });
 
-    if (mode === 'trace') {
-      const globals = pyodide.toPy({});
-      globals.set('__student_code__', String(code || ''));
-      globals.set('__stdin_raw__', String(stdin || '').replace(/\r\n/g, '\n'));
+    await preloadPyodideImports(pyodide, String(code || ''));
 
-      let traceJson = '';
-      try {
-        traceJson = await pyodide.runPythonAsync(
-          `
+    if (mode === 'trace') {
+      const runTrace = async () => {
+        const globals = pyodide.toPy({});
+        globals.set('__student_code__', String(code || ''));
+        globals.set('__stdin_raw__', String(stdin || '').replace(/\r\n/g, '\n'));
+
+        let traceJson = '';
+        try {
+          traceJson = await pyodide.runPythonAsync(
+            `
 import builtins, io, json, sys
 
 _captured_stdout = io.StringIO()
@@ -194,13 +304,21 @@ json.dumps({
     'truncated': _truncated,
 })
 `,
-          { globals }
-        );
-      } finally {
-        globals.destroy();
+            { globals }
+          );
+        } finally {
+          globals.destroy();
+        }
+        return JSON.parse(traceJson || '{}');
+      };
+
+      let parsed = await runTrace();
+      for (let attempt = 0; attempt < 3 && parsed.error && parsed.error.includes('ModuleNotFoundError'); attempt++) {
+        const res = await tryInstallMissingModule(pyodide, parsed.error);
+        if (!res.installed) break;
+        parsed = await runTrace();
       }
 
-      const parsed = JSON.parse(traceJson || '{}');
       self.postMessage({
         id,
         mode: 'trace',
@@ -215,16 +333,19 @@ json.dumps({
       return;
     }
 
-    // Run inside a fresh isolated namespace per execution
-    const globals = pyodide.toPy({});
-    const normalizedStdin = String(stdin || '').replace(/\r\n/g, '\n');
-    const stdinLines = normalizedStdin.length > 0 ? normalizedStdin.split('\n') : [];
-    globals.set('__stdin_raw__', normalizedStdin);
-    globals.set('__stdin_lines__', pyodide.toPy(stdinLines));
+    // Run inside a fresh isolated namespace per execution (with auto-install retry for PyPI modules)
+    const executePythonWithImports = async () => {
+      stdoutLines = [];
+      stderrLines = [];
+      const globals = pyodide.toPy({});
+      const normalizedStdin = String(stdin || '').replace(/\r\n/g, '\n');
+      const stdinLines = normalizedStdin.length > 0 ? normalizedStdin.split('\n') : [];
+      globals.set('__stdin_raw__', normalizedStdin);
+      globals.set('__stdin_lines__', pyodide.toPy(stdinLines));
 
-    try {
-      await pyodide.runPythonAsync(
-        `
+      try {
+        await pyodide.runPythonAsync(
+          `
 import builtins, io, sys
 sys.stdin = io.StringIO(__stdin_raw__)
 _stdin_iter = iter(__stdin_lines__)
@@ -237,30 +358,55 @@ def _custom_input(prompt=""):
         return ""
 builtins.input = _custom_input
 `,
-        { globals }
-      );
-      await pyodide.runPythonAsync(code, { globals });
-    } finally {
-      // Keep globals for assertions, then destroy
+          { globals }
+        );
+        await configureHeadlessMatplotlib(pyodide);
+        await pyodide.runPythonAsync(code, { globals });
+        return { globals, error: null };
+      } catch (err) {
+        globals.destroy();
+        return { globals: null, error: err };
+      }
+    };
+
+    let runOutcome = await executePythonWithImports();
+    for (let attempt = 0; attempt < 4 && runOutcome.error; attempt++) {
+      const errMsg = runOutcome.error?.message || String(runOutcome.error);
+      const installRes = await tryInstallMissingModule(pyodide, errMsg);
+      if (!installRes.installed) break;
+      runOutcome = await executePythonWithImports();
+    }
+
+    if (runOutcome.error) {
+      const rawMsg = runOutcome.error?.message || String(runOutcome.error);
+      self.postMessage({
+        id,
+        success: false,
+        stdout: stdoutLines.join('\n'),
+        stderr: cleanPythonTraceback(rawMsg),
+        assertResults: {},
+        durationMs: Math.round(performance.now() - started),
+      });
+      return;
     }
 
     const assertResults = {};
     for (const item of assertions) {
       try {
-        await pyodide.runPythonAsync(item.code, { globals });
+        await pyodide.runPythonAsync(item.code, { globals: runOutcome.globals });
         assertResults[item.id] = true;
       } catch {
         assertResults[item.id] = false;
       }
     }
 
-    globals.destroy();
+    runOutcome.globals.destroy();
 
     self.postMessage({
       id,
       success: stderrLines.length === 0,
       stdout: stdoutLines.join('\n'),
-      stderr: stderrLines.join('\n'),
+      stderr: cleanPythonTraceback(stderrLines.join('\n')),
       assertResults,
       durationMs: Math.round(performance.now() - started),
     });
@@ -270,7 +416,7 @@ builtins.input = _custom_input
       id,
       success: false,
       stdout: '',
-      stderr: message,
+      stderr: cleanPythonTraceback(message),
       assertResults: {},
       durationMs: Math.round(performance.now() - started),
     });

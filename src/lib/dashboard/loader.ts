@@ -1,5 +1,5 @@
 import { cache } from 'react';
-import { getPublishedCourses } from '@/data/courses';
+import { getPublishedCoursesLive } from '@/lib/courses/repository';
 import { calculateLevelFromXp } from '@/lib/constants/academy';
 import { getAdminDb, getAuthenticatedUser } from '@/lib/firebase/admin';
 import type { StudentProfile } from '@/types/database';
@@ -98,7 +98,7 @@ export const loadStudentDashboardData = cache(async (): Promise<StudentDashboard
   const streak = streakSnap.exists ? streakSnap.data()! : {};
   const progressRows = progressSnap.docs.map((d) => d.data());
 
-  const publishedCourses = getPublishedCourses();
+  const publishedCourses = await getPublishedCoursesLive();
   const totalPublishedLessons = publishedCourses.reduce((acc, c) => acc + c.lessons.length, 0);
 
   const completedMap = new Set(
