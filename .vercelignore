@@ -1,0 +1,13 @@
+node_modules
+.next
+out
+.git
+.vercel
+.firebase
+.env
+.env*.local
+*firebase-adminsdk*.json
+services
+public/images/campus-bg.jpg
+*.log
+*.tsbuildinfo

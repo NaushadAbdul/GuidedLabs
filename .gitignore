@@ -27,6 +27,9 @@ yarn-error.log*
 *firebase-adminsdk*.json
 *.log
 
+# Local services (untracked standalone microservices)
+/services/
+
 # TypeScript
 *.tsbuildinfo
 next-env.d.ts
