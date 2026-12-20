@@ -22,9 +22,16 @@ const mono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'Amrita Sai — Student Coding and Programming Learning Platform',
+  title: 'ASIST — Student Coding and Programming Learning Platform',
   description:
     'A structured, hands-on academic coding platform designed to help students learn programming fundamentals, practise real code, solve problems, and build practical projects.',
+  icons: {
+    icon: [
+      { url: '/images/asist-crest.png', type: 'image/png' },
+    ],
+    shortcut: ['/images/asist-crest.png'],
+    apple: [{ url: '/images/asist-crest.png', type: 'image/png' }],
+  },
 };
 
 export default function RootLayout({
