@@ -18,6 +18,10 @@ interface ErrorHintRule {
 
 const PYTHON_HINTS: ErrorHintRule[] = [
   {
+    pattern: /EOFError:\s*EOF when reading a line/i,
+    hint: 'Tip: Your program called input(), but no input was provided. Enter each input value on its own line in the Input (stdin) box below, then click Run Code again.',
+  },
+  {
     pattern: /ValueError:\s*invalid literal for int\(\)/i,
     hint: 'Tip: int() received empty text or non-digits. When using input(), enter numbers in Custom Input (stdin) — one per line.',
   },
@@ -79,6 +83,10 @@ const C_CPP_HINTS: ErrorHintRule[] = [
 ];
 
 const JAVA_HINTS: ErrorHintRule[] = [
+  {
+    pattern: /NoSuchElementException/i,
+    hint: 'Tip: Scanner tried to read input, but no stdin value was provided. Enter each input value on its own line in the Input (stdin) box and click Run Code again.',
+  },
   {
     pattern: /class\s+\S+\s+is public, should be declared in a file named/i,
     hint: 'Tip: Name your top-level public class "Main" (public class Main { ... }) so the online Java runner compiles it cleanly.',

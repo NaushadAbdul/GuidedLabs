@@ -11,7 +11,7 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         error:
-          'Firebase Admin SDK is not configured on the server. Set FIREBASE_CLIENT_EMAIL + FIREBASE_PRIVATE_KEY (or GOOGLE_APPLICATION_CREDENTIALS) in .env.local.',
+          'Firebase Admin SDK is not configured on the server for login verification.',
       },
       { status: 503 }
     );
@@ -28,12 +28,18 @@ export async function POST(request: Request) {
     const envAdmin = isConfiguredAdminEmail(email);
 
     const db = getAdminDb();
-    const profileSnap = db ? await db.collection('profiles').doc(decoded.uid).get() : null;
+    const profileSnap = db
+      ? await db.collection('profiles').doc(decoded.uid).get().catch(() => null)
+      : null;
     const profileRole = profileSnap?.data()?.role as string | undefined;
 
-    // Also inspect live Firebase Auth customClaims in case ID token claims are slightly stale
     let recordAdmin = false;
-    if (!envAdmin && decoded.admin !== true && !isPrivilegedRole(String(decoded.role ?? '')) && !isPrivilegedRole(profileRole)) {
+    if (
+      !envAdmin &&
+      decoded.admin !== true &&
+      !isPrivilegedRole(String(decoded.role ?? '')) &&
+      !isPrivilegedRole(profileRole)
+    ) {
       try {
         const authRecord = await adminAuth.getUser(decoded.uid);
         const claims = authRecord.customClaims ?? {};
@@ -76,6 +82,7 @@ export async function POST(request: Request) {
           {
             uid: decoded.uid,
             email,
+            full_name: decoded.name || email.split('@')[0] || 'Admin User',
             email_verified: true,
             role: isPrivilegedRole(profileRole) ? profileRole : 'admin',
             updated_at: new Date().toISOString(),

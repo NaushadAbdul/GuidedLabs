@@ -1,6 +1,5 @@
 import { getApp, getApps, initializeApp, type FirebaseApp } from 'firebase/app';
 import { getAuth, type Auth } from 'firebase/auth';
-import { getFirestore, type Firestore } from 'firebase/firestore';
 import { isFirebaseConfigured } from './config';
 
 let cachedApp: FirebaseApp | null = null;
@@ -29,9 +28,4 @@ export function getFirebaseApp(): FirebaseApp | null {
 export function getFirebaseAuth(): Auth | null {
   const app = getFirebaseApp();
   return app ? getAuth(app) : null;
-}
-
-export function getFirebaseDb(): Firestore | null {
-  const app = getFirebaseApp();
-  return app ? getFirestore(app) : null;
 }

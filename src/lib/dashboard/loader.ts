@@ -55,6 +55,9 @@ export const loadStudentDashboardData = cache(async (): Promise<StudentDashboard
   const db = getAdminDb();
   if (!user || !db) return null;
 
+  const safe = <T,>(promise: Promise<T>): Promise<T | null> =>
+    promise.catch(() => null);
+
   const [
     profileSnap,
     xpSnap,
@@ -66,37 +69,65 @@ export const loadStudentDashboardData = cache(async (): Promise<StudentDashboard
     attemptsSnap,
     certsSnap,
   ] = await Promise.all([
-    db.collection('profiles').doc(user.uid).get(),
-    db.collection('xp_transactions').where('user_id', '==', user.uid).get(),
-    db.collection('learning_streaks').doc(user.uid).get(),
-    db.collection('lesson_progress').doc(user.uid).collection('lessons').get(),
-    db.collection('student_skills').doc(user.uid).get(),
-    db
-      .collection('student_achievements')
-      .doc(user.uid)
-      .collection('badges')
-      .orderBy('earned_at', 'desc')
-      .limit(6)
-      .get(),
-    db.collection('student_projects').doc(user.uid).collection('projects').get(),
-    db
-      .collection('assessment_attempts')
-      .where('user_id', '==', user.uid)
-      .orderBy('created_at', 'desc')
-      .limit(1)
-      .get(),
-    db.collection('certificates').where('user_id', '==', user.uid).get(),
+    safe(db.collection('profiles').doc(user.uid).get()),
+    safe(db.collection('xp_transactions').where('user_id', '==', user.uid).get()),
+    safe(db.collection('learning_streaks').doc(user.uid).get()),
+    safe(db.collection('lesson_progress').doc(user.uid).collection('lessons').get()),
+    safe(db.collection('student_skills').doc(user.uid).get()),
+    safe(
+      db
+        .collection('student_achievements')
+        .doc(user.uid)
+        .collection('badges')
+        .orderBy('earned_at', 'desc')
+        .limit(6)
+        .get()
+    ),
+    safe(db.collection('student_projects').doc(user.uid).collection('projects').get()),
+    safe(
+      db
+        .collection('assessment_attempts')
+        .where('user_id', '==', user.uid)
+        .orderBy('created_at', 'desc')
+        .limit(1)
+        .get()
+    ),
+    safe(db.collection('certificates').where('user_id', '==', user.uid).get()),
   ]);
 
-  const profile = profileSnap.exists
-    ? ({ id: user.uid, ...profileSnap.data() } as StudentProfile)
-    : null;
+  // If Firestore read failed (e.g. quota exceeded), avoid falsely redirecting
+  // an authenticated user to /complete-profile by providing a graceful fallback.
+  const nowIso = new Date().toISOString();
+  const profile: StudentProfile | null =
+    profileSnap === null
+      ? {
+          id: user.uid,
+          college_code: 'ASIST',
+          full_name: user.displayName || user.email.split('@')[0] || 'CodeQuest Student',
+          roll_number: 'STUDENT',
+          branch: 'Computer Science and Engineering (CSE)',
+          year_of_study: 1,
+          role: 'student',
+          avatar_seed: 'pixel-cadet',
+          bio: '',
+          experience_level: 'beginner',
+          career_goal: '',
+          learning_goals: [],
+          leaderboard_opt_in: false,
+          onboarding_completed: true,
+          email_verified_at: user.emailVerified ? nowIso : null,
+          created_at: nowIso,
+          updated_at: nowIso,
+        }
+      : profileSnap.exists
+        ? ({ id: user.uid, ...profileSnap.data() } as StudentProfile)
+        : null;
 
-  const totalXp = xpSnap.docs.reduce((sum, d) => sum + (d.data().amount ?? 0), 0);
+  const totalXp = xpSnap ? xpSnap.docs.reduce((sum, d) => sum + (d.data().amount ?? 0), 0) : 0;
   const levelInfo = calculateLevelFromXp(totalXp);
 
-  const streak = streakSnap.exists ? streakSnap.data()! : {};
-  const progressRows = progressSnap.docs.map((d) => d.data());
+  const streak = streakSnap && streakSnap.exists ? streakSnap.data()! : {};
+  const progressRows = progressSnap ? progressSnap.docs.map((d) => d.data()) : [];
 
   const publishedCourses = await getPublishedCoursesLive();
   const totalPublishedLessons = publishedCourses.reduce((acc, c) => acc + c.lessons.length, 0);
@@ -177,7 +208,7 @@ export const loadStudentDashboardData = cache(async (): Promise<StudentDashboard
     completedLessonMinutesFallback
   );
 
-  const skillsObj = skillsSnap.exists ? (skillsSnap.data()?.topics ?? []) : [];
+  const skillsObj = skillsSnap && skillsSnap.exists ? (skillsSnap.data()?.topics ?? []) : [];
 
   return {
     profile,
@@ -192,24 +223,30 @@ export const loadStudentDashboardData = cache(async (): Promise<StudentDashboard
     coursesInProgress,
     recommendedNextLesson,
     skills: skillsObj,
-    recentAchievements: badgesSnap.docs.map((d) => ({
-      achievement_slug: d.data().achievement_slug,
-      earned_at: d.data().earned_at,
-    })),
-    projectsInProgress: projectsSnap.docs
-      .map((d) => ({
-        project_slug: d.data().project_slug as string,
-        status: d.data().status as string,
-      }))
-      .filter((p) => p.status !== 'completed'),
+    recentAchievements: badgesSnap
+      ? badgesSnap.docs.map((d) => ({
+          achievement_slug: d.data().achievement_slug,
+          earned_at: d.data().earned_at,
+        }))
+      : [],
+    projectsInProgress: projectsSnap
+      ? projectsSnap.docs
+          .map((d) => ({
+            project_slug: d.data().project_slug as string,
+            status: d.data().status as string,
+          }))
+          .filter((p) => p.status !== 'completed')
+      : [],
     roadmapItems,
-    hasCompletedAssessment: !attemptsSnap.empty,
-    latestAssessmentId: attemptsSnap.empty ? null : attemptsSnap.docs[0].id,
-    certificates: certsSnap.docs.map((d) => ({
-      certificate_code: d.data().certificate_code,
-      course_slug: d.data().course_slug,
-      course_title: d.data().course_title,
-      issued_at: d.data().issued_at,
-    })),
+    hasCompletedAssessment: Boolean(attemptsSnap && !attemptsSnap.empty),
+    latestAssessmentId: attemptsSnap && !attemptsSnap.empty ? attemptsSnap.docs[0].id : null,
+    certificates: certsSnap
+      ? certsSnap.docs.map((d) => ({
+          certificate_code: d.data().certificate_code,
+          course_slug: d.data().course_slug,
+          course_title: d.data().course_title,
+          issued_at: d.data().issued_at,
+        }))
+      : [],
   };
 });

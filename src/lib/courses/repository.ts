@@ -14,6 +14,13 @@ export interface StoredCourseMeta extends CourseDefinition {
 
 const STATIC_CATALOG_SET = new Set<string>(CATALOG_COURSE_SLUGS);
 
+const COURSES_CACHE_TTL_MS = 60_000;
+let coursesCache: { data: StoredCourseMeta[]; expiresAt: number } | null = null;
+
+export function invalidateCoursesCache(): void {
+  coursesCache = null;
+}
+
 function normalizeCourseDoc(
   slug: string,
   raw: Record<string, unknown>,
@@ -235,16 +242,21 @@ export async function saveCourseWithSubcollections(params: {
     });
   });
 
-  for (let i = 0; i < writeOps.length; i += 400) {
+    for (let i = 0; i < writeOps.length; i += 400) {
     const batch = db.batch();
     for (const item of writeOps.slice(i, i + 400)) {
       batch.set(item.ref, item.data);
     }
     await batch.commit();
   }
+  invalidateCoursesCache();
 }
 
 export async function getAllCoursesLive(): Promise<StoredCourseMeta[]> {
+  if (coursesCache && Date.now() < coursesCache.expiresAt) {
+    return coursesCache.data;
+  }
+
   const staticBySlug = new Map<string, CourseDefinition>(
     ALL_COURSES.map((c) => [c.slug, c])
   );
@@ -310,8 +322,11 @@ export async function getAllCoursesLive(): Promise<StoredCourseMeta[]> {
       }
     }
 
-    return Array.from(result.values());
+    const list = Array.from(result.values());
+    coursesCache = { data: list, expiresAt: Date.now() + COURSES_CACHE_TTL_MS };
+    return list;
   } catch {
+    if (coursesCache) return coursesCache.data;
     return ALL_COURSES.map((c) => ({ ...c, source: 'static' as const }));
   }
 }

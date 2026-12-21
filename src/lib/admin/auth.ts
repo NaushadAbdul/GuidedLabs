@@ -41,10 +41,15 @@ export async function requireAdminUser(request?: Request): Promise<VerifiedAdmin
     return null;
   }
 
-  const profileSnap = await db.collection('profiles').doc(user.uid).get();
-  const profile = profileSnap.exists
-    ? ({ id: user.uid, ...profileSnap.data() } as StudentProfile)
-    : null;
+  let profile: StudentProfile | null = null;
+  try {
+    const profileSnap = await db.collection('profiles').doc(user.uid).get();
+    profile = profileSnap.exists
+      ? ({ id: user.uid, ...profileSnap.data() } as StudentProfile)
+      : null;
+  } catch {
+    profile = null;
+  }
 
   const profileRole = profile?.role;
   const allowedEmails = getAllowedAdminEmails();

@@ -1,6 +1,10 @@
+import { isSupabaseDbConfigured } from '@/lib/supabase/config';
+
 export interface PlatformConfigStatus {
   firebaseConfigured: boolean;
   firebaseAdminConfigured: boolean;
+  supabaseConfigured: boolean;
+  databaseProvider: 'supabase' | 'firestore' | 'none';
   aiConfigured: boolean;
   aiProvider: string;
   remoteRunnerConfigured: boolean;
@@ -41,12 +45,19 @@ export function isAiConfigured(): boolean {
 }
 
 export function isRemoteRunnerConfigured(): boolean {
-  return Boolean(process.env.CODE_EXECUTION_API_URL?.trim());
+  return Boolean(
+    process.env.ONLINECOMPILER_API_KEY?.trim() ||
+      process.env.CODE_EXECUTION_API_KEY?.trim()
+  );
 }
 
 export function getPlatformConfigStatus(): PlatformConfigStatus {
   const firebaseConfigured = isFirebaseConfigured();
   const firebaseAdminConfigured = isFirebaseAdminConfigured();
+  const supabaseConfigured = isSupabaseDbConfigured();
+  const databaseProvider: PlatformConfigStatus['databaseProvider'] = supabaseConfigured
+    ? 'supabase'
+    : 'none';
   const aiConfigured = isAiConfigured();
   const remoteRunnerConfigured = isRemoteRunnerConfigured();
 
@@ -65,12 +76,16 @@ export function getPlatformConfigStatus(): PlatformConfigStatus {
     missingOptional.push('GEMINI_API_KEY (optional — enables AI Learning Mentor)');
   }
   if (!remoteRunnerConfigured) {
-    missingOptional.push('CODE_EXECUTION_API_URL (optional — enables C, C++, Java runner)');
+    missingOptional.push(
+      'ONLINECOMPILER_API_KEY (optional — enables Python, C, C++, Java execution via onlinecompiler.io)'
+    );
   }
 
   return {
     firebaseConfigured,
     firebaseAdminConfigured,
+    supabaseConfigured,
+    databaseProvider,
     aiConfigured,
     aiProvider: process.env.AI_PROVIDER || 'gemini',
     remoteRunnerConfigured,

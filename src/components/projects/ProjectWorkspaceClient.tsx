@@ -28,6 +28,7 @@ import { CodeEditor } from '@/components/coding/CodeEditor';
 import { CodeVisualizerPane } from '@/components/playground/CodeVisualizerPane';
 import { TerminalVisualizerPanel } from '@/components/playground/TerminalVisualizerPanel';
 import { BEGINNER_PROJECT_ENRICHMENTS } from '@/data/projects-beginner';
+import { detectInputPrompts } from '@/lib/execution/input-prompts';
 import { executeStudentCode, type ExtendedExecutionResult } from '@/lib/execution/runner';
 import type { ProjectDefinition } from '@/types/database';
 
@@ -48,6 +49,10 @@ export function ProjectWorkspaceClient({
 }) {
   const [code, setCode] = useState(initialCode || project.starter_code);
   const [stdin, setStdin] = useState('');
+  const [inputPromptModal, setInputPromptModal] = useState<{
+    prompts: string[];
+    values: string[];
+  } | null>(null);
   const [reflection, setReflection] = useState(initialReflection);
   const [completedMilestones, setCompletedMilestones] = useState<string[]>(
     initialCompletedMilestones
@@ -182,28 +187,46 @@ export function ProjectWorkspaceClient({
     };
   }, []);
 
-  const handleRun = useCallback(async () => {
-    runAbortRef.current?.abort();
-    const controller = new AbortController();
-    runAbortRef.current = controller;
+  const executeProjectRun = useCallback(
+    async (stdinOverride?: string) => {
+      runAbortRef.current?.abort();
+      const controller = new AbortController();
+      runAbortRef.current = controller;
 
-    setRunning(true);
-    setBottomTab('terminal');
-    try {
-      const res = await executeStudentCode({
-        language: project.language,
-        code,
-        stdin,
-        signal: controller.signal,
-      });
-      setExecResult(res);
-    } finally {
-      if (runAbortRef.current === controller) {
-        runAbortRef.current = null;
+      setRunning(true);
+      setBottomTab('terminal');
+      try {
+        const res = await executeStudentCode({
+          language: project.language,
+          code,
+          stdin: stdinOverride ?? stdin,
+          signal: controller.signal,
+        });
+        setExecResult(res);
+      } finally {
+        if (runAbortRef.current === controller) {
+          runAbortRef.current = null;
+        }
+        setRunning(false);
       }
-      setRunning(false);
+    },
+    [project.language, code, stdin]
+  );
+
+  const handleRun = useCallback(async () => {
+    const prompts = detectInputPrompts(project.language, code);
+    if (prompts.length > 0 && !stdin.trim()) {
+      setBottomTab('terminal');
+      setOutputHeight((h) => Math.max(h, 300));
+      setInputPromptModal({
+        prompts,
+        values: prompts.map(() => ''),
+      });
+      return;
     }
-  }, [project.language, code, stdin]);
+    setInputPromptModal(null);
+    await executeProjectRun(stdin);
+  }, [project.language, code, stdin, executeProjectRun]);
 
   const handleStop = useCallback(() => {
     runAbortRef.current?.abort();
@@ -852,17 +875,82 @@ export function ProjectWorkspaceClient({
                       htmlFor="projStdin"
                       className="block text-[10px] font-semibold uppercase tracking-wider text-[#DCEAF2]"
                     >
-                      Optional Stdin Input
+                      Optional Stdin Input (one line per input() / scanf() / Scanner)
                     </label>
-                    <input
+                    <textarea
                       id="projStdin"
-                      type="text"
+                      rows={2}
                       value={stdin}
                       onChange={(e) => setStdin(e.target.value)}
-                      placeholder="Enter input if your program reads stdin..."
+                      placeholder="Enter input lines (one per prompt, e.g. 12↵30)..."
                       className="mt-1 w-full rounded-lg border border-white/25 bg-[#628094] px-3 py-1.5 font-mono text-xs text-white placeholder-[#DCEAF2]/70 focus:border-[#F2B8B5] focus:outline-none"
                     />
                   </div>
+                  {inputPromptModal && (
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        const nextStdin = inputPromptModal.values.join('\n');
+                        setStdin(nextStdin);
+                        setInputPromptModal(null);
+                        void executeProjectRun(nextStdin);
+                      }}
+                      className="rounded-lg border border-[#F2B8B5]/60 bg-[#5C788B] p-3 text-xs text-white"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="font-semibold text-[#FFE0DD]">
+                          Your program reads input — enter values below:
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => setInputPromptModal(null)}
+                          className="text-white/75 hover:text-white"
+                          aria-label="Close input prompt"
+                        >
+                          <X className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                      <div className="mt-2.5 space-y-2">
+                        {inputPromptModal.prompts.map((label, idx) => (
+                          <div key={idx} className="flex flex-col gap-1 sm:flex-row sm:items-center">
+                            <label className="min-w-[140px] font-mono text-[11px] text-[#DCEAF2]">
+                              {label}
+                            </label>
+                            <input
+                              type="text"
+                              autoFocus={idx === 0}
+                              value={inputPromptModal.values[idx] ?? ''}
+                              onChange={(e) => {
+                                const nextValues = [...inputPromptModal.values];
+                                nextValues[idx] = e.target.value;
+                                setInputPromptModal({ ...inputPromptModal, values: nextValues });
+                              }}
+                              placeholder={`Value ${idx + 1}`}
+                              className="flex-1 rounded-md border border-white/25 bg-[#4D6677] px-2.5 py-1 font-mono text-xs text-white placeholder-[#DCEAF2]/60 focus:border-[#F2B8B5] focus:outline-none"
+                            />
+                          </div>
+                        ))}
+                      </div>
+                      <div className="mt-3 flex flex-wrap items-center gap-2">
+                        <button
+                          type="submit"
+                          className="rounded-full bg-[#F2B8B5] px-3.5 py-1 text-[11px] font-semibold text-[#2B1F24] hover:bg-[#F5CAC7]"
+                        >
+                          Run with Input
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setInputPromptModal(null);
+                            void executeProjectRun('');
+                          }}
+                          className="rounded-full border border-white/25 px-3 py-1 text-[11px] font-medium text-[#E8F2F8] hover:bg-white/10"
+                        >
+                          Run without Input
+                        </button>
+                      </div>
+                    </form>
+                  )}
                   {!execResult ? (
                     <p className="font-mono text-xs text-[#E8F2F8]">
                       $ Click <span className="font-semibold text-[#FFE0DD]">Run Code</span> to

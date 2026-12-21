@@ -118,6 +118,67 @@ export async function executeStudentCode(params: {
       .filter((tc) => tc.test_type === 'python_assert')
       .map((tc) => ({ id: tc.id, code: tc.expected_output }));
 
+    // Use OnlineCompiler.io (python-3.14) for standard Python runs; fall back to Pyodide if unavailable or running python_assert tests
+    if (assertions.length === 0) {
+      try {
+        const authHeaders = await getClientAuthHeaders();
+        const response = await fetch('/api/execute', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', ...authHeaders },
+          signal,
+          body: JSON.stringify({ language: 'python', sourceCode: code, stdin }),
+        });
+
+        if (response.status !== 503) {
+          const json = await response.json();
+          if (!response.ok) {
+            return {
+              success: false,
+              stdout: '',
+              stderr: json.error || 'Remote execution service unavailable.',
+              durationMs: 0,
+              runner: json.runner || 'unavailable',
+            };
+          }
+
+          const rawStderr = json.stderr ?? '';
+          const { cleanedStderr, friendlyHint } = formatBeginnerError('python', rawStderr);
+          const evaluated = testCases.length
+            ? evaluateTestCases({
+                testCases,
+                sourceCode: code,
+                stdout: json.stdout ?? '',
+                stderr: cleanedStderr,
+              })
+            : null;
+
+          return {
+            success: Boolean(json.success),
+            stdout: json.stdout ?? '',
+            stderr: cleanedStderr,
+            friendlyHint,
+            durationMs: json.durationMs ?? 0,
+            runner: 'remote-api',
+            testResults: evaluated?.results,
+            passedAll: evaluated?.passedAll,
+          };
+        }
+      } catch (err) {
+        const aborted =
+          Boolean(signal?.aborted) || (err instanceof DOMException && err.name === 'AbortError');
+        if (aborted) {
+          return {
+            success: false,
+            stdout: '',
+            stderr: 'Execution stopped by user.',
+            durationMs: 0,
+            runner: 'remote-api',
+          };
+        }
+        // Fall through to Pyodide worker on network errors
+      }
+    }
+
     // Allow enough time for Pyodide WASM + auto-imported PyPI packages on first load
     const res = await runInWorker(
       '/workers/pyodide-worker.js',

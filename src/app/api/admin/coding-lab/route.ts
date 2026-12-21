@@ -61,9 +61,10 @@ export async function GET(request: Request) {
 
   let remoteRunnerReachable: boolean | null = null;
   if (isRemoteRunnerConfigured()) {
-    const endpoint = process.env.CODE_EXECUTION_API_URL!.replace(/\/$/, '');
+    const endpoint = process.env.ONLINECOMPILER_API_URL?.trim() || 'https://api.onlinecompiler.io';
     try {
-      const probe = await fetch(endpoint, { signal: AbortSignal.timeout(2500) });
+      const origin = new URL(endpoint).origin;
+      const probe = await fetch(origin, { signal: AbortSignal.timeout(2500) });
       remoteRunnerReachable = probe.status < 500;
     } catch {
       remoteRunnerReachable = false;
@@ -72,7 +73,7 @@ export async function GET(request: Request) {
 
   return NextResponse.json({
     remoteRunnerConfigured: isRemoteRunnerConfigured(),
-    remoteRunnerProvider: process.env.CODE_EXECUTION_PROVIDER || 'piston',
+    remoteRunnerProvider: 'onlinecompiler.io',
     remoteRunnerReachable,
     totalExecutions: execLogs.length + subs.length,
     savedSnippetsCount: snippetsSnap?.size ?? 0,

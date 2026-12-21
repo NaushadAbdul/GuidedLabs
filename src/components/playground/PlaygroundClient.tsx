@@ -13,12 +13,14 @@ import {
   Square,
   Terminal,
   Trash2,
+  X,
 } from 'lucide-react';
 import { AcademyLogo } from '@/components/brand/AcademyLogo';
 import { CodeEditor } from '@/components/coding/CodeEditor';
 import { CodeVisualizerPane } from '@/components/playground/CodeVisualizerPane';
 import { TerminalVisualizerPanel } from '@/components/playground/TerminalVisualizerPanel';
 import { LANGUAGE_RUNTIME_BADGES } from '@/lib/execution/error-helper';
+import { detectInputPrompts } from '@/lib/execution/input-prompts';
 import { executeStudentCode, type ExtendedExecutionResult } from '@/lib/execution/runner';
 import type { SupportedLanguage } from '@/types/database';
 
@@ -120,6 +122,10 @@ export function PlaygroundClient({
   const [isInteractiveActive, setIsInteractiveActive] = useState(false);
   const [result, setResult] = useState<ExtendedExecutionResult | null>(null);
   const [highlightedLine, setHighlightedLine] = useState<number | null>(null);
+  const [inputPromptModal, setInputPromptModal] = useState<{
+    prompts: string[];
+    values: string[];
+  } | null>(null);
   const [showFlowchart, setShowFlowchart] = useState<boolean>(false);
   const [terminalTab, setTerminalTab] = useState<'output' | 'flowchart' | 'visualizer'>('output');
   const [outputHeight, setOutputHeight] = useState<number>(240);
@@ -135,7 +141,7 @@ export function PlaygroundClient({
   const activeSpec = LANGUAGE_SPECS.find((s) => s.id === language) ?? LANGUAGE_SPECS[0];
   const isUnavailableRemote = activeSpec.runnerType === 'remote' && !remoteRunnerConfigured;
   const supportsInput = INTERACTIVE_LANGUAGES.has(language);
-  const useInteractiveWs = remoteRunnerConfigured && supportsInput;
+  const useInteractiveWs = Boolean(process.env.NEXT_PUBLIC_COMPILER_WS_URL?.trim()) && supportsInput;
 
   const closeActiveWs = useCallback(() => {
     batchAbortRef.current?.abort();
@@ -232,16 +238,17 @@ export function PlaygroundClient({
     setRunning(false);
   };
 
-  const runBatchFallback = useCallback(async () => {
+  const runBatchFallback = useCallback(async (stdinOverride?: string) => {
     batchAbortRef.current?.abort();
     const controller = new AbortController();
     batchAbortRef.current = controller;
+    setRunning(true);
     setLiveStatus('running');
     try {
       const exec = await executeStudentCode({
         language,
         code,
-        stdin: terminalInput,
+        stdin: stdinOverride ?? terminalInput,
         signal: controller.signal,
       });
       setResult(exec);
@@ -274,12 +281,24 @@ export function PlaygroundClient({
     if (useInteractiveWs) {
       setTerminalInput('');
     }
-    setRunning(true);
 
     if (!useInteractiveWs) {
-      await runBatchFallback();
+      const prompts = detectInputPrompts(language, code);
+      if (prompts.length > 0 && !terminalInput.trim()) {
+        setTerminalTab('output');
+        setOutputHeight((h) => Math.max(h, 300));
+        setInputPromptModal({
+          prompts,
+          values: prompts.map(() => ''),
+        });
+        return;
+      }
+      setInputPromptModal(null);
+      await runBatchFallback(terminalInput);
       return;
     }
+
+    setRunning(true);
 
     let stdoutAcc = '';
     let stderrAcc = '';
@@ -380,7 +399,7 @@ export function PlaygroundClient({
         }
       }
     };
-  }, [closeActiveWs, useInteractiveWs, runBatchFallback, language, code]);
+  }, [closeActiveWs, useInteractiveWs, runBatchFallback, language, code, terminalInput]);
 
   const handleStop = useCallback(() => {
     const ws = wsRef.current;
@@ -721,6 +740,70 @@ export function PlaygroundClient({
                         className="pointer-events-none fixed left-0 top-0 h-px w-px opacity-0"
                       />
                     </>
+                  ) : inputPromptModal ? (
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        const nextStdin = inputPromptModal.values.join('\n');
+                        setTerminalInput(nextStdin);
+                        setInputPromptModal(null);
+                        void runBatchFallback(nextStdin);
+                      }}
+                      className="rounded-lg border border-[#F2B8B5]/60 bg-[#5C788B] p-3 font-sans text-xs text-white"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="font-semibold text-[#FFE0DD]">
+                          Your program reads input — enter values below:
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => setInputPromptModal(null)}
+                          className="text-white/75 hover:text-white"
+                          aria-label="Close input prompt"
+                        >
+                          <X className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                      <div className="mt-2.5 space-y-2">
+                        {inputPromptModal.prompts.map((label, idx) => (
+                          <div key={idx} className="flex flex-col gap-1 sm:flex-row sm:items-center">
+                            <label className="min-w-[140px] font-mono text-[11px] text-[#DCEAF2]">
+                              {label}
+                            </label>
+                            <input
+                              type="text"
+                              autoFocus={idx === 0}
+                              value={inputPromptModal.values[idx] ?? ''}
+                              onChange={(e) => {
+                                const nextValues = [...inputPromptModal.values];
+                                nextValues[idx] = e.target.value;
+                                setInputPromptModal({ ...inputPromptModal, values: nextValues });
+                              }}
+                              placeholder={`Value ${idx + 1}`}
+                              className="flex-1 rounded-md border border-white/25 bg-[#4D6677] px-2.5 py-1 font-mono text-xs text-white placeholder-[#DCEAF2]/60 focus:border-[#F2B8B5] focus:outline-none"
+                            />
+                          </div>
+                        ))}
+                      </div>
+                      <div className="mt-3 flex flex-wrap items-center gap-2">
+                        <button
+                          type="submit"
+                          className="rounded-full bg-[#F2B8B5] px-3.5 py-1 text-[11px] font-semibold text-[#2B1F24] hover:bg-[#F5CAC7]"
+                        >
+                          Run with Input
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setInputPromptModal(null);
+                            void runBatchFallback('');
+                          }}
+                          className="rounded-full border border-white/25 px-3 py-1 text-[11px] font-medium text-[#E8F2F8] hover:bg-white/10"
+                        >
+                          Run without Input
+                        </button>
+                      </div>
+                    </form>
                   ) : !result ? (
                     <div className="space-y-2">
                       <span className="block text-[#E6F1F7]">
@@ -750,9 +833,29 @@ export function PlaygroundClient({
                           <span>{result.friendlyHint}</span>
                         </div>
                       )}
+                      {!useInteractiveWs && language !== 'sql' && (
+                        <textarea
+                          rows={2}
+                          value={terminalInput}
+                          onChange={(e) => setTerminalInput(e.target.value)}
+                          placeholder="Optional input (stdin) — one line per input() / scanf() / Scanner call..."
+                          className="mt-2 w-full rounded-md border border-white/25 bg-[#536E81] px-2.5 py-1.5 font-mono text-xs text-white placeholder-[#DCEAF2]/70 focus:border-[#F2B8B5] focus:outline-none"
+                        />
+                      )}
                     </div>
                   ) : (
-                    <span>{result.stdout || '(Finished with no output)'}</span>
+                    <div className="space-y-2">
+                      <span>{result.stdout || '(Finished with no output)'}</span>
+                      {!useInteractiveWs && language !== 'sql' && (
+                        <textarea
+                          rows={2}
+                          value={terminalInput}
+                          onChange={(e) => setTerminalInput(e.target.value)}
+                          placeholder="Optional input (stdin) — one line per input() / scanf() / Scanner call..."
+                          className="mt-2 w-full rounded-md border border-white/25 bg-[#536E81] px-2.5 py-1.5 font-mono text-xs text-white placeholder-[#DCEAF2]/70 focus:border-[#F2B8B5] focus:outline-none"
+                        />
+                      )}
+                    </div>
                   )}
                 </div>
               )}

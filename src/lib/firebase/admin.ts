@@ -2,9 +2,11 @@ import fs from 'node:fs';
 import { cache } from 'react';
 import { cert, getApps, initializeApp, applicationDefault, type App } from 'firebase-admin/app';
 import { getAuth, type Auth } from 'firebase-admin/auth';
-import { getFirestore, type Firestore } from 'firebase-admin/firestore';
+import type { Firestore } from 'firebase-admin/firestore';
 import { cookies, headers } from 'next/headers';
 import { isFirebaseAdminConfigured, isFirebaseConfigured } from './config';
+import { isSupabaseDbConfigured } from '@/lib/supabase/config';
+import { getSupabaseAdminDb } from '@/lib/supabase/firestore-adapter';
 
 export const SESSION_COOKIE_NAME = '__session';
 
@@ -52,9 +54,15 @@ export function getAdminAuth(): Auth | null {
   return app ? getAuth(app) : null;
 }
 
+/**
+ * Returns the Supabase Postgres database adapter ONLY (never Firestore).
+ * Firebase is used strictly for Authentication/logins only.
+ */
 export function getAdminDb(): Firestore | null {
-  const app = getAdminApp();
-  return app ? getFirestore(app) : null;
+  if (!isSupabaseDbConfigured()) {
+    return null;
+  }
+  return getSupabaseAdminDb();
 }
 
 export interface VerifiedFirebaseUser {

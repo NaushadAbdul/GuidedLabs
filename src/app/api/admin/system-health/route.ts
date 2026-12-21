@@ -39,10 +39,12 @@ export async function GET(request: Request) {
 
   let runnerReachable: boolean | null = null;
   let runnerLatencyMs: number | null = null;
-  if (config.remoteRunnerConfigured && process.env.CODE_EXECUTION_API_URL) {
+  if (config.remoteRunnerConfigured) {
     const t0 = Date.now();
     try {
-      const res = await fetch(process.env.CODE_EXECUTION_API_URL.replace(/\/$/, ''), {
+      const endpoint = process.env.ONLINECOMPILER_API_URL?.trim() || 'https://api.onlinecompiler.io';
+      const origin = new URL(endpoint).origin;
+      const res = await fetch(origin, {
         signal: AbortSignal.timeout(2500),
       });
       runnerReachable = res.status < 500;

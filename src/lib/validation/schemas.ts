@@ -82,7 +82,7 @@ export const mentorRequestSchema = z.object({
 });
 
 export const remoteExecutionSchema = z.object({
-  language: z.enum(['c', 'cpp', 'java']),
+  language: z.enum(['python', 'c', 'cpp', 'java']),
   sourceCode: z.string().min(1, 'Code cannot be empty.').max(25000, 'Code exceeds 25KB limit.'),
   stdin: z.string().max(2000).optional().default(''),
 });
