@@ -33,11 +33,11 @@ import { SimpleMarkdown } from '@/components/common/SimpleMarkdown';
 import { CourseArtwork } from '@/components/courses/CourseArtwork';
 import { LessonVisualDiagrams } from '@/components/courses/LessonVisualDiagrams';
 import { QuickQuizWidget } from '@/components/courses/QuickQuizWidget';
-import { CodeVisualizerPane } from '@/components/playground/CodeVisualizerPane';
+import { FlowchartVisualizerPane } from '@/components/playground/FlowchartVisualizerPane';
+import { InteractiveTerminal } from '@/components/playground/InteractiveTerminal';
 import { TerminalVisualizerPanel } from '@/components/playground/TerminalVisualizerPanel';
-import { LANGUAGE_RUNTIME_BADGES } from '@/lib/execution/error-helper';
-import { detectInputPrompts } from '@/lib/execution/input-prompts';
-import { executeStudentCode, type ExtendedExecutionResult } from '@/lib/execution/runner';
+import { executeStudentCode } from '@/lib/execution/runner';
+import { useInteractiveRun } from '@/lib/execution/useInteractiveRun';
 import { getClientAuthHeaders } from '@/lib/firebase/client-headers';
 import type { CourseDefinition, LessonDefinition } from '@/types/database';
 
@@ -64,7 +64,6 @@ export function LessonWorkspace({
   experienceLevel: string;
 }) {
   const [code, setCode] = useState(lesson.exercise.starter_code);
-  const [running, setRunning] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [attempted, setAttempted] = useState(initiallyCompleted);
   const [completed, setCompleted] = useState(initiallyCompleted);
@@ -74,14 +73,6 @@ export function LessonWorkspace({
   const [isFlipped, setIsFlipped] = useState(false);
   const [bottomTab, setBottomTab] = useState<BottomTab>('console');
   const [highlightedLine, setHighlightedLine] = useState<number | null>(null);
-  const [customStdin, setCustomStdin] = useState(lesson.exercise.test_cases[0]?.input_data ?? '');
-  const [showStdinBox, setShowStdinBox] = useState(
-    Boolean(lesson.exercise.test_cases[0]?.input_data)
-  );
-  const [inputPromptModal, setInputPromptModal] = useState<{
-    prompts: string[];
-    values: string[];
-  } | null>(null);
   const [outputHeight, setOutputHeight] = useState(275);
   const [isDraggingOutput, setIsDraggingOutput] = useState(false);
   const [leftPanePct, setLeftPanePct] = useState(42);
@@ -89,11 +80,9 @@ export function LessonWorkspace({
   const splitContainerRef = useRef<HTMLDivElement | null>(null);
   const rightColRef = useRef<HTMLElement | null>(null);
   const dragStartRef = useRef<{ y: number; height: number } | null>(null);
-  const runAbortRef = useRef<AbortController | null>(null);
   const [revealedHints, setRevealedHints] = useState(() =>
     lesson.exercise.hints.length > 0 ? 1 : 0
   );
-  const [result, setResult] = useState<ExtendedExecutionResult | null>(null);
   const [submitBanner, setSubmitBanner] = useState<{
     type: 'success' | 'info' | 'error';
     message: string;
@@ -101,6 +90,26 @@ export function LessonWorkspace({
   } | null>(null);
 
   const testCases = lesson.exercise.test_cases;
+
+  const interactiveRun = useInteractiveRun({
+    language: lesson.exercise.language,
+    code,
+    testCases,
+    onFinish: (exec) => {
+      if (exec.stderr) {
+        setBottomTab('console');
+      } else if (
+        exec.testResults &&
+        exec.testResults.length > 0 &&
+        !exec.stdout &&
+        lesson.exercise.language !== 'html' &&
+        lesson.exercise.language !== 'css'
+      ) {
+        setBottomTab('tests');
+      }
+    },
+  });
+  const { running, waitingForInput, liveOutput, result, setResult } = interactiveRun;
   const pedagogy = lesson.pedagogy;
   const isRemoteCompiledLanguage =
     lesson.exercise.language === 'c' ||
@@ -257,76 +266,20 @@ export function LessonWorkspace({
 
   useEffect(() => {
     return () => {
-      runAbortRef.current?.abort();
+      interactiveRun.stopRun();
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const executeRun = async (stdinOverride?: string) => {
-    runAbortRef.current?.abort();
-    const controller = new AbortController();
-    runAbortRef.current = controller;
-
-    setRunning(true);
-    setAttempted(true);
-    setSubmitBanner(null);
-    try {
-      const exec = await executeStudentCode({
-        language: lesson.exercise.language,
-        code,
-        stdin: stdinOverride ?? customStdin,
-        testCases,
-        signal: controller.signal,
-      });
-      setResult(exec);
-      if (!controller.signal.aborted && exec.runner !== 'remote-api' && exec.runner !== 'unavailable') {
-        fetch('/api/logs/execution', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            language: lesson.exercise.language,
-            runner: exec.runner,
-            durationMs: Math.round(exec.durationMs || 0),
-            status: exec.stderr ? 'runtime_error' : 'success',
-          }),
-        }).catch(() => {});
-      }
-      if (exec.stderr) {
-        setBottomTab('console');
-      } else if (
-        exec.testResults &&
-        exec.testResults.length > 0 &&
-        !exec.stdout &&
-        lesson.exercise.language !== 'html' &&
-        lesson.exercise.language !== 'css'
-      ) {
-        setBottomTab('tests');
-      }
-    } finally {
-      if (runAbortRef.current === controller) {
-        runAbortRef.current = null;
-      }
-      setRunning(false);
-    }
-  };
-
   const handleStop = () => {
-    runAbortRef.current?.abort();
-    runAbortRef.current = null;
-    setRunning(false);
+    interactiveRun.stopRun();
   };
 
   const handleRun = async () => {
-    const prompts = detectInputPrompts(lesson.exercise.language, code);
-    if (prompts.length > 0 && !customStdin.trim()) {
-      setBottomTab('console');
-      setOutputHeight((h) => Math.max(h, 300));
-      setInputPromptModal({
-        prompts,
-        values: prompts.map(() => ''),
-      });
-      return;
-    }
-    await executeRun(customStdin);
+    setAttempted(true);
+    setSubmitBanner(null);
+    setBottomTab('console');
+    await interactiveRun.startRun();
   };
 
   const handleSubmit = async () => {
@@ -415,15 +368,13 @@ export function LessonWorkspace({
 
   const handleReset = () => {
     setCode(lesson.exercise.starter_code);
-    setCustomStdin(lesson.exercise.test_cases[0]?.input_data ?? '');
-    setInputPromptModal(null);
-    setResult(null);
+    interactiveRun.resetTerminal();
     setSubmitBanner(null);
   };
 
   const handleLoadExample = () => {
     setCode(lesson.example_code);
-    setResult(null);
+    interactiveRun.resetTerminal();
     setSubmitBanner({
       type: 'info',
       message: 'Loaded lesson example code into the editor. Click Reset anytime to return to exercise starter code.',
@@ -1183,13 +1134,13 @@ export function LessonWorkspace({
               onKeyDown={handleOutputResizeKey}
               onDoubleClick={() => setOutputHeight(275)}
               title="Drag up or down to resize output terminal (double-click to reset)"
-              className="group flex h-2.5 shrink-0 cursor-row-resize touch-none items-center justify-center border-y border-[#5F7E93] bg-[#6B8AA0] transition-colors hover:bg-[#5E7D93]"
+              className="group flex h-2 shrink-0 cursor-row-resize touch-none items-center justify-center border-y border-[#2C303A] bg-[#20232A] transition-colors hover:bg-[#2A2F3A]"
             >
               <span
                 className={`h-0.5 w-12 rounded-full transition-colors ${
                   isDraggingOutput
-                    ? 'bg-[#F2B8B5]'
-                    : 'bg-white/45 group-hover:bg-[#F2B8B5]'
+                    ? 'bg-[#60A5FA]'
+                    : 'bg-[#4B5563] group-hover:bg-[#60A5FA]'
                 }`}
               />
             </div>
@@ -1197,17 +1148,17 @@ export function LessonWorkspace({
             {/* Bottom Output Terminal, Test Cases & Live Execution Flowchart */}
             <div
               style={{ height: `${outputHeight}px` }}
-              className="flex shrink-0 flex-col bg-[#7C9BAE] text-[#F4F8FB]"
+              className="flex shrink-0 flex-col bg-[#181A1F] text-[#E5E7EB]"
             >
-            <div className="flex items-center justify-between border-b border-white/25 bg-[#6E8EA3] px-4 py-1.5">
-              <div className="flex flex-wrap items-center gap-1.5">
+            <div className="flex items-center justify-between border-b border-[#2C303A] bg-[#20232A] px-3 text-xs font-medium">
+              <div className="flex flex-wrap items-center">
                 <button
                   type="button"
                   onClick={() => setBottomTab('console')}
-                  className={`inline-flex items-center gap-1.5 rounded-t-md border-b-2 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide transition ${
+                  className={`inline-flex items-center gap-1.5 border-r border-[#2C303A] px-4 py-2 transition ${
                     bottomTab === 'console'
-                      ? 'border-[#F2B8B5] bg-white/15 text-white'
-                      : 'border-transparent text-[#DFECF4] hover:bg-white/10 hover:text-white'
+                      ? 'bg-[#181A1F] font-semibold text-white'
+                      : 'text-[#9CA3AF] hover:bg-[#1B1E24] hover:text-white'
                   }`}
                 >
                   {isHtmlPreview ? (
@@ -1215,16 +1166,16 @@ export function LessonWorkspace({
                   ) : (
                     <Terminal className="h-3.5 w-3.5" />
                   )}
-                  {isHtmlPreview ? 'Live Preview' : 'Terminal'}
+                  {isHtmlPreview ? 'Live Preview' : 'Output'}
                 </button>
 
                 <button
                   type="button"
                   onClick={() => setBottomTab('tests')}
-                  className={`inline-flex items-center gap-1.5 rounded-t-md border-b-2 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide transition ${
+                  className={`inline-flex items-center gap-1.5 border-r border-[#2C303A] px-4 py-2 transition ${
                     bottomTab === 'tests'
-                      ? 'border-[#F2B8B5] bg-white/15 text-white'
-                      : 'border-transparent text-[#DFECF4] hover:bg-white/10 hover:text-white'
+                      ? 'bg-[#181A1F] font-semibold text-white'
+                      : 'text-[#9CA3AF] hover:bg-[#1B1E24] hover:text-white'
                   }`}
                 >
                   <FlaskConical className="h-3.5 w-3.5" />
@@ -1233,24 +1184,27 @@ export function LessonWorkspace({
                     <span
                       className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${
                         testSummary.passed === testSummary.total
-                          ? 'bg-[#3C7A5B] text-white'
-                          : 'bg-[#A66E36] text-white'
+                          ? 'bg-[#14532D] text-[#86EFAC]'
+                          : 'bg-[#7F1D1D] text-[#FCA5A5]'
                       }`}
                     >
                       {testSummary.passed}/{testSummary.total}
                     </span>
                   ) : (
-                    <span className="text-[10px] text-[#E3EFF6]">({testSummary.total})</span>
+                    <span className="text-[10px] text-[#9CA3AF]">({testSummary.total})</span>
                   )}
                 </button>
 
                 <button
                   type="button"
-                  onClick={() => setBottomTab('flowchart')}
-                  className={`inline-flex items-center gap-1.5 rounded-t-md border-b-2 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide transition ${
+                  onClick={() => {
+                    setBottomTab('flowchart');
+                    setOutputHeight((h) => Math.max(h, 380));
+                  }}
+                  className={`inline-flex items-center gap-1.5 border-r border-[#2C303A] px-4 py-2 transition ${
                     bottomTab === 'flowchart'
-                      ? 'border-[#F2B8B5] bg-white/15 text-white'
-                      : 'border-transparent text-[#DFECF4] hover:bg-white/10 hover:text-white'
+                      ? 'bg-[#181A1F] font-semibold text-white'
+                      : 'text-[#9CA3AF] hover:bg-[#1B1E24] hover:text-white'
                   }`}
                 >
                   <GitBranch className="h-3.5 w-3.5" />
@@ -1263,196 +1217,47 @@ export function LessonWorkspace({
                     setBottomTab('visualizer');
                     setOutputHeight((h) => Math.max(h, 420));
                   }}
-                  className={`inline-flex items-center gap-1.5 rounded-t-md border-b-2 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide transition ${
+                  className={`inline-flex items-center gap-1.5 border-r border-[#2C303A] px-4 py-2 transition ${
                     bottomTab === 'visualizer'
-                      ? 'border-[#F2B8B5] bg-white/15 text-white'
-                      : 'border-transparent text-[#DFECF4] hover:bg-white/10 hover:text-white'
+                      ? 'bg-[#181A1F] font-semibold text-white'
+                      : 'text-[#9CA3AF] hover:bg-[#1B1E24] hover:text-white'
                   }`}
                 >
                   <Play className="h-3 w-3" />
                   Visualizer
                 </button>
               </div>
-
-              {result && (
-                <span className="font-mono text-[11px] text-[#E3EFF6]">
-                  {result.runner} · {result.durationMs}ms
-                </span>
-              )}
             </div>
 
-            <div className="min-h-0 flex-1 overflow-y-auto p-3 sm:p-4">
+            <div className="min-h-0 flex-1 overflow-y-auto">
               {bottomTab === 'console' ? (
-                <div className="space-y-3">
-                  {lesson.exercise.language !== 'html' &&
-                    lesson.exercise.language !== 'css' &&
-                    lesson.exercise.language !== 'sql' && (
-                      <div className="rounded-lg border border-white/20 bg-[#628094]/80 p-2.5">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-[11px] font-semibold uppercase tracking-wider text-[#DCEAF2]">
-                            Custom Input (stdin)
-                          </span>
-                          <div className="flex items-center gap-2">
-                            {customStdin.trim() && (
-                              <button
-                                type="button"
-                                onClick={() => setCustomStdin('')}
-                                className="text-[11px] font-medium text-[#FFE0DD] hover:underline"
-                              >
-                                Clear
-                              </button>
-                            )}
-                            <button
-                              type="button"
-                              onClick={() => setShowStdinBox((v) => !v)}
-                              className="rounded bg-white/15 px-2 py-0.5 text-[11px] font-semibold text-white hover:bg-white/25"
-                            >
-                              {showStdinBox ? 'Hide' : customStdin ? 'Edit Input' : 'Add Input'}
-                            </button>
-                          </div>
-                        </div>
-                        {showStdinBox && (
-                          <div className="mt-2">
-                            <textarea
-                              rows={2}
-                              value={customStdin}
-                              onChange={(e) => setCustomStdin(e.target.value)}
-                              placeholder="Enter input lines for input() / scanf() — one line per prompt (e.g. 5↵10)"
-                              className="w-full rounded-md border border-white/25 bg-[#536E81] px-2.5 py-1.5 font-mono text-xs text-white placeholder-[#DCEAF2]/70 focus:border-[#F2B8B5] focus:outline-none"
-                            />
-                          </div>
-                        )}
-                      </div>
-                    )}
-
-                  {inputPromptModal && (
-                    <form
-                      onSubmit={(e) => {
-                        e.preventDefault();
-                        const nextStdin = inputPromptModal.values.join('\n');
-                        setCustomStdin(nextStdin);
-                        setShowStdinBox(true);
-                        setInputPromptModal(null);
-                        executeRun(nextStdin);
-                      }}
-                      className="rounded-lg border border-[#F2B8B5]/60 bg-[#5C788B] p-3 text-xs text-white"
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <p className="font-semibold text-[#FFE0DD]">
-                          Your program reads input() — enter values below:
-                        </p>
-                        <button
-                          type="button"
-                          onClick={() => setInputPromptModal(null)}
-                          className="text-white/75 hover:text-white"
-                          aria-label="Close input prompt"
-                        >
-                          <X className="h-3.5 w-3.5" />
-                        </button>
-                      </div>
-                      <div className="mt-2.5 space-y-2">
-                        {inputPromptModal.prompts.map((label, idx) => (
-                          <div key={idx} className="flex flex-col gap-1 sm:flex-row sm:items-center">
-                            <label className="min-w-[140px] font-mono text-[11px] text-[#DCEAF2]">
-                              {label}
-                            </label>
-                            <input
-                              type="text"
-                              autoFocus={idx === 0}
-                              value={inputPromptModal.values[idx] ?? ''}
-                              onChange={(e) => {
-                                const nextValues = [...inputPromptModal.values];
-                                nextValues[idx] = e.target.value;
-                                setInputPromptModal({ ...inputPromptModal, values: nextValues });
-                              }}
-                              placeholder={`Value ${idx + 1}`}
-                              className="flex-1 rounded-md border border-white/25 bg-[#4D6677] px-2.5 py-1 font-mono text-xs text-white placeholder-[#DCEAF2]/60 focus:border-[#F2B8B5] focus:outline-none"
-                            />
-                          </div>
-                        ))}
-                      </div>
-                      <div className="mt-3 flex flex-wrap items-center gap-2">
-                        <button
-                          type="submit"
-                          className="inline-flex items-center gap-1.5 rounded-full bg-[#3583C6] px-3.5 py-1 text-[11px] font-semibold text-white hover:brightness-110"
-                        >
-                          <Play className="h-3 w-3" /> Run with Input
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setInputPromptModal(null);
-                            executeRun('');
-                          }}
-                          className="rounded-full border border-white/25 px-3 py-1 text-[11px] font-medium text-[#E8F2F8] hover:bg-white/10"
-                        >
-                          Run Empty
-                        </button>
-                      </div>
-                    </form>
-                  )}
-
-                  {isHtmlPreview && (
-                    <div className="overflow-hidden rounded-lg border border-white/30 bg-white">
+                <div className="flex h-full min-h-0 flex-col">
+                  {isHtmlPreview ? (
+                    <div className="flex-1 bg-white">
                       <iframe
                         title="Sandboxed HTML Preview"
                         sandbox=""
                         srcDoc={htmlPreviewSrcDoc}
-                        className="h-44 w-full border-0"
+                        className="h-full w-full border-0"
                       />
                     </div>
-                  )}
-
-                  {!result ? (
-                    <div className="space-y-1.5">
-                      <p className="font-mono text-xs text-[#E8F2F8]">
-                        $ Click <span className="font-semibold text-[#FFE0DD]">Run Code</span> to
-                        execute your solution or{' '}
-                        <span className="font-semibold text-[#CFF5D8]">Submit Code</span> to evaluate
-                        test cases and record XP.
-                      </p>
-                      <p className="text-[11px] text-[#DCEAF2]">
-                        {LANGUAGE_RUNTIME_BADGES[lesson.exercise.language]}
-                      </p>
-                    </div>
                   ) : (
-                    <>
-                      {result.stdout && (
-                        <div className="space-y-2">
-                          <pre className="whitespace-pre-wrap rounded-lg border border-white/25 bg-[#628094] p-3 font-mono text-xs text-[#F5FAF8]">
-                            {result.stdout}
-                          </pre>
-                          {testCases[0]?.expected_output &&
-                            testCases[0].test_type === 'stdout_exact' && (
-                              <div className="rounded-lg border border-white/25 bg-[#628094] px-3 py-2 text-[11px] text-[#E9F2F7]">
-                                <span className="font-semibold text-[#DCEAF2]">
-                                  Expected Exercise Output:{' '}
-                                </span>
-                                <code className="font-mono text-[#CFF5D8]">
-                                  {testCases[0].expected_output}
-                                </code>
-                              </div>
-                            )}
-                        </div>
-                      )}
-                      {result.stderr && (
-                        <div className="space-y-2">
-                          <pre className="whitespace-pre-wrap rounded-lg border border-[#F2B8B5]/60 bg-[#7A4E52] p-3 font-mono text-xs text-[#FFE9E7]">
-                            {result.stderr}
-                          </pre>
-                          {result.friendlyHint && (
-                            <div className="flex items-start gap-2 rounded-lg border border-[#E8EFC2]/50 bg-[#4E6950] px-3 py-2 text-xs text-[#F5F9EB]">
-                              <Lightbulb className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#E8EFC2]" />
-                              <span>{result.friendlyHint}</span>
-                            </div>
-                          )}
-                        </div>
-                      )}
-                      {result.sqlRows && result.sqlRows.length > 0 && (
-                        <div className="overflow-x-auto rounded-lg border border-white/25 bg-[#628094] p-2">
+                    <div className="flex min-h-0 flex-1 flex-col">
+                      <div className="min-h-0 flex-1">
+                        <InteractiveTerminal
+                          running={running}
+                          waitingForInput={waitingForInput}
+                          liveOutput={liveOutput}
+                          result={result}
+                          idleMessage="Click Run Code to execute your solution or Submit Code to evaluate test cases."
+                          onSubmitInput={(val) => void interactiveRun.submitInput(val)}
+                        />
+                      </div>
+                      {result?.sqlRows && result.sqlRows.length > 0 && (
+                        <div className="shrink-0 overflow-x-auto border-t border-[#2C303A] bg-[#14161B] p-2.5">
                           <table className="w-full text-left font-mono text-xs">
                             <thead>
-                              <tr className="border-b border-white/25 text-[#FFFFFF]">
+                              <tr className="border-b border-[#2C303A] text-[#9CA3AF]">
                                 {result.sqlRows[0].columns.map((col) => (
                                   <th key={col} className="px-2 py-1">
                                     {col}
@@ -1462,9 +1267,9 @@ export function LessonWorkspace({
                             </thead>
                             <tbody>
                               {result.sqlRows[0].values.slice(0, 12).map((row, rIdx) => (
-                                <tr key={rIdx} className="border-b border-white/15">
+                                <tr key={rIdx} className="border-b border-[#232730]">
                                   {row.map((val, cIdx) => (
-                                    <td key={cIdx} className="px-2 py-1 text-[#EEF5F9]">
+                                    <td key={cIdx} className="px-2 py-1 text-[#E5E7EB]">
                                       {String(val)}
                                     </td>
                                   ))}
@@ -1474,16 +1279,11 @@ export function LessonWorkspace({
                           </table>
                         </div>
                       )}
-                      {!result.stdout && !result.stderr && !isHtmlPreview && (
-                        <p className="font-mono text-xs text-[#E8F2F8]">
-                          (Program finished with no stdout output)
-                        </p>
-                      )}
-                    </>
+                    </div>
                   )}
                 </div>
               ) : bottomTab === 'tests' ? (
-                <div className="space-y-2">
+                <div className="space-y-2 p-3 sm:p-4">
                   {testCases.map((tc, idx) => {
                     const tr = result?.testResults?.[idx];
                     return (
@@ -1532,20 +1332,21 @@ export function LessonWorkspace({
                   })}
                 </div>
               ) : bottomTab === 'visualizer' ? (
-                <div className="h-full min-h-[280px]">
+                <div className="h-full min-h-[280px] p-2">
                   <TerminalVisualizerPanel
                     language={lesson.exercise.language}
                     code={code}
-                    stdin={customStdin}
+                    stdin={interactiveRun.stdinLines.join('\n')}
                     onHighlightLine={setHighlightedLine}
                     onClose={() => setBottomTab('console')}
                   />
                 </div>
               ) : (
-                <div className="rounded-lg bg-[#FAF9F7] p-2 text-[#1E293B]">
-                  <CodeVisualizerPane
+                <div className="h-full min-h-[280px] p-2">
+                  <FlowchartVisualizerPane
                     language={lesson.exercise.language}
                     code={code}
+                    stdinLines={interactiveRun.stdinLines}
                     execResult={result}
                     onSelectLine={setHighlightedLine}
                   />

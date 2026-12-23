@@ -16,12 +16,14 @@ import {
   XCircle,
 } from 'lucide-react';
 import { CodeEditor } from '@/components/coding/CodeEditor';
+import { InteractiveTerminal } from '@/components/playground/InteractiveTerminal';
 import type {
   PracticeDifficulty,
   PracticeProblem,
   PracticeStatus,
 } from '@/data/practice-bank';
 import { executeStudentCode, type ExtendedExecutionResult } from '@/lib/execution/runner';
+import { useInteractiveRun } from '@/lib/execution/useInteractiveRun';
 import { getClientAuthHeaders } from '@/lib/firebase/client-headers';
 
 interface TestRunOutcome {
@@ -62,19 +64,29 @@ export function PracticeWorkspaceClient({
   isAuthenticated: boolean;
 }) {
   const [code, setCode] = useState(initialCode || problem.starterCode);
-  const [stdin, setStdin] = useState(problem.examples[0]?.input ?? '');
   const [status, setStatus] = useState<PracticeStatus>(initialStatus);
   const [starred, setStarred] = useState<boolean>(initialStarred);
   const [leftTab, setLeftTab] = useState<'description' | 'hints' | 'solution' | 'results'>(
     'description'
   );
-  const [running, setRunning] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [execResult, setExecResult] = useState<ExtendedExecutionResult | null>(null);
   const [testOutcomes, setTestOutcomes] = useState<TestRunOutcome[] | null>(null);
-  const [consoleTab, setConsoleTab] = useState<'terminal' | 'stdin'>('terminal');
   const [consoleHeight, setConsoleHeight] = useState(240);
   const [isDraggingSplit, setIsDraggingSplit] = useState(false);
+
+  const interactiveRun = useInteractiveRun({
+    language: problem.language,
+    code,
+  });
+  const {
+    running,
+    waitingForInput,
+    liveOutput,
+    result: execResult,
+    setResult: setExecResult,
+    startRun,
+    submitInput,
+  } = interactiveRun;
 
   const handleSplitterPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     e.preventDefault();
@@ -109,21 +121,11 @@ export function PracticeWorkspaceClient({
   };
 
   const handleRun = async () => {
-    setRunning(true);
-    try {
-      const res = await executeStudentCode({
-        language: problem.language,
-        code,
-        stdin,
-      });
-      setExecResult(res);
-      if (status === 'not_started') {
-        setStatus('attempted');
-        void persistProgress({ status: 'attempted', code });
-      }
-    } finally {
-      setRunning(false);
+    if (status === 'not_started') {
+      setStatus('attempted');
+      void persistProgress({ status: 'attempted', code });
     }
+    await startRun();
   };
 
   const handleSubmit = async () => {
@@ -507,111 +509,41 @@ export function PracticeWorkspaceClient({
               aria-orientation="horizontal"
               aria-label="Resize terminal height"
               onPointerDown={handleSplitterPointerDown}
-              className="group flex h-2.5 shrink-0 cursor-row-resize touch-none items-center justify-center border-y border-[#5F7E93] bg-[#6B8AA0] transition-colors hover:bg-[#5E7D93]"
+              className="group flex h-2 shrink-0 cursor-row-resize touch-none items-center justify-center border-y border-[#2C303A] bg-[#20232A] transition-colors hover:bg-[#2A2F3A]"
             >
               <span
-                className={`h-1 w-12 rounded-full transition-colors ${
+                className={`h-0.5 w-12 rounded-full transition-colors ${
                   isDraggingSplit
-                    ? 'bg-[#F2B8B5]'
-                    : 'bg-white/45 group-hover:bg-[#F2B8B5]'
+                    ? 'bg-[#60A5FA]'
+                    : 'bg-[#4B5563] group-hover:bg-[#60A5FA]'
                 }`}
               />
             </div>
 
-            {/* Bottom Slate-Blue Terminal & Stdin Console */}
+            {/* Bottom Dark Terminal */}
             <div
               style={{ height: `${consoleHeight}px` }}
-              className="flex shrink-0 flex-col bg-[#7C9BAE] p-3 text-[#F4F8FB]"
+              className="flex shrink-0 flex-col bg-[#181A1F] text-[#E5E7EB]"
             >
-              <div className="flex shrink-0 items-center justify-between gap-2 pb-2">
-                <div className="flex items-center gap-1">
-                  <button
-                    type="button"
-                    onClick={() => setConsoleTab('terminal')}
-                    className={`inline-flex items-center gap-1.5 rounded-t-md border-b-2 px-3 py-1 text-[11px] font-bold uppercase tracking-wider transition ${
-                      consoleTab === 'terminal'
-                        ? 'border-[#F2B8B5] bg-white/15 text-white'
-                        : 'border-transparent text-[#E6F0F5]/85 hover:text-white'
-                    }`}
-                  >
+              <div className="flex shrink-0 items-center justify-between gap-2 border-b border-[#2C303A] bg-[#20232A] px-3 text-xs font-medium">
+                <div className="flex items-center">
+                  <span className="inline-flex items-center gap-1.5 border-r border-[#2C303A] bg-[#181A1F] px-4 py-2 font-semibold text-white">
                     <Terminal className="h-3.5 w-3.5" />
-                    Terminal
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setConsoleTab('stdin')}
-                    className={`inline-flex items-center gap-1.5 rounded-t-md border-b-2 px-3 py-1 text-[11px] font-bold uppercase tracking-wider transition ${
-                      consoleTab === 'stdin'
-                        ? 'border-[#F2B8B5] bg-white/15 text-white'
-                        : 'border-transparent text-[#E6F0F5]/85 hover:text-white'
-                    }`}
-                  >
-                    Input (stdin)
-                  </button>
-                </div>
-                {execResult && (
-                  <span className="font-mono text-[11px] text-[#E6F0F5]">
-                    {execResult.durationMs}ms · {execResult.runner}
+                    Output
                   </span>
-                )}
+                </div>
               </div>
 
-              {consoleTab === 'stdin' ? (
-                <div className="flex min-h-0 flex-1 flex-col">
-                  <label className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-[#E6F0F5]">
-                    Custom Program Input (stdin)
-                  </label>
-                  <textarea
-                    value={stdin}
-                    onChange={(e) => setStdin(e.target.value)}
-                    placeholder="Enter custom input (one value per line)..."
-                    className="min-h-0 flex-1 resize-none rounded-md border border-white/25 bg-[#536E81] px-2.5 py-2 font-mono text-xs text-white placeholder-[#DCEAF2]/70 focus:border-[#F2B8B5] focus:outline-none"
-                  />
-                </div>
-              ) : (
-                <div className="grid min-h-0 flex-1 gap-2.5 sm:grid-cols-12">
-                  <div className="flex min-h-0 flex-col sm:col-span-5">
-                    <label className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-[#E6F0F5]">
-                      Input (stdin)
-                    </label>
-                    <textarea
-                      value={stdin}
-                      onChange={(e) => setStdin(e.target.value)}
-                      placeholder="Enter custom input..."
-                      className="min-h-0 flex-1 resize-none rounded-md border border-white/25 bg-[#536E81] px-2.5 py-1.5 font-mono text-xs text-white placeholder-[#DCEAF2]/70 focus:border-[#F2B8B5] focus:outline-none"
-                    />
-                  </div>
-
-                  <div className="flex min-h-0 flex-col sm:col-span-7">
-                    <span className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-[#E6F0F5]">
-                      Output
-                    </span>
-                    <div className="min-h-0 flex-1 overflow-auto rounded-md border border-white/25 bg-[#536E81] p-2.5 font-mono text-xs text-white">
-                      {!execResult ? (
-                        <span className="text-[#DCEAF2]/80">
-                          $ Click Run Code or Submit &amp; Check to test your solution.
-                        </span>
-                      ) : execResult.stderr ? (
-                        <div className="space-y-2">
-                          <span className="block whitespace-pre-wrap rounded bg-[#8F595C]/50 px-2 py-1.5 text-[#FFE6E4]">
-                            {`Error:\n${execResult.stderr}`}
-                          </span>
-                          {execResult.friendlyHint && (
-                            <div className="flex items-start gap-2 rounded-lg border border-[#E8EFC2]/50 bg-[#4E6950] px-3 py-2 font-sans text-xs text-[#F5F9EB]">
-                              <Lightbulb className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#E8EFC2]" />
-                              <span>{execResult.friendlyHint}</span>
-                            </div>
-                          )}
-                        </div>
-                      ) : (
-                        <pre className="whitespace-pre-wrap text-[#F4F8FB]">
-                          {execResult.stdout || '(Finished with no output)'}
-                        </pre>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              )}
+              <div className="min-h-0 flex-1">
+                <InteractiveTerminal
+                  running={running}
+                  waitingForInput={waitingForInput}
+                  liveOutput={liveOutput}
+                  result={execResult}
+                  idleMessage="Click Run Code or Submit & Check to test your solution."
+                  onSubmitInput={(val) => void submitInput(val)}
+                />
+              </div>
             </div>
           </div>
         </section>

@@ -12,6 +12,7 @@ import {
   Square,
 } from 'lucide-react';
 import { CodeEditor } from '@/components/coding/CodeEditor';
+import { SpecularButton } from '@/components/ui/SpecularButton';
 import { executeStudentCode } from '@/lib/execution/runner';
 import { getClientAuthHeaders } from '@/lib/firebase/client-headers';
 import type { AdminAssignment, AssignmentSubmissionRecord } from '@/types/database';
@@ -270,15 +271,16 @@ export function StudentAssignmentsClient({
                 {running ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Play className="h-3.5 w-3.5" />}
                 Run Code
               </button>
-              <button
-                type="button"
+              <SpecularButton
+                variant="blue"
+                size="custom"
                 onClick={handleSubmit}
                 disabled={submitting}
-                className="template-btn-blue inline-flex items-center gap-1.5 rounded-full px-5 py-2 text-xs font-semibold disabled:opacity-60"
+                className="px-5 py-2 text-xs font-semibold"
               >
                 {submitting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}
                 {existingSub ? 'Resubmit Assignment' : 'Submit Assignment'}
-              </button>
+              </SpecularButton>
             </div>
           </div>
 

@@ -19,6 +19,7 @@ import {
   GeneratedCoursePreview,
   type PreviewCourseDraft,
 } from '@/components/admin/GeneratedCoursePreview';
+import { SpecularButton } from '@/components/ui/SpecularButton';
 import {
   COURSE_CATEGORIES,
   slugifyIdentifier,
@@ -1077,11 +1078,13 @@ export function PdfCourseGeneratorPanel({ providerConfigured }: { providerConfig
           </label>
 
           <div className="flex flex-wrap items-center gap-3 pt-1">
-            <button
+            <SpecularButton
               type="button"
+              variant="blue"
+              size="custom"
               disabled={generating || !pdfMeta || !providerConfigured}
               onClick={handleStartGeneration}
-              className="template-btn-blue inline-flex flex-1 items-center justify-center gap-2 rounded-full px-5 py-2.5 text-xs font-semibold disabled:opacity-50"
+              className="inline-flex flex-1 items-center justify-center gap-2 rounded-full px-5 py-2.5 text-xs font-semibold"
             >
               {generating ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -1089,7 +1092,7 @@ export function PdfCourseGeneratorPanel({ providerConfigured }: { providerConfig
                 <Sparkles className="h-4 w-4" />
               )}
               {generating ? 'Generating Course from PDF...' : 'Generate Course from PDF'}
-            </button>
+            </SpecularButton>
 
             {generating && (
               <button

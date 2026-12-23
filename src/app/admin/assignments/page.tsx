@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import { CheckCircle2, ClipboardCheck, Eye, Loader2, Plus, Trash2, X } from 'lucide-react';
+import { SpecularButton } from '@/components/ui/SpecularButton';
 import type { AdminAssignment, AssignmentSubmissionRecord } from '@/types/database';
 
 interface ExerciseSubRow {
@@ -132,13 +133,15 @@ export default function AdminAssignmentsPage() {
           </p>
         </div>
 
-        <button
+        <SpecularButton
           type="button"
+          variant="blue"
+          size="custom"
           onClick={() => setCreateOpen(true)}
-          className="template-btn-blue inline-flex items-center gap-1.5 rounded-full px-5 py-2.5 text-xs font-semibold"
+          className="inline-flex items-center gap-1.5 rounded-full px-5 py-2.5 text-xs font-semibold"
         >
           <Plus className="h-4 w-4" /> New Assignment
-        </button>
+        </SpecularButton>
       </div>
 
       {feedback && (
@@ -413,9 +416,9 @@ export default function AdminAssignmentsPage() {
               <button type="button" onClick={() => setCreateOpen(false)} className="rounded-full border border-border-subtle px-4 py-2 text-xs">
                 Cancel
               </button>
-              <button type="submit" className="template-btn-blue rounded-full px-5 py-2 text-xs font-semibold">
+              <SpecularButton type="submit" variant="blue" size="custom" className="rounded-full px-5 py-2 text-xs font-semibold">
                 Publish Assignment
-              </button>
+              </SpecularButton>
             </div>
           </form>
         </div>
@@ -480,9 +483,9 @@ export default function AdminAssignmentsPage() {
               <button type="button" onClick={() => setInspectSub(null)} className="rounded-full border border-border-subtle px-4 py-2 text-xs">
                 Close
               </button>
-              <button type="submit" className="template-btn-blue rounded-full px-5 py-2 text-xs font-semibold">
+              <SpecularButton type="submit" variant="blue" size="custom" className="rounded-full px-5 py-2 text-xs font-semibold">
                 Save Grade &amp; Award XP
-              </button>
+              </SpecularButton>
             </div>
           </form>
         </div>

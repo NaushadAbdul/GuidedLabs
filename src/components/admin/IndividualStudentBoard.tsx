@@ -3,7 +3,6 @@
 import React, { useMemo, useState } from 'react';
 import {
   AlertTriangle,
-  Award,
   Ban,
   BookOpen,
   CheckCircle2,
@@ -936,103 +935,6 @@ export function IndividualStudentBoard({
                     )}
                   </div>
                 </div>
-              </div>
-
-              {/* Performance Over Courses */}
-              <div className="template-card p-6">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <h4 className="font-display text-base font-bold text-text-heading">
-                      Performance Over Courses
-                    </h4>
-                    <p className="text-xs text-text-muted">
-                      Lesson completion, lab exercises, module exams, grand test, and certificates per course
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-2 text-xs text-text-muted">
-                    <Award className="h-4 w-4 text-[#4C7A2B]" />
-                    <span>{selectedStudent.certificatesCount} Certificate(s)</span>
-                  </div>
-                </div>
-
-                {selectedStudent.coursePerformance.length === 0 ? (
-                  <p className="mt-4 text-xs text-text-muted">No published courses found.</p>
-                ) : (
-                  <div className="mt-4 overflow-x-auto">
-                    <table className="w-full text-left text-xs">
-                      <thead>
-                        <tr className="border-b border-border-subtle text-[11px] uppercase tracking-wider text-text-muted">
-                          <th className="pb-2 pr-3">Course</th>
-                          <th className="pb-2 pr-3">Lessons</th>
-                          <th className="pb-2 pr-3">Labs Pass</th>
-                          <th className="pb-2 pr-3">Module Exams</th>
-                          <th className="pb-2 pr-3">Grand Test</th>
-                          <th className="pb-2">Status / Cert</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-border-subtle">
-                        {selectedStudent.coursePerformance.map((cp) => (
-                          <tr key={cp.courseSlug}>
-                            <td className="py-3 pr-3">
-                              <p className="font-semibold text-text-heading">{cp.courseTitle}</p>
-                              <p className="text-[11px] text-text-muted">{cp.category}</p>
-                            </td>
-                            <td className="py-3 pr-3">
-                              <div className="flex items-center gap-2">
-                                <div className="h-2 w-20 overflow-hidden rounded-full bg-bg-elevated">
-                                  <div
-                                    className="template-progress-fill h-full rounded-full"
-                                    style={{ width: `${Math.max(3, cp.progressPercent)}%` }}
-                                  />
-                                </div>
-                                <span className="font-mono font-semibold text-text-heading">
-                                  {cp.completedLessons}/{cp.totalLessons} ({cp.progressPercent}%)
-                                </span>
-                              </div>
-                            </td>
-                            <td className="py-3 pr-3 font-mono">
-                              {cp.exercisesAttempted > 0
-                                ? `${cp.exercisesPassed}/${cp.exercisesAttempted} (${cp.exercisePassRate}%)`
-                                : '—'}
-                            </td>
-                            <td className="py-3 pr-3 font-mono">
-                              {cp.moduleExamsPassed}/{cp.moduleExamsTotal}
-                              {cp.avgModuleExamScore !== null ? ` (${cp.avgModuleExamScore}%)` : ''}
-                            </td>
-                            <td className="py-3 pr-3 font-mono">
-                              {cp.grandExamScore !== null
-                                ? `${cp.grandExamScore}% ${cp.grandExamPassed ? '✓' : ''}`
-                                : '—'}
-                            </td>
-                            <td className="py-3">
-                              {cp.certificateCode ? (
-                                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
-                                  <Award className="h-3 w-3" /> {cp.certificateCode}
-                                </span>
-                              ) : (
-                                <span
-                                  className={`inline-flex rounded-full px-2 py-0.5 text-[10px] font-semibold ${
-                                    cp.status === 'completed'
-                                      ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
-                                      : cp.status === 'in_progress'
-                                        ? 'bg-[#E8F1FA] text-[#1D5B9B] dark:bg-sky-950/60 dark:text-sky-300'
-                                        : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400'
-                                  }`}
-                                >
-                                  {cp.status === 'completed'
-                                    ? 'Completed'
-                                    : cp.status === 'in_progress'
-                                      ? 'In Progress'
-                                      : 'Not Started'}
-                                </span>
-                              )}
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                )}
               </div>
 
               {/* Assignments & Diagnostic Snapshot */}

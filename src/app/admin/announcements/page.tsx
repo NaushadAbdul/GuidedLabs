@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import { Loader2, Megaphone, Pin, Plus, Trash2 } from 'lucide-react';
+import { SpecularButton } from '@/components/ui/SpecularButton';
 import { COLLEGE_BRANCHES } from '@/lib/constants/academy';
 import type { AdminAnnouncement } from '@/types/database';
 
@@ -213,14 +214,16 @@ export default function AdminAnnouncementsPage() {
             </label>
           </div>
 
-          <button
+          <SpecularButton
             type="submit"
+            variant="blue"
+            size="custom"
             disabled={saving}
-            className="template-btn-blue inline-flex w-full items-center justify-center gap-1.5 rounded-full px-5 py-2.5 text-xs font-semibold"
+            className="inline-flex w-full items-center justify-center gap-1.5 rounded-full px-5 py-2.5 text-xs font-semibold"
           >
             {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
             Broadcast Announcement
-          </button>
+          </SpecularButton>
         </form>
 
         <div className="template-card space-y-3 p-6 lg:col-span-7">

@@ -12,7 +12,6 @@ import {
   ExternalLink,
   GitBranch,
   Github,
-  Lightbulb,
   ListChecks,
   Loader2,
   Play,
@@ -25,11 +24,12 @@ import {
 } from 'lucide-react';
 import { AcademyLogo } from '@/components/brand/AcademyLogo';
 import { CodeEditor } from '@/components/coding/CodeEditor';
-import { CodeVisualizerPane } from '@/components/playground/CodeVisualizerPane';
+import { FlowchartVisualizerPane } from '@/components/playground/FlowchartVisualizerPane';
+import { InteractiveTerminal } from '@/components/playground/InteractiveTerminal';
 import { TerminalVisualizerPanel } from '@/components/playground/TerminalVisualizerPanel';
 import { BEGINNER_PROJECT_ENRICHMENTS } from '@/data/projects-beginner';
-import { detectInputPrompts } from '@/lib/execution/input-prompts';
-import { executeStudentCode, type ExtendedExecutionResult } from '@/lib/execution/runner';
+import { SpecularButton } from '@/components/ui/SpecularButton';
+import { useInteractiveRun } from '@/lib/execution/useInteractiveRun';
 import type { ProjectDefinition } from '@/types/database';
 
 type BottomTab = 'terminal' | 'flowchart' | 'visualizer';
@@ -48,19 +48,12 @@ export function ProjectWorkspaceClient({
   initialStatus: string;
 }) {
   const [code, setCode] = useState(initialCode || project.starter_code);
-  const [stdin, setStdin] = useState('');
-  const [inputPromptModal, setInputPromptModal] = useState<{
-    prompts: string[];
-    values: string[];
-  } | null>(null);
   const [reflection, setReflection] = useState(initialReflection);
   const [completedMilestones, setCompletedMilestones] = useState<string[]>(
     initialCompletedMilestones
   );
   const [status, setStatus] = useState(initialStatus);
-  const [running, setRunning] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [execResult, setExecResult] = useState<ExtendedExecutionResult | null>(null);
   const [saveFeedback, setSaveFeedback] = useState<string | null>(null);
 
   const [bottomTab, setBottomTab] = useState<BottomTab>('terminal');
@@ -72,7 +65,20 @@ export function ProjectWorkspaceClient({
   const splitContainerRef = useRef<HTMLDivElement | null>(null);
   const rightColRef = useRef<HTMLElement | null>(null);
   const dragStartRef = useRef<{ y: number; height: number } | null>(null);
-  const runAbortRef = useRef<AbortController | null>(null);
+
+  const interactiveRun = useInteractiveRun({
+    language: project.language,
+    code,
+  });
+  const {
+    running,
+    waitingForInput,
+    liveOutput,
+    result: execResult,
+    startRun,
+    submitInput,
+    stopRun,
+  } = interactiveRun;
 
   const enriched = BEGINNER_PROJECT_ENRICHMENTS[project.slug];
   const problemStatement = project.problem_statement ?? enriched?.problem_statement;
@@ -183,56 +189,19 @@ export function ProjectWorkspaceClient({
 
   useEffect(() => {
     return () => {
-      runAbortRef.current?.abort();
+      stopRun();
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  const executeProjectRun = useCallback(
-    async (stdinOverride?: string) => {
-      runAbortRef.current?.abort();
-      const controller = new AbortController();
-      runAbortRef.current = controller;
-
-      setRunning(true);
-      setBottomTab('terminal');
-      try {
-        const res = await executeStudentCode({
-          language: project.language,
-          code,
-          stdin: stdinOverride ?? stdin,
-          signal: controller.signal,
-        });
-        setExecResult(res);
-      } finally {
-        if (runAbortRef.current === controller) {
-          runAbortRef.current = null;
-        }
-        setRunning(false);
-      }
-    },
-    [project.language, code, stdin]
-  );
 
   const handleRun = useCallback(async () => {
-    const prompts = detectInputPrompts(project.language, code);
-    if (prompts.length > 0 && !stdin.trim()) {
-      setBottomTab('terminal');
-      setOutputHeight((h) => Math.max(h, 300));
-      setInputPromptModal({
-        prompts,
-        values: prompts.map(() => ''),
-      });
-      return;
-    }
-    setInputPromptModal(null);
-    await executeProjectRun(stdin);
-  }, [project.language, code, stdin, executeProjectRun]);
+    setBottomTab('terminal');
+    await startRun();
+  }, [startRun]);
 
   const handleStop = useCallback(() => {
-    runAbortRef.current?.abort();
-    runAbortRef.current = null;
-    setRunning(false);
-  }, []);
+    stopRun();
+  }, [stopRun]);
 
   const handleDownloadFile = () => {
     const blob = new Blob([code], { type: 'text/plain;charset=utf-8' });
@@ -619,15 +588,16 @@ export function ProjectWorkspaceClient({
                 placeholder="Summarize what you built, edge cases you handled, and what you learned..."
                 className="mt-2 w-full rounded-xl border border-border-subtle bg-bg-primary p-3 text-xs text-text-primary focus:border-[#3583C6] focus:outline-none"
               />
-              <button
-                type="button"
+              <SpecularButton
+                variant="blue"
+                size="custom"
                 onClick={handleSaveProgress}
                 disabled={saving}
-                className="template-btn-blue mt-3 flex w-full items-center justify-center gap-2 rounded-full px-4 py-2.5 text-xs font-semibold disabled:opacity-60"
+                className="mt-3 w-full px-4 py-2.5 text-xs font-semibold"
               >
                 {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
                 {saving ? 'Saving Project...' : 'Save Workspace & Progress'}
-              </button>
+              </SpecularButton>
             </div>
           </div>
         </section>
@@ -718,15 +688,16 @@ export function ProjectWorkspaceClient({
                 className="w-full rounded-lg border border-border-subtle bg-white px-3 py-1.5 text-xs focus:border-[#3583C6] focus:outline-none"
               />
               <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
+                <SpecularButton
+                  variant="blue"
+                  size="custom"
                   onClick={() => void handlePushToGitHub()}
                   disabled={ghPushing}
-                  className="template-btn-blue inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold disabled:opacity-60"
+                  className="px-4 py-1.5 text-xs font-semibold"
                 >
                   {ghPushing ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Github className="h-3.5 w-3.5" />}
                   {ghPushing ? 'Pushing...' : 'Commit & Push'}
-                </button>
+                </SpecularButton>
                 <button
                   type="button"
                   onClick={() => {
@@ -785,32 +756,32 @@ export function ProjectWorkspaceClient({
             onPointerDown={handleOutputResizeStart}
             onDoubleClick={() => setOutputHeight(260)}
             title="Drag to resize terminal (double-click to reset)"
-            className="group flex h-2.5 shrink-0 cursor-row-resize touch-none items-center justify-center border-y border-[#5F7E93] bg-[#6B8AA0] hover:bg-[#5E7D93]"
+            className="group flex h-2 shrink-0 cursor-row-resize touch-none items-center justify-center border-y border-[#2C303A] bg-[#20232A] hover:bg-[#2A2F3A]"
           >
             <span
               className={`h-0.5 w-12 rounded-full ${
-                isDraggingOutput ? 'bg-[#F2B8B5]' : 'bg-white/45 group-hover:bg-[#F2B8B5]'
+                isDraggingOutput ? 'bg-[#60A5FA]' : 'bg-[#4B5563] group-hover:bg-[#60A5FA]'
               }`}
             />
           </div>
 
-          {/* Integrated Slate-Blue Terminal / Flowchart / Visualizer */}
+          {/* Integrated Dark Terminal / Flowchart / Visualizer */}
           <div
             style={{ height: `${outputHeight}px` }}
-            className="flex shrink-0 flex-col bg-[#7C9BAE] text-[#F4F8FB]"
+            className="flex shrink-0 flex-col bg-[#181A1F] text-[#E5E7EB]"
           >
-            <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-white/25 bg-[#6E8EA3] px-4 py-1.5">
-              <div className="flex flex-wrap items-center gap-1.5">
+            <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[#2C303A] bg-[#20232A] px-3 text-xs font-medium">
+              <div className="flex flex-wrap items-center">
                 <button
                   type="button"
                   onClick={() => setBottomTab('terminal')}
-                  className={`inline-flex items-center gap-1.5 rounded-t-md border-b-2 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide transition ${
+                  className={`inline-flex items-center gap-1.5 border-r border-[#2C303A] px-4 py-2 transition ${
                     bottomTab === 'terminal'
-                      ? 'border-[#F2B8B5] bg-white/15 text-white'
-                      : 'border-transparent text-[#DFECF4] hover:bg-white/10 hover:text-white'
+                      ? 'bg-[#181A1F] font-semibold text-white'
+                      : 'text-[#9CA3AF] hover:bg-[#1B1E24] hover:text-white'
                   }`}
                 >
-                  <Terminal className="h-3.5 w-3.5" /> Terminal
+                  <Terminal className="h-3.5 w-3.5" /> Output
                 </button>
                 <button
                   type="button"
@@ -818,10 +789,10 @@ export function ProjectWorkspaceClient({
                     setBottomTab('flowchart');
                     setOutputHeight((h) => Math.max(h, 360));
                   }}
-                  className={`inline-flex items-center gap-1.5 rounded-t-md border-b-2 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide transition ${
+                  className={`inline-flex items-center gap-1.5 border-r border-[#2C303A] px-4 py-2 transition ${
                     bottomTab === 'flowchart'
-                      ? 'border-[#F2B8B5] bg-white/15 text-white'
-                      : 'border-transparent text-[#DFECF4] hover:bg-white/10 hover:text-white'
+                      ? 'bg-[#181A1F] font-semibold text-white'
+                      : 'text-[#9CA3AF] hover:bg-[#1B1E24] hover:text-white'
                   }`}
                 >
                   <GitBranch className="h-3.5 w-3.5" /> Flowchart
@@ -832,158 +803,47 @@ export function ProjectWorkspaceClient({
                     setBottomTab('visualizer');
                     setOutputHeight((h) => Math.max(h, 420));
                   }}
-                  className={`inline-flex items-center gap-1.5 rounded-t-md border-b-2 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide transition ${
+                  className={`inline-flex items-center gap-1.5 border-r border-[#2C303A] px-4 py-2 transition ${
                     bottomTab === 'visualizer'
-                      ? 'border-[#F2B8B5] bg-white/15 text-white'
-                      : 'border-transparent text-[#DFECF4] hover:bg-white/10 hover:text-white'
+                      ? 'bg-[#181A1F] font-semibold text-white'
+                      : 'text-[#9CA3AF] hover:bg-[#1B1E24] hover:text-white'
                   }`}
                 >
                   <Play className="h-3 w-3" /> Visualizer
                 </button>
               </div>
-              {execResult && (
-                <span className="font-mono text-[11px] text-[#E3EFF6]">
-                  {execResult.runner} · {execResult.durationMs}ms
-                </span>
-              )}
             </div>
 
-            <div className="min-h-0 flex-1 overflow-auto p-3 sm:p-4">
+            <div className="min-h-0 flex-1 overflow-auto">
               {bottomTab === 'visualizer' ? (
-                <div className="h-full min-h-[260px]">
+                <div className="h-full min-h-[260px] p-2">
                   <TerminalVisualizerPanel
                     language={project.language}
                     code={code}
-                    stdin={stdin}
+                    stdin={interactiveRun.stdinLines.join('\n')}
                     onHighlightLine={setHighlightedLine}
                     onClose={() => setBottomTab('terminal')}
                   />
                 </div>
               ) : bottomTab === 'flowchart' ? (
-                <div className="rounded-lg bg-[#FAF9F7] p-2 text-[#1E293B]">
-                  <CodeVisualizerPane
+                <div className="h-full min-h-[260px] p-2">
+                  <FlowchartVisualizerPane
                     language={project.language}
                     code={code}
+                    stdinLines={interactiveRun.stdinLines}
                     execResult={execResult}
                     onSelectLine={setHighlightedLine}
                   />
                 </div>
               ) : (
-                <div className="space-y-3">
-                  <div>
-                    <label
-                      htmlFor="projStdin"
-                      className="block text-[10px] font-semibold uppercase tracking-wider text-[#DCEAF2]"
-                    >
-                      Optional Stdin Input (one line per input() / scanf() / Scanner)
-                    </label>
-                    <textarea
-                      id="projStdin"
-                      rows={2}
-                      value={stdin}
-                      onChange={(e) => setStdin(e.target.value)}
-                      placeholder="Enter input lines (one per prompt, e.g. 12↵30)..."
-                      className="mt-1 w-full rounded-lg border border-white/25 bg-[#628094] px-3 py-1.5 font-mono text-xs text-white placeholder-[#DCEAF2]/70 focus:border-[#F2B8B5] focus:outline-none"
-                    />
-                  </div>
-                  {inputPromptModal && (
-                    <form
-                      onSubmit={(e) => {
-                        e.preventDefault();
-                        const nextStdin = inputPromptModal.values.join('\n');
-                        setStdin(nextStdin);
-                        setInputPromptModal(null);
-                        void executeProjectRun(nextStdin);
-                      }}
-                      className="rounded-lg border border-[#F2B8B5]/60 bg-[#5C788B] p-3 text-xs text-white"
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <p className="font-semibold text-[#FFE0DD]">
-                          Your program reads input — enter values below:
-                        </p>
-                        <button
-                          type="button"
-                          onClick={() => setInputPromptModal(null)}
-                          className="text-white/75 hover:text-white"
-                          aria-label="Close input prompt"
-                        >
-                          <X className="h-3.5 w-3.5" />
-                        </button>
-                      </div>
-                      <div className="mt-2.5 space-y-2">
-                        {inputPromptModal.prompts.map((label, idx) => (
-                          <div key={idx} className="flex flex-col gap-1 sm:flex-row sm:items-center">
-                            <label className="min-w-[140px] font-mono text-[11px] text-[#DCEAF2]">
-                              {label}
-                            </label>
-                            <input
-                              type="text"
-                              autoFocus={idx === 0}
-                              value={inputPromptModal.values[idx] ?? ''}
-                              onChange={(e) => {
-                                const nextValues = [...inputPromptModal.values];
-                                nextValues[idx] = e.target.value;
-                                setInputPromptModal({ ...inputPromptModal, values: nextValues });
-                              }}
-                              placeholder={`Value ${idx + 1}`}
-                              className="flex-1 rounded-md border border-white/25 bg-[#4D6677] px-2.5 py-1 font-mono text-xs text-white placeholder-[#DCEAF2]/60 focus:border-[#F2B8B5] focus:outline-none"
-                            />
-                          </div>
-                        ))}
-                      </div>
-                      <div className="mt-3 flex flex-wrap items-center gap-2">
-                        <button
-                          type="submit"
-                          className="rounded-full bg-[#F2B8B5] px-3.5 py-1 text-[11px] font-semibold text-[#2B1F24] hover:bg-[#F5CAC7]"
-                        >
-                          Run with Input
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setInputPromptModal(null);
-                            void executeProjectRun('');
-                          }}
-                          className="rounded-full border border-white/25 px-3 py-1 text-[11px] font-medium text-[#E8F2F8] hover:bg-white/10"
-                        >
-                          Run without Input
-                        </button>
-                      </div>
-                    </form>
-                  )}
-                  {!execResult ? (
-                    <p className="font-mono text-xs text-[#E8F2F8]">
-                      $ Click <span className="font-semibold text-[#FFE0DD]">Run Code</span> to
-                      execute your project program.
-                    </p>
-                  ) : (
-                    <>
-                      {execResult.stdout && (
-                        <pre className="whitespace-pre-wrap rounded-lg border border-white/25 bg-[#628094] p-3 font-mono text-xs text-[#F5FAF8]">
-                          {execResult.stdout}
-                        </pre>
-                      )}
-                      {execResult.stderr && (
-                        <div className="space-y-2">
-                          <pre className="whitespace-pre-wrap rounded-lg border border-[#F2B8B5]/60 bg-[#7A4E52] p-3 font-mono text-xs text-[#FFE9E7]">
-                            {execResult.stderr}
-                          </pre>
-                          {execResult.friendlyHint && (
-                            <div className="flex items-start gap-2 rounded-lg border border-[#E8EFC2]/50 bg-[#4E6950] px-3 py-2 text-xs text-[#F5F9EB]">
-                              <Lightbulb className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#E8EFC2]" />
-                              <span>{execResult.friendlyHint}</span>
-                            </div>
-                          )}
-                        </div>
-                      )}
-                      {!execResult.stdout && !execResult.stderr && (
-                        <p className="font-mono text-xs text-[#E8F2F8]">
-                          (Program finished with no stdout output)
-                        </p>
-                      )}
-                    </>
-                  )}
-                </div>
+                <InteractiveTerminal
+                  running={running}
+                  waitingForInput={waitingForInput}
+                  liveOutput={liveOutput}
+                  result={execResult}
+                  idleMessage="Click Run Code to execute your project program."
+                  onSubmitInput={(val) => void submitInput(val)}
+                />
               )}
             </div>
           </div>

@@ -1,11 +1,13 @@
 import { getClientAuthHeaders } from '@/lib/firebase/client-headers';
 import { evaluateTestCases } from './evaluator';
 import { formatBeginnerError } from './error-helper';
+import { detectInputPrompts } from './input-prompts';
 import type { ExecutionResult, ExerciseTestCase, SupportedLanguage } from '@/types/database';
 
 interface WorkerPayload {
   id: string;
   success: boolean;
+  needsInput?: boolean;
   stdout: string;
   stderr: string;
   durationMs: number;
@@ -99,6 +101,7 @@ function runInWorker(
 }
 
 export interface ExtendedExecutionResult extends ExecutionResult {
+  needsInput?: boolean;
   sqlRows?: { columns: string[]; values: unknown[][] }[];
   passedAll?: boolean;
   friendlyHint?: string;
@@ -108,18 +111,31 @@ export async function executeStudentCode(params: {
   language: SupportedLanguage;
   code: string;
   stdin?: string;
+  stdinLines?: string[];
+  interactive?: boolean;
   testCases?: ExerciseTestCase[];
   signal?: AbortSignal;
 }): Promise<ExtendedExecutionResult> {
-  const { language, code, stdin = '', testCases = [], signal } = params;
+  const {
+    language,
+    code,
+    stdin = '',
+    stdinLines,
+    interactive = false,
+    testCases = [],
+    signal,
+  } = params;
 
   if (language === 'python') {
     const assertions = testCases
       .filter((tc) => tc.test_type === 'python_assert')
       .map((tc) => ({ id: tc.id, code: tc.expected_output }));
 
-    // Use OnlineCompiler.io (python-3.14) for standard Python runs; fall back to Pyodide if unavailable or running python_assert tests
-    if (assertions.length === 0) {
+    const useInteractivePyodide =
+      interactive && assertions.length === 0 && detectInputPrompts('python', code).length > 0;
+
+    // Use OnlineCompiler.io (python-3.14) for standard Python runs; use Pyodide for live interactive input() or python_assert tests
+    if (assertions.length === 0 && !useInteractivePyodide) {
       try {
         const authHeaders = await getClientAuthHeaders();
         const response = await fetch('/api/execute', {
@@ -182,7 +198,13 @@ export async function executeStudentCode(params: {
     // Allow enough time for Pyodide WASM + auto-imported PyPI packages on first load
     const res = await runInWorker(
       '/workers/pyodide-worker.js',
-      { code, stdin, assertions },
+      {
+        code,
+        stdin,
+        stdinLines,
+        interactive: useInteractivePyodide,
+        assertions,
+      },
       45000,
       signal
     );
@@ -199,6 +221,7 @@ export async function executeStudentCode(params: {
 
     return {
       success: res.success,
+      needsInput: Boolean(res.needsInput),
       stdout: res.stdout,
       stderr: cleanedStderr,
       friendlyHint,
@@ -214,7 +237,12 @@ export async function executeStudentCode(params: {
       .filter((tc) => tc.test_type === 'js_assert')
       .map((tc) => ({ id: tc.id, code: tc.expected_output }));
 
-    const res = await runInWorker('/workers/js-worker.js', { code, stdin, assertions }, 5000, signal);
+    const res = await runInWorker(
+      '/workers/js-worker.js',
+      { code, stdin, stdinLines, interactive, assertions },
+      5000,
+      signal
+    );
     const { cleanedStderr, friendlyHint } = formatBeginnerError('javascript', res.stderr);
     const evaluated = testCases.length
       ? evaluateTestCases({
@@ -228,6 +256,7 @@ export async function executeStudentCode(params: {
 
     return {
       success: res.success,
+      needsInput: Boolean(res.needsInput),
       stdout: res.stdout,
       stderr: cleanedStderr,
       friendlyHint,

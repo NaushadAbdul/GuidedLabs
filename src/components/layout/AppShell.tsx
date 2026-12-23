@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -14,7 +14,6 @@ import {
   LayoutDashboard,
   LogOut,
   Megaphone,
-  Menu,
   Pin,
   Route,
   Search,
@@ -22,10 +21,15 @@ import {
   Terminal,
   Trophy,
   User,
-  X,
 } from 'lucide-react';
 import { AcademyLogo } from '@/components/brand/AcademyLogo';
 import { SkyGlassBackdrop } from '@/components/layout/SkyGlassBackdrop';
+import { SpecularButton } from '@/components/ui/SpecularButton';
+import {
+  SterlingGateKineticNavigation,
+  useKineticSidebar,
+  type KineticNavItem,
+} from '@/components/ui/sterling-gate-kinetic-navigation';
 import { MAIN_NAV_ITEMS } from '@/lib/constants/academy';
 import { getFirebaseAuth } from '@/lib/firebase/client';
 import type { AdminAnnouncement } from '@/types/database';
@@ -77,11 +81,35 @@ export function AppShell({
 }) {
   const pathname = usePathname();
   const router = useRouter();
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const sidebarRef = useRef<HTMLElement>(null);
   const [loggingOut, setLoggingOut] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
 
   const pinnedAnnouncement = announcements.find((a) => a.pinned) ?? null;
+
+  const kineticNavItems: KineticNavItem[] = useMemo(() => {
+    const base: KineticNavItem[] = MAIN_NAV_ITEMS.map((item, idx) => {
+      const Icon = ICON_MAP[item.icon];
+      return {
+        label: item.label,
+        href: item.href,
+        icon: <Icon className="h-4 w-4 shrink-0" />,
+        shapeIndex: (((idx % 5) + 1) as 1 | 2 | 3 | 4 | 5),
+      };
+    });
+    if (canAccessAdmin) {
+      base.push({
+        label: 'Admin Console',
+        href: '/admin',
+        icon: <ShieldCheck className="h-4 w-4 shrink-0" />,
+        shapeIndex: 2,
+        badge: 'Admin',
+      });
+    }
+    return base;
+  }, [canAccessAdmin]);
+
+  useKineticSidebar(sidebarRef, pathname);
 
   const handleLogout = async () => {
     setLoggingOut(true);
@@ -132,7 +160,7 @@ export function AppShell({
       <div className="px-3 py-2 text-center text-white">
         <p className="text-xs font-bold leading-tight">ASIST Guided Labs</p>
         <p className="text-[10px] leading-tight text-white/85">
-          Learn • Code • Build Projects
+          Learn • Code • Practice
         </p>
       </div>
     </div>
@@ -143,7 +171,10 @@ export function AppShell({
       <SkyGlassBackdrop />
 
       {/* Desktop Azure-Blue Frosted Sidebar */}
-      <aside className="template-sidebar-azure relative z-30 hidden w-64 shrink-0 flex-col px-4 py-5 lg:flex">
+      <aside
+        ref={sidebarRef}
+        className="template-sidebar-azure relative z-30 hidden w-64 shrink-0 flex-col px-4 py-5 lg:flex"
+      >
         <div>
           {renderBrandHeader(userSummary ? '/paths' : '/')}
 
@@ -157,13 +188,13 @@ export function AppShell({
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-[14px] font-medium transition ${
+                  className={`sidebar-nav-item flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-[14px] font-medium transition-colors ${
                     active
-                      ? 'template-sidebar-active-glass font-semibold'
+                      ? 'sidebar-nav-active template-sidebar-active-glass font-semibold'
                       : 'text-white/90 hover:bg-white/15 hover:text-white'
                   }`}
                 >
-                  <Icon className="h-4 w-4 shrink-0" />
+                  <Icon className="sidebar-nav-icon h-4 w-4 shrink-0" />
                   <span>{item.label}</span>
                 </Link>
               );
@@ -172,9 +203,9 @@ export function AppShell({
             {canAccessAdmin && (
               <Link
                 href="/admin"
-                className="mt-3 flex items-center gap-3 rounded-xl border border-white/40 bg-white/15 px-3.5 py-2.5 text-[13.5px] font-semibold text-white transition hover:bg-white/25"
+                className="sidebar-nav-item mt-3 flex items-center gap-3 rounded-xl border border-white/40 bg-white/15 px-3.5 py-2.5 text-[13.5px] font-semibold text-white transition-colors hover:bg-white/25"
               >
-                <ShieldCheck className="h-4 w-4 shrink-0" />
+                <ShieldCheck className="sidebar-nav-icon h-4 w-4 shrink-0" />
                 <span>Admin Console</span>
               </Link>
             )}
@@ -197,77 +228,6 @@ export function AppShell({
           </div>
         </div>
       </aside>
-
-      {/* Mobile Drawer */}
-      {mobileOpen && (
-        <div className="fixed inset-0 z-50 flex lg:hidden">
-          <div
-            className="fixed inset-0 bg-[#0A3566]/45 backdrop-blur-sm"
-            onClick={() => setMobileOpen(false)}
-          />
-          <div className="template-sidebar-azure relative z-10 flex w-72 flex-col justify-between overflow-y-auto p-4 text-white">
-            <div>
-              <div className="mb-3 flex items-center justify-between border-b border-white/25 pb-3">
-                <AcademyLogo size={30} inverted />
-                <button
-                  type="button"
-                  onClick={() => setMobileOpen(false)}
-                  className="rounded-lg p-1.5 text-white/85 hover:bg-white/15"
-                  aria-label="Close navigation menu"
-                >
-                  <X className="h-5 w-5" />
-                </button>
-              </div>
-              <nav className="space-y-1">
-                {MAIN_NAV_ITEMS.map((item) => {
-                  const Icon = ICON_MAP[item.icon];
-                  const active =
-                    pathname === item.href ||
-                    (item.href !== '/paths' && pathname.startsWith(`${item.href}/`));
-                  return (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      onClick={() => setMobileOpen(false)}
-                      className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium ${
-                        active
-                          ? 'template-sidebar-active-glass font-semibold'
-                          : 'text-white/90 hover:bg-white/15'
-                      }`}
-                    >
-                      <Icon className="h-4 w-4" />
-                      <span>{item.label}</span>
-                    </Link>
-                  );
-                })}
-                {canAccessAdmin && (
-                  <Link
-                    href="/admin"
-                    onClick={() => setMobileOpen(false)}
-                    className="mt-2 flex items-center gap-3 rounded-xl border border-white/40 bg-white/15 px-3 py-2.5 text-sm font-semibold text-white"
-                  >
-                    <ShieldCheck className="h-4 w-4" />
-                    <span>Admin Console</span>
-                  </Link>
-                )}
-              </nav>
-            </div>
-            <div className="mt-6 space-y-3">
-              {renderCampusMiniCard()}
-              {userSummary && (
-                <button
-                  type="button"
-                  onClick={handleLogout}
-                  className="flex w-full items-center gap-3 rounded-xl border border-white/25 bg-white/10 px-3 py-2.5 text-xs font-semibold text-white hover:bg-white/20"
-                >
-                  <LogOut className="h-4 w-4" />
-                  <span>Sign out</span>
-                </button>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* Right Main Area */}
       <div className="relative z-10 flex min-w-0 flex-1 flex-col">
@@ -294,15 +254,48 @@ export function AppShell({
         <header className="sticky top-0 z-30 border-b border-white/55 bg-white/45 backdrop-blur-xl">
           <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
             <div className="flex min-w-0 flex-1 items-center gap-3">
-              <button
-                type="button"
-                onClick={() => setMobileOpen((v) => !v)}
-                className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-white/85 bg-white/80 text-[#0A3566] shadow-sm hover:bg-white lg:hidden"
-                aria-label="Toggle navigation menu"
-                aria-expanded={mobileOpen}
-              >
-                {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-              </button>
+              <SterlingGateKineticNavigation
+                items={kineticNavItems}
+                buttonClassName="lg:hidden"
+                headerSlot={
+                  <div className="flex flex-col items-center text-center">
+                    <div className="relative h-14 w-14 shrink-0 rounded-full bg-white/20 p-1 ring-1 ring-white/55 shadow-md">
+                      <Image
+                        src="/images/asist-crest.png"
+                        alt="ASIST crest"
+                        fill
+                        sizes="56px"
+                        className="object-contain drop-shadow"
+                      />
+                    </div>
+                    <div className="mt-2.5 leading-tight text-white">
+                      <p className="font-display text-sm font-bold tracking-tight">ASIST</p>
+                      <p className="text-[11px] font-medium text-white/90">
+                        Institute of Science &amp; Technology
+                      </p>
+                      <p className="mt-0.5 text-[10px] font-semibold uppercase tracking-wider text-white/80">
+                        GUIDED LABS
+                      </p>
+                    </div>
+                  </div>
+                }
+                footerSlot={
+                  <div className="space-y-3">
+                    {renderCampusMiniCard()}
+                    {userSummary && (
+                      <button
+                        type="button"
+                        onClick={handleLogout}
+                        disabled={loggingOut}
+                        className="flex w-full items-center gap-3 rounded-xl border border-white/25 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-white/20"
+                      >
+                        <LogOut className="h-4 w-4" />
+                        <span>{loggingOut ? 'Signing out...' : 'Sign out'}</span>
+                      </button>
+                    )}
+                  </div>
+                }
+              />
               <Link href={userSummary ? '/paths' : '/'} className="shrink-0 rounded-lg lg:hidden">
                 <AcademyLogo size={32} />
               </Link>
@@ -311,7 +304,7 @@ export function AppShell({
                 className="hidden w-full max-w-sm items-center gap-2 rounded-full border border-white/85 bg-white/80 px-4 py-2 text-sm text-[#6E859C] shadow-sm backdrop-blur-md transition hover:bg-white md:inline-flex"
               >
                 <Search className="h-4 w-4 shrink-0 text-[#3583C6]" />
-                <span className="truncate">Search for courses, projects...</span>
+                <span className="truncate">Search for courses, topics...</span>
               </Link>
             </div>
 
@@ -401,12 +394,14 @@ export function AppShell({
                   >
                     Sign In
                   </Link>
-                  <Link
+                  <SpecularButton
+                    variant="blue"
+                    size="custom"
                     href="/register"
-                    className="template-btn-blue rounded-full px-4 py-2 text-sm font-semibold"
+                    className="px-4 py-2 text-sm font-semibold"
                   >
                     Create Account
-                  </Link>
+                  </SpecularButton>
                 </div>
               )}
             </div>

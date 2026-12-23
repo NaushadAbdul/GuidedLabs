@@ -4,6 +4,7 @@ import React, { Suspense, useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { ExternalLink, FileCode2, Loader2, Plus, Trash2 } from 'lucide-react';
+import { SpecularButton } from '@/components/ui/SpecularButton';
 import type { LessonDefinition } from '@/types/database';
 
 interface CourseSummary {
@@ -447,14 +448,16 @@ function AdminLessonsInner() {
           </div>
 
           <div className="flex justify-end pt-2">
-            <button
+            <SpecularButton
               type="submit"
+              variant="blue"
+              size="custom"
               disabled={saving}
-              className="template-btn-blue inline-flex items-center gap-1.5 rounded-full px-6 py-2.5 text-xs font-semibold"
+              className="inline-flex items-center gap-1.5 rounded-full px-6 py-2.5 text-xs font-semibold"
             >
               {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
               Save &amp; Publish Lesson
-            </button>
+            </SpecularButton>
           </div>
         </form>
       </div>

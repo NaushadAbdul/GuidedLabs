@@ -13,6 +13,7 @@ import {
   Terminal,
 } from 'lucide-react';
 import { AcademyLogo } from '@/components/brand/AcademyLogo';
+import { SpecularButton } from '@/components/ui/SpecularButton';
 
 const QUICK_DESTINATIONS = [
   { href: '/paths', label: 'My Learning', icon: Route },
@@ -122,12 +123,14 @@ export function NotFoundView() {
 
         {/* Primary Actions */}
         <div className="mt-6 flex flex-wrap items-center justify-center gap-3 sm:justify-start">
-          <Link
+          <SpecularButton
+            variant="blue"
+            size="custom"
             href="/paths"
-            className="template-btn-blue inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold"
+            className="px-5 py-2.5 text-sm font-semibold"
           >
             <Home className="h-4 w-4" /> Return to Student Portal
-          </Link>
+          </SpecularButton>
 
           <button
             type="button"

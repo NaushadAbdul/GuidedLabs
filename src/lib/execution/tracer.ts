@@ -4,6 +4,8 @@ import type { SupportedLanguage } from '@/types/database';
 
 export interface TraceResponse {
   ok: boolean;
+  needsInput?: boolean;
+  inputPrompt?: string;
   steps: ExecutionStep[];
   stdout: string;
   stderr: string;
@@ -34,10 +36,12 @@ export async function traceStudentCode({
   language,
   code,
   stdin = '',
+  stdinLines,
 }: {
   language: SupportedLanguage;
   code: string;
   stdin?: string;
+  stdinLines?: string[];
 }): Promise<TraceResponse> {
   const started = performance.now();
 
@@ -79,6 +83,8 @@ export async function traceStudentCode({
         worker.removeEventListener('message', handleMessage);
         resolve({
           ok: Boolean(event.data.success),
+          needsInput: Boolean(event.data.needsInput),
+          inputPrompt: event.data.inputPrompt ? String(event.data.inputPrompt) : undefined,
           steps: (event.data.steps as ExecutionStep[]) ?? [],
           stdout: String(event.data.stdout ?? ''),
           stderr: String(event.data.stderr ?? ''),
@@ -93,7 +99,7 @@ export async function traceStudentCode({
       };
 
       worker.addEventListener('message', handleMessage);
-      worker.postMessage({ id, mode: 'trace', code, stdin });
+      worker.postMessage({ id, mode: 'trace', code, stdin, stdinLines });
     });
   }
 
@@ -111,11 +117,53 @@ export async function traceStudentCode({
     };
   }
 
+  if (language === 'javascript') {
+    return new Promise<TraceResponse>((resolve) => {
+      const worker = new Worker('/workers/js-worker.js');
+      const id = ++traceSeq;
+      const timer = window.setTimeout(() => {
+        try {
+          worker.terminate();
+        } catch {}
+        resolve({
+          ok: false,
+          steps: [],
+          stdout: '',
+          stderr: 'JavaScript trace timed out (5s limit). Check for infinite loops.',
+          errorKind: 'runtime',
+          runner: 'JS Trace Worker',
+          durationMs: Math.round(performance.now() - started),
+        });
+      }, 5000);
+
+      const handleMessage = (event: MessageEvent) => {
+        if (event.data?.id !== id) return;
+        window.clearTimeout(timer);
+        worker.removeEventListener('message', handleMessage);
+        worker.terminate();
+        resolve({
+          ok: Boolean(event.data.success),
+          needsInput: Boolean(event.data.needsInput),
+          inputPrompt: event.data.inputPrompt ? String(event.data.inputPrompt) : undefined,
+          steps: (event.data.steps as ExecutionStep[]) ?? [],
+          stdout: String(event.data.stdout ?? ''),
+          stderr: String(event.data.stderr ?? ''),
+          errorKind: event.data.success ? undefined : 'runtime',
+          runner: 'JS Trace Worker',
+          durationMs: Number(event.data.durationMs ?? Math.round(performance.now() - started)),
+        });
+      };
+
+      worker.addEventListener('message', handleMessage);
+      worker.postMessage({ id, mode: 'trace', code, stdin, stdinLines });
+    });
+  }
+
   return {
     ok: false,
     steps: [],
     stdout: '',
-    stderr: `Step-by-step execution tracing is currently supported for Python 3 (real sys.settrace) and C (core subset). Use Run Code or Flowchart for ${language.toUpperCase()}.`,
+    stderr: `Step-by-step execution tracing is currently supported for Python 3, JavaScript, and C (core subset). Use Run Code or Flowchart for ${language.toUpperCase()}.`,
     errorKind: 'unsupported',
     runner: 'Unsupported',
     durationMs: 0,

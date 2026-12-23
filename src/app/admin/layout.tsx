@@ -1,7 +1,7 @@
 import React from 'react';
-import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { ArrowLeft, Lock, ShieldAlert, Terminal } from 'lucide-react';
+import { SpecularButton } from '@/components/ui/SpecularButton';
 import { AcademyLogo } from '@/components/brand/AcademyLogo';
 import { AdminShell } from '@/components/admin/AdminShell';
 import { checkAdminOrReason, hasAnyConfiguredAdmin } from '@/lib/admin/auth';
@@ -32,12 +32,14 @@ export default async function AdminLayout({
             Configure Firebase Admin SDK credentials in <code>.env.local</code> before opening the
             CodeQuest Admin Console.
           </p>
-          <Link
+          <SpecularButton
             href="/"
-            className="template-btn-blue mt-5 inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold"
+            variant="blue"
+            size="custom"
+            className="mt-5 inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold"
           >
             <ArrowLeft className="h-4 w-4" /> Back to Home
-          </Link>
+          </SpecularButton>
         </div>
       </div>
     );
@@ -97,12 +99,14 @@ export default async function AdminLayout({
           )}
 
           <div className="mt-6 flex flex-wrap gap-3">
-            <Link
+            <SpecularButton
               href="/paths"
-              className="template-btn-blue inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold"
+              variant="blue"
+              size="custom"
+              className="inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold"
             >
               <ArrowLeft className="h-4 w-4" /> Return to Student Portal
-            </Link>
+            </SpecularButton>
           </div>
         </div>
       </div>

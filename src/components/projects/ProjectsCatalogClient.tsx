@@ -1,8 +1,8 @@
 'use client';
 
 import React from 'react';
-import Link from 'next/link';
 import { ArrowRight, CheckCircle2, Clock, FolderGit2 } from 'lucide-react';
+import { SpecularButton } from '@/components/ui/SpecularButton';
 import type { ProjectDefinition } from '@/types/database';
 
 const TRACKS: {
@@ -134,13 +134,15 @@ export function ProjectsCatalogClient({
                         )}
                       </div>
 
-                      <Link
+                      <SpecularButton
+                        variant="blue"
+                        size="custom"
                         href={`/projects/${proj.slug}`}
-                        className="template-btn-blue inline-flex w-full items-center justify-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold"
+                        className="w-full px-4 py-2 text-sm font-semibold"
                       >
                         Open Project Studio
                         <ArrowRight className="h-3.5 w-3.5" />
-                      </Link>
+                      </SpecularButton>
                     </div>
                   </div>
                 );

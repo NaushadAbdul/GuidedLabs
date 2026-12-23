@@ -20,6 +20,7 @@ import {
   Send,
   Trash2,
 } from 'lucide-react';
+import { SpecularButton } from '@/components/ui/SpecularButton';
 import {
   COURSE_CATEGORIES,
   slugifyIdentifier,
@@ -169,11 +170,13 @@ export function GeneratedCoursePreview({
               Save as Draft
             </button>
 
-            <button
+            <SpecularButton
               type="button"
+              variant="blue"
+              size="custom"
               disabled={savingMode !== null || !validation.valid}
               onClick={() => onSaveCourse('published')}
-              className="template-btn-blue inline-flex items-center gap-1.5 rounded-full px-5 py-2 text-xs font-semibold disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-full px-5 py-2 text-xs font-semibold"
             >
               {savingMode === 'published' ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -181,7 +184,7 @@ export function GeneratedCoursePreview({
                 <Send className="h-3.5 w-3.5" />
               )}
               Publish Course
-            </button>
+            </SpecularButton>
           </div>
         </div>
 

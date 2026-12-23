@@ -122,7 +122,15 @@ if "matplotlib.pyplot" in sys.modules:
 }
 
 self.onmessage = async (event) => {
-  const { id, mode = 'run', code, stdin = '', assertions = [] } = event.data;
+  const {
+    id,
+    mode = 'run',
+    code,
+    stdin = '',
+    stdinLines,
+    interactive = false,
+    assertions = [],
+  } = event.data;
   const started = performance.now();
 
   try {
@@ -140,11 +148,111 @@ self.onmessage = async (event) => {
 
     await preloadPyodideImports(pyodide, String(code || ''));
 
+    if (mode === 'run' && interactive) {
+      const providedLines = Array.isArray(stdinLines)
+        ? stdinLines.map((v) => String(v))
+        : String(stdin || '').length > 0
+          ? String(stdin).replace(/\r\n/g, '\n').split('\n')
+          : [];
+
+      const runInteractive = async () => {
+        const globals = pyodide.toPy({});
+        globals.set('__student_code__', String(code || ''));
+        globals.set('__stdin_list__', pyodide.toPy(providedLines));
+
+        let resultJson = '';
+        try {
+          resultJson = await pyodide.runPythonAsync(
+            `
+import builtins, io, json, sys, traceback
+
+_io_out = io.StringIO()
+_io_err = io.StringIO()
+_orig_stdout = sys.stdout
+_orig_stderr = sys.stderr
+sys.stdout = _io_out
+sys.stderr = _io_err
+sys.stdin = io.StringIO("\\n".join(__stdin_list__))
+
+class _NeedsInputError(BaseException):
+    pass
+
+_stdin_idx = 0
+def _interactive_input(prompt=""):
+    global _stdin_idx
+    if prompt:
+        _io_out.write(str(prompt))
+    if _stdin_idx < len(__stdin_list__):
+        _val = str(__stdin_list__[_stdin_idx])
+        _stdin_idx += 1
+        _io_out.write(_val + "\\n")
+        return _val
+    raise _NeedsInputError()
+
+builtins.input = _interactive_input
+
+_needs_input = False
+_error_msg = ""
+_ns = {"__name__": "__main__"}
+try:
+    _compiled = compile(__student_code__, "<exec>", "exec")
+    exec(_compiled, _ns)
+except _NeedsInputError:
+    _needs_input = True
+except SyntaxError:
+    _error_msg = traceback.format_exc()
+except Exception:
+    _error_msg = traceback.format_exc()
+finally:
+    sys.stdout = _orig_stdout
+    sys.stderr = _orig_stderr
+
+json.dumps({
+    "needsInput": _needs_input,
+    "stdout": _io_out.getvalue(),
+    "stderr": _io_err.getvalue(),
+    "error": _error_msg,
+})
+`,
+            { globals }
+          );
+        } finally {
+          globals.destroy();
+        }
+        return JSON.parse(resultJson || '{}');
+      };
+
+      let outcome = await runInteractive();
+      for (let attempt = 0; attempt < 4 && outcome.error && outcome.error.includes('ModuleNotFoundError'); attempt++) {
+        const installRes = await tryInstallMissingModule(pyodide, outcome.error);
+        if (!installRes.installed) break;
+        outcome = await runInteractive();
+      }
+
+      const rawErr = outcome.error || outcome.stderr || '';
+      self.postMessage({
+        id,
+        success: !rawErr,
+        needsInput: Boolean(outcome.needsInput),
+        stdout: String(outcome.stdout || ''),
+        stderr: rawErr ? cleanPythonTraceback(rawErr) : '',
+        assertResults: {},
+        durationMs: Math.round(performance.now() - started),
+      });
+      return;
+    }
+
     if (mode === 'trace') {
+      const traceLines = Array.isArray(stdinLines)
+        ? stdinLines.map((v) => String(v))
+        : String(stdin || '').length > 0
+          ? String(stdin).replace(/\r\n/g, '\n').split('\n')
+          : [];
+
       const runTrace = async () => {
         const globals = pyodide.toPy({});
         globals.set('__student_code__', String(code || ''));
-        globals.set('__stdin_raw__', String(stdin || '').replace(/\r\n/g, '\n'));
+        globals.set('__stdin_list__', pyodide.toPy(traceLines));
 
         let traceJson = '';
         try {
@@ -155,16 +263,26 @@ import builtins, io, json, sys
 _captured_stdout = io.StringIO()
 _orig_stdout = sys.stdout
 sys.stdout = _captured_stdout
-sys.stdin = io.StringIO(__stdin_raw__)
+sys.stdin = io.StringIO("\\n".join(__stdin_list__))
 
-_stdin_iter = iter(__stdin_raw__.split('\\n') if __stdin_raw__ else [])
+class _TraceNeedsInput(BaseException):
+    pass
+
+_stdin_idx = 0
+_pending_prompt = ""
+_needs_input = False
+
 def _trace_input(prompt=""):
+    global _stdin_idx, _pending_prompt
     if prompt:
         _captured_stdout.write(str(prompt))
-    try:
-        return next(_stdin_iter)
-    except StopIteration:
-        return ""
+    if _stdin_idx < len(__stdin_list__):
+        _val = str(__stdin_list__[_stdin_idx])
+        _stdin_idx += 1
+        _captured_stdout.write(_val + "\\n")
+        return _val
+    _pending_prompt = str(prompt) if prompt else "Enter input:"
+    raise _TraceNeedsInput()
 builtins.input = _trace_input
 
 _steps = []
@@ -197,7 +315,7 @@ def _snapshot_vars(frame_locals):
     curr_map = {}
     array_preview = None
     for k, v in frame_locals.items():
-        if k.startswith('__') or k in ('_captured_stdout', '_orig_stdout', '_stdin_iter', '_trace_input', '_steps', '_max_steps', '_truncated', '_error', '_error_kind', '_prev_vars', '_safe_repr', '_extract_array', '_snapshot_vars', '_tracer'):
+        if k.startswith('__') or k in ('_captured_stdout', '_orig_stdout', '_stdin_idx', '_pending_prompt', '_needs_input', '_TraceNeedsInput', '_trace_input', '_steps', '_max_steps', '_truncated', '_error', '_error_kind', '_prev_vars', '_safe_repr', '_extract_array', '_snapshot_vars', '_tracer'):
             continue
         if callable(v) and getattr(v, '__module__', '') in ('builtins', None):
             continue
@@ -282,6 +400,8 @@ try:
         exec(_compiled, _ns)
     finally:
         sys.settrace(None)
+except _TraceNeedsInput:
+    _needs_input = True
 except SyntaxError as e:
     _error_kind = 'syntax'
     _error = f"SyntaxError on line {e.lineno}: {e.msg}"
@@ -291,7 +411,7 @@ except Exception as e:
 finally:
     sys.stdout = _orig_stdout
 
-if _steps and not _error:
+if _steps and not _error and not _needs_input:
     _steps[-1]['status'] = 'completed'
 elif _steps and _error:
     _steps[-1]['status'] = 'error'
@@ -301,6 +421,8 @@ json.dumps({
     'output': _captured_stdout.getvalue(),
     'error': _error,
     'errorKind': _error_kind,
+    'needsInput': _needs_input,
+    'inputPrompt': _pending_prompt,
     'truncated': _truncated,
 })
 `,
@@ -323,6 +445,8 @@ json.dumps({
         id,
         mode: 'trace',
         success: !parsed.error,
+        needsInput: Boolean(parsed.needsInput),
+        inputPrompt: parsed.inputPrompt ? String(parsed.inputPrompt) : undefined,
         steps: parsed.steps || [],
         stdout: parsed.output || '',
         stderr: parsed.error || '',

@@ -11,6 +11,7 @@ import { calculateLevelFromXp, isCollegeEmail } from '@/lib/constants/academy';
 import { checkRateLimit } from '@/lib/security/rate-limit';
 import { generateCertificatePdf } from '@/lib/certificates/pdf';
 import { analyzeCodeForVisualization } from '@/lib/visualizer/codeAnalyzer';
+import { buildFlowchartGraph, buildTraceWalkSteps } from '@/lib/visualizer/flowchartGraph';
 import { traceCProgram } from '@/lib/visualizer/cTracer';
 import { getProgramById, VISUALIZER_PROGRAMS } from '@/lib/visualizer/samples';
 import {
@@ -244,6 +245,50 @@ describe('Code Execution Evaluator, Gamification & PDF Certificates', () => {
 
     const htmlModel = analyzeCodeForVisualization('html', '<main>\n  <h1>Hello</h1>\n</main>');
     expect(htmlModel.htmlNodes?.length).toBe(2);
+  });
+
+  it('builds a control-flow graph with Start/End, decision diamonds, true/false branches, and loop-back edges', () => {
+    const pyLoop = buildFlowchartGraph(
+      'python',
+      'total = 0\nfor i in range(1, 6):\n    total += i\nprint(total)'
+    );
+    expect(pyLoop.nodes.map((n) => n.kind)).toEqual([
+      'start',
+      'process',
+      'decision',
+      'process',
+      'output',
+      'end',
+    ]);
+    expect(pyLoop.edges.some((e) => e.label === 'true')).toBe(true);
+    expect(pyLoop.edges.some((e) => e.label === 'false')).toBe(true);
+    expect(pyLoop.walkSteps.length).toBeGreaterThanOrEqual(6);
+
+    const pyIfElse = buildFlowchartGraph(
+      'python',
+      'a = 18\nif a >= 18:\n    print("Adult")\nelse:\n    print("Child")'
+    );
+    expect(pyIfElse.nodes.some((n) => n.kind === 'decision' && n.label === 'a >= 18')).toBe(true);
+    expect(pyIfElse.edges.some((e) => e.label === 'true')).toBe(true);
+    expect(pyIfElse.edges.some((e) => e.label === 'false')).toBe(true);
+
+    // Runtime trace following the FALSE branch (e.g. age = 1 -> lines [1, 2, 5])
+    const falseWalk = buildTraceWalkSteps(pyIfElse, [1, 2, 5]);
+    const falseEdgeId = pyIfElse.edges.find((e) => e.label === 'false')?.id;
+    expect(falseWalk.some((s) => s.edgeId === falseEdgeId)).toBe(true);
+    expect(falseWalk.some((s) => s.lineNumber === 5)).toBe(true);
+    expect(falseWalk.some((s) => s.lineNumber === 3)).toBe(false);
+
+    // JavaScript odd/even if/else branch routing
+    const jsIfElse = buildFlowchartGraph(
+      'javascript',
+      'let num = Number(prompt("Enter a number: "));\nif (num % 2 === 0) {\n  console.log("Even Number");\n} else {\n  console.log("Odd Number");\n}'
+    );
+    const jsFalseWalk = buildTraceWalkSteps(jsIfElse, [1, 2, 5]);
+    const jsFalseEdgeId = jsIfElse.edges.find((e) => e.label === 'false')?.id;
+    expect(jsFalseWalk.some((s) => s.edgeId === jsFalseEdgeId)).toBe(true);
+    expect(jsFalseWalk.some((s) => s.lineNumber === 5)).toBe(true);
+    expect(jsFalseWalk.some((s) => s.lineNumber === 3)).toBe(false);
   });
 
   it('exposes only C Programming and Python Programming in the course catalog', () => {

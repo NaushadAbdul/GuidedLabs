@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -27,6 +27,7 @@ import {
 } from 'lucide-react';
 import { StudentPixelAvatar } from '@/components/brand/AcademyLogo';
 import { SkyGlassBackdrop } from '@/components/layout/SkyGlassBackdrop';
+import { useKineticSidebar } from '@/components/ui/sterling-gate-kinetic-navigation';
 import { getFirebaseAuth } from '@/lib/firebase/client';
 
 export interface AdminNavGroup {
@@ -92,7 +93,10 @@ export function AdminShell({
 }) {
   const pathname = usePathname();
   const router = useRouter();
+  const sidebarRef = useRef<HTMLElement>(null);
   const [collapsed, setCollapsed] = useState(false);
+
+  useKineticSidebar(sidebarRef, pathname);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState<{
@@ -229,13 +233,13 @@ export function AdminShell({
                   href={item.href}
                   onClick={() => mobile && setMobileOpen(false)}
                   title={collapsed && !mobile ? item.label : undefined}
-                  className={`flex items-center gap-3 rounded-xl px-3.5 py-2 text-[13.5px] font-medium transition ${
+                  className={`sidebar-nav-item flex items-center gap-3 rounded-xl px-3.5 py-2 text-[13.5px] font-medium transition-colors ${
                     active
-                      ? 'template-sidebar-active-glass font-semibold'
+                      ? 'sidebar-nav-active template-sidebar-active-glass font-semibold'
                       : 'text-white/90 hover:bg-white/15 hover:text-white'
                   } ${collapsed && !mobile ? 'justify-center px-2' : ''}`}
                 >
-                  <Icon className="h-4 w-4 shrink-0" />
+                  <Icon className="sidebar-nav-icon h-4 w-4 shrink-0" />
                   {(!collapsed || mobile) && <span className="truncate">{item.label}</span>}
                 </Link>
               );
@@ -261,6 +265,7 @@ export function AdminShell({
 
       {/* Desktop Azure-Blue Glass Sidebar */}
       <aside
+        ref={sidebarRef}
         className={`template-sidebar-azure relative z-30 hidden shrink-0 flex-col justify-between py-5 transition-all duration-200 lg:flex ${
           collapsed ? 'w-[78px] px-2.5' : 'w-64 px-4'
         }`}

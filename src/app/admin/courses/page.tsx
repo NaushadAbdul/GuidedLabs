@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
+import { SpecularButton } from '@/components/ui/SpecularButton';
 import {
   BookOpen,
   ExternalLink,
@@ -179,13 +180,15 @@ export default function AdminCoursesPage() {
           </p>
         </div>
 
-        <button
+        <SpecularButton
           type="button"
+          variant="blue"
+          size="custom"
           onClick={() => setModalOpen(true)}
-          className="template-btn-blue inline-flex items-center gap-1.5 rounded-full px-5 py-2.5 text-xs font-semibold"
+          className="inline-flex items-center gap-1.5 rounded-full px-5 py-2.5 text-xs font-semibold"
         >
           <Plus className="h-4 w-4" /> Create Course
-        </button>
+        </SpecularButton>
       </div>
 
       {feedback && (
@@ -470,14 +473,16 @@ export default function AdminCoursesPage() {
               >
                 Cancel
               </button>
-              <button
+              <SpecularButton
                 type="submit"
+                variant="blue"
+                size="custom"
                 disabled={busySlug === 'create'}
-                className="template-btn-blue inline-flex items-center gap-1.5 rounded-full px-5 py-2 text-xs font-semibold"
+                className="inline-flex items-center gap-1.5 rounded-full px-5 py-2 text-xs font-semibold"
               >
                 {busySlug === 'create' && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                 Save Course
-              </button>
+              </SpecularButton>
             </div>
           </form>
         </div>

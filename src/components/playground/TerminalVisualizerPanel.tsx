@@ -57,9 +57,11 @@ export function TerminalVisualizerPanel({
   const [memoryMode, setMemoryMode] = useState<'basic' | 'advanced'>('basic');
   const [memoryZoom, setMemoryZoom] = useState<number>(100);
 
-  // Vertical split ratio between TABLE (top) and MEMORY (bottom)
-  const [tableSplitPct, setTableSplitPct] = useState<number>(48);
+  // Horizontal split ratio between TABLE (left) and MEMORY (right)
+  const [tableSplitPct, setTableSplitPct] = useState<number>(50);
   const [isDraggingSplit, setIsDraggingSplit] = useState<boolean>(false);
+  const [inputDraft, setInputDraft] = useState<string>('');
+  const traceStdinLinesRef = useRef<string[]>([]);
   const bodyContainerRef = useRef<HTMLDivElement | null>(null);
   const activeRowRef = useRef<HTMLTableRowElement | null>(null);
   const initialRunDoneRef = useRef<boolean>(false);
@@ -67,28 +69,50 @@ export function TerminalVisualizerPanel({
   const currentKey = `${language}\n${code}`;
   const isStale = tracedKey !== null && tracedKey !== currentKey;
 
-  const runTrace = useCallback(async () => {
-    setPlaying(false);
-    setLoading(true);
-    const snapshotCode = code;
-    const snapshotLang = language;
-    const snapshotKey = `${snapshotLang}\n${snapshotCode}`;
+  const runTrace = useCallback(
+    async (customStdinLines?: string[]) => {
+      setPlaying(false);
+      setLoading(true);
+      const snapshotCode = code;
+      const snapshotLang = language;
+      const snapshotKey = `${snapshotLang}\n${snapshotCode}`;
 
-    try {
-      const response = await traceStudentCode({
-        language: snapshotLang,
-        code: snapshotCode,
-        stdin,
-      });
-      setTrace(response);
-      setTracedCode(snapshotCode);
-      setTracedLang(snapshotLang);
-      setTracedKey(snapshotKey);
-      setStepIndex(0);
-    } finally {
-      setLoading(false);
-    }
-  }, [code, language, stdin]);
+      const nextLines =
+        customStdinLines !== undefined
+          ? customStdinLines
+          : stdin.length > 0
+            ? stdin.replace(/\r\n/g, '\n').split('\n')
+            : [];
+      traceStdinLinesRef.current = nextLines;
+
+      try {
+        const response = await traceStudentCode({
+          language: snapshotLang,
+          code: snapshotCode,
+          stdin: nextLines.join('\n'),
+          stdinLines: nextLines,
+        });
+        setTrace(response);
+        setTracedCode(snapshotCode);
+        setTracedLang(snapshotLang);
+        setTracedKey(snapshotKey);
+        setInputDraft('');
+        setStepIndex(response.needsInput && response.steps.length > 0 ? response.steps.length - 1 : 0);
+      } finally {
+        setLoading(false);
+      }
+    },
+    [code, language, stdin]
+  );
+
+  const handleProvideTraceInput = useCallback(
+    (e: React.FormEvent) => {
+      e.preventDefault();
+      const nextLines = [...traceStdinLinesRef.current, inputDraft];
+      void runTrace(nextLines);
+    },
+    [inputDraft, runTrace]
+  );
 
   // Automatically trace once when the Visualizer tab is opened
   useEffect(() => {
@@ -145,7 +169,7 @@ export function TerminalVisualizerPanel({
     setIsDraggingSplit(true);
 
     const onMove = (ev: PointerEvent) => {
-      const pct = ((ev.clientY - rect.top) / Math.max(1, rect.height)) * 100;
+      const pct = ((ev.clientX - rect.left) / Math.max(1, rect.width)) * 100;
       setTableSplitPct(Math.min(75, Math.max(25, pct)));
     };
     const onUp = () => {
@@ -330,6 +354,32 @@ export function TerminalVisualizerPanel({
         </div>
       )}
 
+      {/* Interactive input prompt when code pauses at input() */}
+      {trace?.needsInput && !loading && (
+        <form
+          onSubmit={handleProvideTraceInput}
+          className="flex shrink-0 flex-wrap items-center gap-2 rounded-lg border border-[#3B82F6]/50 bg-[#172133] px-3 py-2 text-xs text-[#E2E8F0]"
+        >
+          <span className="font-mono text-[#93C5FD]">
+            {trace.inputPrompt || 'Enter input:'}
+          </span>
+          <input
+            type="text"
+            value={inputDraft}
+            onChange={(e) => setInputDraft(e.target.value)}
+            autoFocus
+            placeholder="Type input value & press Enter..."
+            className="min-w-[160px] flex-1 rounded border border-[#323B4F] bg-[#0F131A] px-2.5 py-1 font-mono text-xs text-white placeholder-[#64748B] focus:border-[#60A5FA] focus:outline-none"
+          />
+          <button
+            type="submit"
+            className="rounded-md bg-[#3B82F6] px-3 py-1 text-[11px] font-semibold text-white transition hover:bg-[#2563EB]"
+          >
+            Continue Trace
+          </button>
+        </form>
+      )}
+
       {/* Truncation / limitation notice */}
       {trace?.notice && !hasError && (
         <div className="shrink-0 rounded-md border border-[#2D3548] bg-[#161B26] px-3 py-1 text-[11px] text-[#94A3B8]">
@@ -364,12 +414,12 @@ export function TerminalVisualizerPanel({
       ) : (
         <div
           ref={bodyContainerRef}
-          className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border border-[#252B3B] bg-[#0F131A]"
+          className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border border-[#252B3B] bg-[#0F131A] md:flex-row"
         >
-          {/* 1. TABLE SECTION */}
+          {/* 1. TABLE SECTION (Left) */}
           <section
-            style={{ height: `${tableSplitPct}%` }}
-            className="flex min-h-[110px] shrink-0 flex-col overflow-hidden"
+            style={{ '--table-split': `${tableSplitPct}%` } as React.CSSProperties}
+            className="flex min-h-[150px] min-w-0 shrink-0 flex-col overflow-hidden md:min-h-0 md:w-[var(--table-split)]"
           >
             <div className="flex shrink-0 items-center justify-between border-b border-[#252B3B] bg-[#161B26] px-3 py-1.5">
               <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#94A3B8]">
@@ -470,23 +520,23 @@ export function TerminalVisualizerPanel({
             </div>
           </section>
 
-          {/* Draggable Horizontal Splitter between TABLE and MEMORY */}
+          {/* Draggable Vertical Splitter between TABLE (left) and MEMORY (right) */}
           <div
             role="separator"
-            aria-orientation="horizontal"
+            aria-orientation="vertical"
             aria-label="Resize table and memory panels"
             onPointerDown={handleSplitterPointerDown}
-            className="group flex h-2.5 shrink-0 cursor-row-resize touch-none items-center justify-center border-y border-[#252B3B] bg-[#161B26] hover:bg-[#1E2534]"
+            className="group hidden w-2.5 shrink-0 cursor-col-resize touch-none items-center justify-center border-x border-[#252B3B] bg-[#161B26] hover:bg-[#1E2534] md:flex"
           >
             <span
-              className={`h-1 w-10 rounded-full transition-colors ${
+              className={`h-10 w-1 rounded-full transition-colors ${
                 isDraggingSplit ? 'bg-[#60A5FA]' : 'bg-[#475569] group-hover:bg-[#60A5FA]'
               }`}
             />
           </div>
 
-          {/* 2. MEMORY SECTION (Basic | Advanced) */}
-          <section className="flex min-h-[120px] flex-1 flex-col overflow-hidden bg-[#0F131A]">
+          {/* 2. MEMORY SECTION (Right — Basic | Advanced) */}
+          <section className="flex min-h-[150px] min-w-0 flex-1 flex-col overflow-hidden border-t border-[#252B3B] bg-[#0F131A] md:min-h-0 md:border-t-0">
             <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[#252B3B] bg-[#161B26] px-3 py-1.5">
               <div className="flex items-center gap-3">
                 <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#94A3B8]">

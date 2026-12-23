@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { Loader2, Save, Settings } from 'lucide-react';
+import { SpecularButton } from '@/components/ui/SpecularButton';
 import { useTheme } from '@/components/theme/ThemeProvider';
 import type { PlatformGeneralSettings } from '@/types/database';
 
@@ -158,14 +159,16 @@ export default function AdminSettingsPage() {
             Interface Theme: {theme === 'dark' ? 'Dark' : 'Light'} (Switch)
           </button>
 
-          <button
+          <SpecularButton
             type="submit"
+            variant="blue"
+            size="custom"
             disabled={saving}
-            className="template-btn-blue inline-flex items-center gap-1.5 rounded-full px-6 py-2.5 text-xs font-semibold"
+            className="inline-flex items-center gap-1.5 rounded-full px-6 py-2.5 text-xs font-semibold"
           >
             {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />}
             Save Platform Settings
-          </button>
+          </SpecularButton>
         </div>
       </form>
     </div>

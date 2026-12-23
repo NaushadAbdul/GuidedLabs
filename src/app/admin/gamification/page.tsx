@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import { Award, Flame, Loader2, Trash2, Trophy, Zap } from 'lucide-react';
+import { SpecularButton } from '@/components/ui/SpecularButton';
 
 interface GamificationPayload {
   badges: { slug: string; title: string; category: string; xp_bonus: number; unlockedCount: number }[];
@@ -159,9 +160,9 @@ export default function AdminGamificationPage() {
               className="mt-1 w-full rounded-xl border border-border-subtle bg-bg-primary px-3 py-2 text-xs"
             />
           </div>
-          <button type="submit" className="template-btn-blue w-full rounded-full px-5 py-2.5 text-xs font-semibold">
+          <SpecularButton type="submit" variant="blue" size="custom" className="w-full rounded-full px-5 py-2.5 text-xs font-semibold">
             Award XP &amp; Sync Leaderboard
-          </button>
+          </SpecularButton>
         </form>
 
         {/* Badges Unlock Summary */}

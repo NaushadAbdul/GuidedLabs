@@ -19,6 +19,7 @@ import {
   type PracticeProblem,
   type PracticeStatus,
 } from '@/data/practice-bank';
+import { SpecularButton } from '@/components/ui/SpecularButton';
 import { getClientAuthHeaders } from '@/lib/firebase/client-headers';
 
 export interface PracticeEntryMap {
@@ -218,16 +219,22 @@ export function PracticeClient({
         <div className="flex flex-wrap gap-2">
           {PRACTICE_SHEETS.map((sheet) => {
             const active = sheet.courseSlug === activeSheet.courseSlug;
-            return (
+            return active ? (
+              <SpecularButton
+                key={sheet.courseSlug}
+                variant="blue"
+                size="custom"
+                onClick={() => handleSelectCourse(sheet.courseSlug)}
+                className="px-4 py-2 text-xs font-semibold sm:text-sm"
+              >
+                {sheet.courseTitle}
+              </SpecularButton>
+            ) : (
               <button
                 key={sheet.courseSlug}
                 type="button"
                 onClick={() => handleSelectCourse(sheet.courseSlug)}
-                className={`rounded-full px-4 py-2 text-xs font-semibold transition sm:text-sm ${
-                  active
-                    ? 'template-btn-blue text-white'
-                    : 'border border-[#D4E0F5] bg-white/85 text-[#0D2558] hover:bg-white'
-                }`}
+                className="rounded-full border border-[#D4E0F5] bg-white/85 px-4 py-2 text-xs font-semibold text-[#0D2558] transition hover:bg-white sm:text-sm"
               >
                 {sheet.courseTitle}
               </button>
@@ -300,13 +307,15 @@ export function PracticeClient({
         {/* Action Buttons */}
         <div className="mt-5 flex flex-wrap items-center gap-3">
           {stats.nextUnsolved && (
-            <Link
+            <SpecularButton
+              variant="blue"
+              size="custom"
               href={`/practice/${stats.nextUnsolved.id}`}
-              className="template-btn-blue inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold"
+              className="px-5 py-2.5 text-sm font-semibold"
             >
               <Play className="h-3.5 w-3.5 fill-current" />
               Continue: {stats.nextUnsolved.title}
-            </Link>
+            </SpecularButton>
           )}
           <button
             type="button"
@@ -648,12 +657,14 @@ export function PracticeClient({
               >
                 Close
               </button>
-              <Link
+              <SpecularButton
+                variant="blue"
+                size="custom"
                 href={`/practice/${solutionProblem.id}`}
-                className="template-btn-blue rounded-full px-5 py-2 text-xs font-semibold"
+                className="px-5 py-2 text-xs font-semibold"
               >
                 Open in Solver →
-              </Link>
+              </SpecularButton>
             </div>
           </div>
         </div>

@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { BarChart3, Download, Loader2 } from 'lucide-react';
 import { AreaLineChart } from '@/components/admin/AdminCharts';
 import { IndividualStudentBoard } from '@/components/admin/IndividualStudentBoard';
+import { SpecularButton } from '@/components/ui/SpecularButton';
 import type {
   BlockedDomainAccount,
   IndividualStudentAnalysis,
@@ -72,12 +73,14 @@ export default function AdminAnalyticsPage() {
           </p>
         </div>
 
-        <a
+        <SpecularButton
           href="/api/admin/analytics?format=csv"
-          className="template-btn-blue inline-flex items-center gap-1.5 rounded-full px-5 py-2.5 text-xs font-semibold"
+          variant="blue"
+          size="custom"
+          className="inline-flex items-center gap-1.5 rounded-full px-5 py-2.5 text-xs font-semibold"
         >
           <Download className="h-4 w-4" /> Export CSV Report
-        </a>
+        </SpecularButton>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">

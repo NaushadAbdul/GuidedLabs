@@ -91,7 +91,6 @@ export const MAIN_NAV_ITEMS = [
   { href: '/courses', label: 'Course Catalog', icon: 'BookOpen' },
   { href: '/assignments', label: 'Assignments', icon: 'ClipboardCheck' },
   { href: '/practice', label: 'Practice Session', icon: 'Code2' },
-  { href: '/projects', label: 'Projects', icon: 'FolderGit2' },
   { href: '/playground', label: 'Coding Playground', icon: 'Terminal' },
   { href: '/profile', label: 'My Profile', icon: 'User' },
 ] as const;

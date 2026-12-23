@@ -6,82 +6,36 @@ import {
   AlertTriangle,
   ArrowLeft,
   GitBranch,
-  Lightbulb,
   Loader2,
   Play,
   RotateCcw,
   Square,
   Terminal,
   Trash2,
-  X,
 } from 'lucide-react';
 import { AcademyLogo } from '@/components/brand/AcademyLogo';
 import { CodeEditor } from '@/components/coding/CodeEditor';
-import { CodeVisualizerPane } from '@/components/playground/CodeVisualizerPane';
+import { FlowchartVisualizerPane } from '@/components/playground/FlowchartVisualizerPane';
+import { InteractiveTerminal } from '@/components/playground/InteractiveTerminal';
 import { TerminalVisualizerPanel } from '@/components/playground/TerminalVisualizerPanel';
-import { LANGUAGE_RUNTIME_BADGES } from '@/lib/execution/error-helper';
-import { detectInputPrompts } from '@/lib/execution/input-prompts';
-import { executeStudentCode, type ExtendedExecutionResult } from '@/lib/execution/runner';
+import { type ExtendedExecutionResult } from '@/lib/execution/runner';
+import { useInteractiveRun } from '@/lib/execution/useInteractiveRun';
 import type { SupportedLanguage } from '@/types/database';
 
 interface StarterSpec {
   id: SupportedLanguage;
   label: string;
   runnerType: 'browser' | 'remote';
-  starter: string;
-  example: string;
 }
 
 const LANGUAGE_SPECS: StarterSpec[] = [
-  {
-    id: 'python',
-    label: 'Python 3',
-    runnerType: 'browser',
-    starter: `# Python 3 runs locally in a Pyodide WebAssembly Worker\nname = "Amrita Sai Student"\nscores = [85, 92, 78]\nfor i in range(1, 4):\n    print(f"Step {i}: Ready to code, {name}!")\n`,
-    example: `def fibonacci(n):\n    a, b = 0, 1\n    seq = []\n    for _ in range(n):\n        seq.append(a)\n        a, b = b, a + b\n    return seq\n\nresult = fibonacci(8)\nprint("Fibonacci(8):", result)\n`,
-  },
-  {
-    id: 'javascript',
-    label: 'JavaScript',
-    runnerType: 'browser',
-    starter: `// Executes in an isolated Web Worker\nconst tracks = ["Python", "Web Dev", "SQL", "AI Lab"];\nconsole.log("Tracks:", tracks.join(" -> "));\n`,
-    example: `const scores = [78, 92, 85, 96];\nconst avg = scores.reduce((a, b) => a + b, 0) / scores.length;\nconsole.log("Average score:", avg.toFixed(1));\n`,
-  },
-  {
-    id: 'html',
-    label: 'HTML & CSS',
-    runnerType: 'browser',
-    starter: `<style>\n  body { font-family: system-ui; background: #0f172a; color: #f8fafc; padding: 24px; }\n  .badge { display: inline-block; padding: 6px 12px; border-radius: 999px; background: #6366f1; font-size: 12px; }\n</style>\n<main>\n  <span class="badge">Live Sandbox</span>\n  <h1>Hello Amrita Sai!</h1>\n  <p>Edit HTML and CSS on the left to preview and visualize the flowchart.</p>\n</main>\n`,
-    example: `<style>\n  body { font-family: system-ui; background: #090d1a; color: #e2e8f0; padding: 24px; }\n  .grid { display: flex; gap: 12px; flex-wrap: wrap; }\n  .card { flex: 1 1 140px; padding: 16px; border-radius: 12px; background: #1e293b; border: 1px solid #334155; }\n</style>\n<section class="grid">\n  <div class="card"><strong>Python</strong><p>Algorithms & AI</p></div>\n  <div class="card"><strong>SQL</strong><p>Relational Data</p></div>\n  <div class="card"><strong>Web</strong><p>UI & APIs</p></div>\n</section>\n`,
-  },
-  {
-    id: 'sql',
-    label: 'SQL (SQLite)',
-    runnerType: 'browser',
-    starter: `-- Runs locally via SQLite WASM with seeded 'students' & 'courses' tables\nSELECT name, branch, year, xp\nFROM students\nWHERE year >= 1\nORDER BY xp DESC;\n`,
-    example: `SELECT branch, COUNT(*) AS count, ROUND(AVG(xp), 1) AS avg_xp\nFROM students\nGROUP BY branch\nORDER BY avg_xp DESC;\n`,
-  },
-  {
-    id: 'c',
-    label: 'C',
-    runnerType: 'remote',
-    starter: `#include <stdio.h>\n\nint main(void) {\n    printf("Hello from C!\\n");\n    return 0;\n}\n`,
-    example: `#include <stdio.h>\n\nint main(void) {\n    int sum = 0;\n    for (int i = 1; i <= 5; i++) sum += i;\n    printf("Sum 1..5 = %d\\n", sum);\n    return 0;\n}\n`,
-  },
-  {
-    id: 'cpp',
-    label: 'C++',
-    runnerType: 'remote',
-    starter: `#include <iostream>\n#include <vector>\n\nint main() {\n    std::vector<int> v = {1, 2, 3};\n    std::cout << "Size: " << v.size() << "\\n";\n    return 0;\n}\n`,
-    example: `#include <iostream>\n#include <algorithm>\n#include <vector>\n\nint main() {\n    std::vector<int> nums = {9, 3, 7, 1};\n    std::sort(nums.begin(), nums.end());\n    for (int n : nums) std::cout << n << " ";\n    return 0;\n}\n`,
-  },
-  {
-    id: 'java',
-    label: 'Java',
-    runnerType: 'remote',
-    starter: `public class Main {\n    public static void main(String[] args) {\n        System.out.println("Hello from Java!");\n    }\n}\n`,
-    example: `public class Main {\n    public static void main(String[] args) {\n        int[] arr = {10, 20, 30};\n        int total = 0;\n        for (int x : arr) total += x;\n        System.out.println("Total: " + total);\n    }\n}\n`,
-  },
+  { id: 'python', label: 'Python 3', runnerType: 'browser' },
+  { id: 'javascript', label: 'JavaScript', runnerType: 'browser' },
+  { id: 'html', label: 'HTML & CSS', runnerType: 'browser' },
+  { id: 'sql', label: 'SQL (SQLite)', runnerType: 'browser' },
+  { id: 'c', label: 'C', runnerType: 'remote' },
+  { id: 'cpp', label: 'C++', runnerType: 'remote' },
+  { id: 'java', label: 'Java', runnerType: 'remote' },
 ];
 
 const INTERACTIVE_LANGUAGES = new Set<SupportedLanguage>(['python', 'c', 'cpp', 'java']);
@@ -114,29 +68,27 @@ export function PlaygroundClient({
   isAuthenticated: boolean;
 }) {
   const [language, setLanguage] = useState<SupportedLanguage>('python');
-  const [code, setCode] = useState(LANGUAGE_SPECS[0].starter);
-  const [terminalInput, setTerminalInput] = useState('');
-  const [liveOutput, setLiveOutput] = useState('');
+  const [code, setCode] = useState('');
+  const [wsLiveOutput, setWsLiveOutput] = useState('');
   const [liveStatus, setLiveStatus] = useState<string | null>(null);
-  const [running, setRunning] = useState(false);
+  const [wsRunning, setWsRunning] = useState(false);
   const [isInteractiveActive, setIsInteractiveActive] = useState(false);
-  const [result, setResult] = useState<ExtendedExecutionResult | null>(null);
+  const [wsResult, setWsResult] = useState<ExtendedExecutionResult | null>(null);
   const [highlightedLine, setHighlightedLine] = useState<number | null>(null);
-  const [inputPromptModal, setInputPromptModal] = useState<{
-    prompts: string[];
-    values: string[];
-  } | null>(null);
   const [showFlowchart, setShowFlowchart] = useState<boolean>(false);
   const [terminalTab, setTerminalTab] = useState<'output' | 'flowchart' | 'visualizer'>('output');
   const [outputHeight, setOutputHeight] = useState<number>(240);
   const [isDraggingOutput, setIsDraggingOutput] = useState<boolean>(false);
 
   const wsRef = useRef<WebSocket | null>(null);
-  const batchAbortRef = useRef<AbortController | null>(null);
-  const outputRef = useRef<HTMLDivElement | null>(null);
-  const inputRef = useRef<HTMLInputElement | null>(null);
   const terminalColRef = useRef<HTMLElement | null>(null);
   const dragStartRef = useRef<{ y: number; height: number } | null>(null);
+
+  const interactiveRun = useInteractiveRun({ language, code });
+  const running = wsRunning || interactiveRun.running;
+  const result = wsResult ?? interactiveRun.result;
+  const liveOutput = isInteractiveActive ? wsLiveOutput : interactiveRun.liveOutput;
+  const waitingForInput = isInteractiveActive || interactiveRun.waitingForInput;
 
   const activeSpec = LANGUAGE_SPECS.find((s) => s.id === language) ?? LANGUAGE_SPECS[0];
   const isUnavailableRemote = activeSpec.runnerType === 'remote' && !remoteRunnerConfigured;
@@ -144,8 +96,6 @@ export function PlaygroundClient({
   const useInteractiveWs = Boolean(process.env.NEXT_PUBLIC_COMPILER_WS_URL?.trim()) && supportsInput;
 
   const closeActiveWs = useCallback(() => {
-    batchAbortRef.current?.abort();
-    batchAbortRef.current = null;
     const ws = wsRef.current;
     wsRef.current = null;
     if (ws) {
@@ -162,18 +112,6 @@ export function PlaygroundClient({
   useEffect(() => {
     return () => closeActiveWs();
   }, [closeActiveWs]);
-
-  useEffect(() => {
-    if (outputRef.current) {
-      outputRef.current.scrollTop = outputRef.current.scrollHeight;
-    }
-  }, [liveOutput, terminalInput, result]);
-
-  useEffect(() => {
-    if (isInteractiveActive && inputRef.current) {
-      inputRef.current.focus();
-    }
-  }, [isInteractiveActive]);
 
   useEffect(() => {
     if (!isDraggingOutput) return;
@@ -228,77 +166,27 @@ export function PlaygroundClient({
 
   const handleLanguageChange = (nextLang: SupportedLanguage) => {
     closeActiveWs();
-    const spec = LANGUAGE_SPECS.find((s) => s.id === nextLang)!;
+    interactiveRun.resetTerminal();
     setLanguage(nextLang);
-    setCode(spec.starter);
-    setResult(null);
-    setLiveOutput('');
+    setCode('');
+    setWsResult(null);
+    setWsLiveOutput('');
     setLiveStatus(null);
-    setTerminalInput('');
-    setRunning(false);
+    setWsRunning(false);
   };
-
-  const runBatchFallback = useCallback(async (stdinOverride?: string) => {
-    batchAbortRef.current?.abort();
-    const controller = new AbortController();
-    batchAbortRef.current = controller;
-    setRunning(true);
-    setLiveStatus('running');
-    try {
-      const exec = await executeStudentCode({
-        language,
-        code,
-        stdin: stdinOverride ?? terminalInput,
-        signal: controller.signal,
-      });
-      setResult(exec);
-      setLiveOutput('');
-      setLiveStatus(null);
-      if (!controller.signal.aborted && exec.runner !== 'remote-api' && exec.runner !== 'unavailable') {
-        fetch('/api/logs/execution', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            language,
-            runner: exec.runner,
-            durationMs: Math.round(exec.durationMs || 0),
-            status: exec.stderr ? 'runtime_error' : 'success',
-          }),
-        }).catch(() => {});
-      }
-    } finally {
-      if (batchAbortRef.current === controller) {
-        batchAbortRef.current = null;
-      }
-      setRunning(false);
-    }
-  }, [language, code, terminalInput]);
 
   const handleRun = useCallback(async () => {
     closeActiveWs();
-    setResult(null);
-    setLiveOutput('');
-    if (useInteractiveWs) {
-      setTerminalInput('');
-    }
+    setWsResult(null);
+    setWsLiveOutput('');
+    setTerminalTab('output');
 
     if (!useInteractiveWs) {
-      const prompts = detectInputPrompts(language, code);
-      if (prompts.length > 0 && !terminalInput.trim()) {
-        setTerminalTab('output');
-        setOutputHeight((h) => Math.max(h, 300));
-        setInputPromptModal({
-          prompts,
-          values: prompts.map(() => ''),
-        });
-        return;
-      }
-      setInputPromptModal(null);
-      await runBatchFallback(terminalInput);
+      await interactiveRun.startRun();
       return;
     }
 
-    setRunning(true);
+    setWsRunning(true);
 
     let stdoutAcc = '';
     let stderrAcc = '';
@@ -339,17 +227,17 @@ export function PlaygroundClient({
         setLiveStatus(msg.status);
       } else if (msg.type === 'stdout' && typeof msg.data === 'string') {
         stdoutAcc += msg.data;
-        setLiveOutput((prev) => prev + msg.data);
+        setWsLiveOutput((prev) => prev + msg.data);
       } else if (msg.type === 'stderr' && typeof msg.data === 'string') {
         stderrAcc += msg.data;
-        setLiveOutput((prev) => prev + msg.data);
+        setWsLiveOutput((prev) => prev + msg.data);
       } else if (msg.type === 'exit') {
         gotExit = true;
         wsRef.current = null;
         setIsInteractiveActive(false);
-        setRunning(false);
+        setWsRunning(false);
         setLiveStatus(null);
-        setResult({
+        setWsResult({
           success: (msg.exitCode ?? 0) === 0,
           stdout: stdoutAcc,
           stderr: stderrAcc,
@@ -366,13 +254,12 @@ export function PlaygroundClient({
       if (wsRef.current !== ws) return;
       wsRef.current = null;
       setIsInteractiveActive(false);
+      setWsRunning(false);
+      setLiveStatus(null);
       if (!opened) {
-        // Fallback to batch /api/execute (or Pyodide) if live WS gateway is unreachable
-        void runBatchFallback();
+        void interactiveRun.startRun();
       } else if (!gotExit) {
-        setRunning(false);
-        setLiveStatus(null);
-        setResult({
+        setWsResult({
           success: false,
           stdout: stdoutAcc,
           stderr: stderrAcc || 'Interactive terminal connection lost.',
@@ -387,9 +274,9 @@ export function PlaygroundClient({
         wsRef.current = null;
         setIsInteractiveActive(false);
         if (!gotExit && opened) {
-          setRunning(false);
+          setWsRunning(false);
           setLiveStatus(null);
-          setResult({
+          setWsResult({
             success: false,
             stdout: stdoutAcc,
             stderr: stderrAcc || 'Interactive terminal session closed.',
@@ -399,40 +286,36 @@ export function PlaygroundClient({
         }
       }
     };
-  }, [closeActiveWs, useInteractiveWs, runBatchFallback, language, code, terminalInput]);
+  }, [closeActiveWs, useInteractiveWs, interactiveRun, language, code]);
 
   const handleStop = useCallback(() => {
     const ws = wsRef.current;
     if (ws && ws.readyState === WebSocket.OPEN) {
       ws.send(JSON.stringify({ type: 'stop' }));
     }
-    if (batchAbortRef.current) {
-      batchAbortRef.current.abort();
-      batchAbortRef.current = null;
-      setLiveStatus(null);
-      setRunning(false);
-    }
-  }, []);
+    setWsRunning(false);
+    setLiveStatus(null);
+    interactiveRun.stopRun();
+  }, [interactiveRun]);
 
   const handleSendEof = useCallback(() => {
     const ws = wsRef.current;
     if (ws && ws.readyState === WebSocket.OPEN) {
       ws.send(JSON.stringify({ type: 'eof' }));
-      setLiveOutput((prev) => `${prev}^D\n`);
+      setWsLiveOutput((prev) => `${prev}^D\n`);
     }
   }, []);
 
   const handleSendInput = useCallback(
-    (e?: React.FormEvent) => {
-      if (e) e.preventDefault();
-      const ws = wsRef.current;
-      if (!ws || ws.readyState !== WebSocket.OPEN) return;
-      const line = `${terminalInput}\n`;
-      ws.send(JSON.stringify({ type: 'stdin', data: line }));
-      setLiveOutput((prev) => `${prev}${terminalInput}\n`);
-      setTerminalInput('');
+    (value: string) => {
+      if (isInteractiveActive && wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+        wsRef.current.send(JSON.stringify({ type: 'stdin', data: `${value}\n` }));
+        setWsLiveOutput((prev) => `${prev}${value}\n`);
+        return;
+      }
+      void interactiveRun.submitInput(value);
     },
-    [terminalInput]
+    [isInteractiveActive, interactiveRun]
   );
 
   return (
@@ -494,14 +377,13 @@ export function PlaygroundClient({
           </button>
           <button
             type="button"
-            onClick={() => setCode(activeSpec.example)}
-            className="rounded-lg border border-border-subtle bg-bg-elevated px-2.5 py-1.5 text-xs text-text-secondary hover:text-text-primary"
-          >
-            Example
-          </button>
-          <button
-            type="button"
-            onClick={() => setCode(activeSpec.starter)}
+            onClick={() => {
+              setCode('');
+              setWsResult(null);
+              setWsLiveOutput('');
+              setLiveStatus(null);
+              interactiveRun.resetTerminal();
+            }}
             className="inline-flex items-center gap-1 rounded-lg border border-border-subtle bg-bg-elevated px-2.5 py-1.5 text-xs text-text-secondary hover:text-text-primary"
           >
             <RotateCcw className="h-3 w-3" /> Reset
@@ -578,34 +460,34 @@ export function PlaygroundClient({
               onKeyDown={handleOutputResizeKey}
               onDoubleClick={() => setOutputHeight(240)}
               title="Drag up or down to resize output panel (double-click to reset)"
-              className="group flex h-2.5 shrink-0 cursor-row-resize touch-none items-center justify-center border-y border-[#5F7E93] bg-[#6B8AA0] transition-colors hover:bg-[#5E7D93]"
+              className="group flex h-2 shrink-0 cursor-row-resize touch-none items-center justify-center border-y border-[#2C303A] bg-[#20232A] transition-colors hover:bg-[#2A2F3A]"
             >
               <span
                 className={`h-0.5 w-12 rounded-full transition-colors ${
                   isDraggingOutput
-                    ? 'bg-[#F2B8B5]'
-                    : 'bg-white/45 group-hover:bg-[#F2B8B5]'
+                    ? 'bg-[#60A5FA]'
+                    : 'bg-[#4B5563] group-hover:bg-[#60A5FA]'
                 }`}
               />
             </div>
 
             <div
               style={{ height: `${outputHeight}px` }}
-              className="flex shrink-0 flex-col bg-[#7C9BAE] p-3 text-[#F4F8FB]"
+              className="flex shrink-0 flex-col bg-[#181A1F] text-[#E5E7EB]"
             >
-              <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-white/25 pb-2 text-[11px] font-semibold">
-                <div className="flex flex-wrap items-center gap-1.5">
+              <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[#2C303A] bg-[#20232A] px-3 text-xs font-medium">
+                <div className="flex flex-wrap items-center">
                   <button
                     type="button"
                     onClick={() => setTerminalTab('output')}
-                    className={`inline-flex items-center gap-1.5 rounded-t-md border-b-2 px-2.5 py-1 uppercase tracking-wide transition ${
+                    className={`inline-flex items-center gap-1.5 border-r border-[#2C303A] px-4 py-2 transition ${
                       terminalTab === 'output'
-                        ? 'border-[#F2B8B5] bg-white/15 text-white'
-                        : 'border-transparent text-[#DFECF4] hover:bg-white/10 hover:text-white'
+                        ? 'bg-[#181A1F] font-semibold text-white'
+                        : 'text-[#9CA3AF] hover:bg-[#1B1E24] hover:text-white'
                     }`}
                   >
                     <Terminal className="h-3.5 w-3.5" />
-                    {language === 'html' ? 'Live Preview' : 'Terminal'}
+                    {language === 'html' ? 'Live Preview' : 'Output'}
                   </button>
                   <button
                     type="button"
@@ -613,10 +495,10 @@ export function PlaygroundClient({
                       setTerminalTab('flowchart');
                       setOutputHeight((h) => Math.max(h, 360));
                     }}
-                    className={`inline-flex items-center gap-1.5 rounded-t-md border-b-2 px-2.5 py-1 uppercase tracking-wide transition ${
+                    className={`inline-flex items-center gap-1.5 border-r border-[#2C303A] px-4 py-2 transition ${
                       terminalTab === 'flowchart'
-                        ? 'border-[#F2B8B5] bg-white/15 text-white'
-                        : 'border-transparent text-[#DFECF4] hover:bg-white/10 hover:text-white'
+                        ? 'bg-[#181A1F] font-semibold text-white'
+                        : 'text-[#9CA3AF] hover:bg-[#1B1E24] hover:text-white'
                     }`}
                   >
                     <GitBranch className="h-3.5 w-3.5" />
@@ -628,68 +510,60 @@ export function PlaygroundClient({
                       setTerminalTab('visualizer');
                       setOutputHeight((h) => Math.max(h, 420));
                     }}
-                    className={`inline-flex items-center gap-1.5 rounded-t-md border-b-2 px-2.5 py-1 uppercase tracking-wide transition ${
+                    className={`inline-flex items-center gap-1.5 border-r border-[#2C303A] px-4 py-2 transition ${
                       terminalTab === 'visualizer'
-                        ? 'border-[#F2B8B5] bg-white/15 text-white'
-                        : 'border-transparent text-[#DFECF4] hover:bg-white/10 hover:text-white'
+                        ? 'bg-[#181A1F] font-semibold text-white'
+                        : 'text-[#9CA3AF] hover:bg-[#1B1E24] hover:text-white'
                     }`}
                   >
                     <Play className="h-3 w-3" />
                     Visualizer
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setResult(null);
-                      setLiveOutput('');
-                      setTerminalInput('');
-                      setLiveStatus(null);
-                    }}
-                    title="Clear terminal output"
-                    className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[#DFECF4] transition hover:bg-white/10 hover:text-white"
-                  >
-                    <Trash2 className="h-3 w-3" />
-                    Clear
-                  </button>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 pr-1">
                   {useInteractiveWs && isInteractiveActive && (
                     <button
                       type="button"
                       onClick={handleSendEof}
                       title="Send EOF (Ctrl+D)"
-                      className="rounded border border-white/30 bg-white/10 px-1.5 py-0.5 font-mono text-[10px] text-white transition hover:bg-white/20"
+                      className="rounded border border-[#374151] bg-[#282C34] px-1.5 py-0.5 font-mono text-[10px] text-[#E5E7EB] transition hover:bg-[#323842]"
                     >
                       EOF (Ctrl+D)
                     </button>
                   )}
-                  <span className="font-mono text-[10px] text-[#E3EFF6]">
-                    {liveStatus
-                      ? `Status: ${liveStatus}`
-                      : result
-                        ? `${result.runner} • ${result.durationMs}ms`
-                        : useInteractiveWs
-                          ? 'interactive terminal ready'
-                          : null}
-                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setWsResult(null);
+                      setWsLiveOutput('');
+                      setLiveStatus(null);
+                      interactiveRun.resetTerminal();
+                    }}
+                    title="Clear terminal output"
+                    className="inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] text-[#9CA3AF] transition hover:bg-[#2A2F3A] hover:text-white"
+                  >
+                    <Trash2 className="h-3 w-3" />
+                    Clear
+                  </button>
                 </div>
               </div>
 
               {terminalTab === 'visualizer' ? (
-                <div className="mt-2 min-h-0 flex-1">
+                <div className="min-h-0 flex-1 p-2">
                   <TerminalVisualizerPanel
                     language={language}
                     code={code}
-                    stdin={terminalInput}
+                    stdin={interactiveRun.stdinLines.join('\n')}
                     onHighlightLine={setHighlightedLine}
                     onClose={() => setTerminalTab('output')}
                   />
                 </div>
               ) : terminalTab === 'flowchart' ? (
-                <div className="mt-2 min-h-0 flex-1 overflow-auto rounded-lg bg-[#FAF9F7] p-2 text-[#1E293B]">
-                  <CodeVisualizerPane
+                <div className="min-h-0 flex-1 p-2">
+                  <FlowchartVisualizerPane
                     language={language}
                     code={code}
+                    stdinLines={interactiveRun.stdinLines}
                     execResult={result}
                     onSelectLine={setHighlightedLine}
                   />
@@ -699,164 +573,19 @@ export function PlaygroundClient({
                   title="Playground HTML Preview"
                   sandbox="allow-scripts"
                   srcDoc={code}
-                  className="mt-2 w-full flex-1 rounded-md border border-white/25 bg-white"
+                  className="h-full w-full flex-1 bg-white"
                 />
               ) : (
-                <div
-                  ref={outputRef}
-                  onClick={() => {
-                    if (isInteractiveActive) inputRef.current?.focus();
-                  }}
-                  className={`relative mt-2 flex-1 overflow-auto whitespace-pre-wrap break-words font-mono text-xs leading-6 text-[#F5F9FC] ${
-                    isInteractiveActive ? 'cursor-text' : ''
-                  }`}
-                >
-                  {isInteractiveActive ? (
-                    <>
-                      <span>{liveOutput}</span>
-                      <span className="text-[#CFF5D8]">{terminalInput}</span>
-                      <span
-                        aria-hidden="true"
-                        className="ml-px inline-block h-[14px] w-[7px] translate-y-[2px] animate-pulse bg-[#F2B8B5]"
-                      />
-                      <input
-                        ref={inputRef}
-                        type="text"
-                        value={terminalInput}
-                        onChange={(e) => setTerminalInput(e.target.value)}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter') {
-                            e.preventDefault();
-                            handleSendInput();
-                          } else if (e.ctrlKey && e.key.toLowerCase() === 'd') {
-                            e.preventDefault();
-                            handleSendEof();
-                          }
-                        }}
-                        autoComplete="off"
-                        autoCorrect="off"
-                        spellCheck={false}
-                        aria-label="Interactive terminal input"
-                        className="pointer-events-none fixed left-0 top-0 h-px w-px opacity-0"
-                      />
-                    </>
-                  ) : inputPromptModal ? (
-                    <form
-                      onSubmit={(e) => {
-                        e.preventDefault();
-                        const nextStdin = inputPromptModal.values.join('\n');
-                        setTerminalInput(nextStdin);
-                        setInputPromptModal(null);
-                        void runBatchFallback(nextStdin);
-                      }}
-                      className="rounded-lg border border-[#F2B8B5]/60 bg-[#5C788B] p-3 font-sans text-xs text-white"
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <p className="font-semibold text-[#FFE0DD]">
-                          Your program reads input — enter values below:
-                        </p>
-                        <button
-                          type="button"
-                          onClick={() => setInputPromptModal(null)}
-                          className="text-white/75 hover:text-white"
-                          aria-label="Close input prompt"
-                        >
-                          <X className="h-3.5 w-3.5" />
-                        </button>
-                      </div>
-                      <div className="mt-2.5 space-y-2">
-                        {inputPromptModal.prompts.map((label, idx) => (
-                          <div key={idx} className="flex flex-col gap-1 sm:flex-row sm:items-center">
-                            <label className="min-w-[140px] font-mono text-[11px] text-[#DCEAF2]">
-                              {label}
-                            </label>
-                            <input
-                              type="text"
-                              autoFocus={idx === 0}
-                              value={inputPromptModal.values[idx] ?? ''}
-                              onChange={(e) => {
-                                const nextValues = [...inputPromptModal.values];
-                                nextValues[idx] = e.target.value;
-                                setInputPromptModal({ ...inputPromptModal, values: nextValues });
-                              }}
-                              placeholder={`Value ${idx + 1}`}
-                              className="flex-1 rounded-md border border-white/25 bg-[#4D6677] px-2.5 py-1 font-mono text-xs text-white placeholder-[#DCEAF2]/60 focus:border-[#F2B8B5] focus:outline-none"
-                            />
-                          </div>
-                        ))}
-                      </div>
-                      <div className="mt-3 flex flex-wrap items-center gap-2">
-                        <button
-                          type="submit"
-                          className="rounded-full bg-[#F2B8B5] px-3.5 py-1 text-[11px] font-semibold text-[#2B1F24] hover:bg-[#F5CAC7]"
-                        >
-                          Run with Input
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setInputPromptModal(null);
-                            void runBatchFallback('');
-                          }}
-                          className="rounded-full border border-white/25 px-3 py-1 text-[11px] font-medium text-[#E8F2F8] hover:bg-white/10"
-                        >
-                          Run without Input
-                        </button>
-                      </div>
-                    </form>
-                  ) : !result ? (
-                    <div className="space-y-2">
-                      <span className="block text-[#E6F1F7]">
-                        $ Ready. Type your code above and press Run Code (Ctrl/Cmd + Enter).
-                      </span>
-                      <span className="block text-[11px] text-[#DCEAF2]">
-                        {LANGUAGE_RUNTIME_BADGES[language]}
-                      </span>
-                      {!useInteractiveWs && language !== 'sql' && (
-                        <textarea
-                          rows={2}
-                          value={terminalInput}
-                          onChange={(e) => setTerminalInput(e.target.value)}
-                          placeholder="Optional input (stdin) — one line per input() / prompt() call..."
-                          className="mt-1 w-full rounded-md border border-white/25 bg-[#536E81] px-2.5 py-1.5 font-mono text-xs text-white placeholder-[#DCEAF2]/70 focus:border-[#F2B8B5] focus:outline-none"
-                        />
-                      )}
-                    </div>
-                  ) : liveOutput ? (
-                    <span>{liveOutput}</span>
-                  ) : result.stderr ? (
-                    <div className="space-y-2">
-                      <span className="block rounded bg-[#8F595C]/50 px-2 py-1.5 text-[#FFE6E4]">{`Error:\n${result.stderr}`}</span>
-                      {result.friendlyHint && (
-                        <div className="flex items-start gap-2 rounded-lg border border-[#E8EFC2]/50 bg-[#4E6950] px-3 py-2 font-sans text-xs text-[#F5F9EB]">
-                          <Lightbulb className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#E8EFC2]" />
-                          <span>{result.friendlyHint}</span>
-                        </div>
-                      )}
-                      {!useInteractiveWs && language !== 'sql' && (
-                        <textarea
-                          rows={2}
-                          value={terminalInput}
-                          onChange={(e) => setTerminalInput(e.target.value)}
-                          placeholder="Optional input (stdin) — one line per input() / scanf() / Scanner call..."
-                          className="mt-2 w-full rounded-md border border-white/25 bg-[#536E81] px-2.5 py-1.5 font-mono text-xs text-white placeholder-[#DCEAF2]/70 focus:border-[#F2B8B5] focus:outline-none"
-                        />
-                      )}
-                    </div>
-                  ) : (
-                    <div className="space-y-2">
-                      <span>{result.stdout || '(Finished with no output)'}</span>
-                      {!useInteractiveWs && language !== 'sql' && (
-                        <textarea
-                          rows={2}
-                          value={terminalInput}
-                          onChange={(e) => setTerminalInput(e.target.value)}
-                          placeholder="Optional input (stdin) — one line per input() / scanf() / Scanner call..."
-                          className="mt-2 w-full rounded-md border border-white/25 bg-[#536E81] px-2.5 py-1.5 font-mono text-xs text-white placeholder-[#DCEAF2]/70 focus:border-[#F2B8B5] focus:outline-none"
-                        />
-                      )}
-                    </div>
-                  )}
+                <div className="min-h-0 flex-1">
+                  <InteractiveTerminal
+                    running={running}
+                    waitingForInput={waitingForInput}
+                    liveOutput={liveOutput}
+                    result={result}
+                    idleMessage="Click Run Code to execute your program."
+                    onSubmitInput={handleSendInput}
+                    onSendEof={isInteractiveActive ? handleSendEof : undefined}
+                  />
                 </div>
               )}
             </div>
@@ -867,11 +596,12 @@ export function PlaygroundClient({
         {showFlowchart && (
           <aside
             aria-label="Flowchart code visualization"
-            className="flex min-h-[420px] flex-col bg-bg-secondary/50 p-3 lg:col-span-5 lg:min-h-0"
+            className="flex min-h-[420px] flex-col bg-[#0F131A] p-3 lg:col-span-5 lg:min-h-0"
           >
-            <CodeVisualizerPane
+            <FlowchartVisualizerPane
               language={language}
               code={code}
+              stdinLines={interactiveRun.stdinLines}
               execResult={result}
               onSelectLine={setHighlightedLine}
             />
