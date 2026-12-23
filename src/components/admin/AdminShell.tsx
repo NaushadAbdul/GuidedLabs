@@ -7,7 +7,6 @@ import { usePathname, useRouter } from 'next/navigation';
 import { signOut } from 'firebase/auth';
 import {
   Activity,
-  Award,
   BarChart3,
   Bell,
   BookOpen,
@@ -15,7 +14,6 @@ import {
   ChevronLeft,
   ChevronRight,
   ClipboardCheck,
-  FileCode2,
   GraduationCap,
   LayoutDashboard,
   LogOut,
@@ -52,7 +50,6 @@ const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
     group: 'Curriculum',
     items: [
       { href: '/admin/courses', label: 'Courses', icon: BookOpen },
-      { href: '/admin/lessons', label: 'Lessons Content', icon: FileCode2 },
       { href: '/admin/assignments', label: 'Assignments', icon: ClipboardCheck },
       { href: '/admin/announcements', label: 'Notifications', icon: Megaphone },
     ],
@@ -62,7 +59,6 @@ const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
     items: [
       { href: '/admin/ai-control', label: 'AI Control', icon: Bot },
       { href: '/admin/analytics', label: 'Analytics', icon: BarChart3 },
-      { href: '/admin/gamification', label: 'Gamification', icon: Award },
     ],
   },
   {

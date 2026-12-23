@@ -165,7 +165,7 @@ export function LessonWorkspace({
       if (!container) return;
       const rect = container.getBoundingClientRect();
       if (rect.width <= 0) return;
-      const pct = ((e.clientX - rect.left) / rect.width) * 100;
+      const pct = ((rect.right - e.clientX) / rect.width) * 100;
       setLeftPanePct(Math.min(68, Math.max(25, pct)));
     };
 
@@ -539,7 +539,7 @@ export function LessonWorkspace({
       {/* Main Adjustable Split Workspace (+ Optional Lesson Curriculum Sidebar Drawer) */}
       <div
         ref={splitContainerRef}
-        className="relative flex min-h-0 flex-1 flex-col lg:flex-row"
+        className="relative flex min-h-0 flex-1 flex-col lg:flex-row-reverse"
       >
         {sidebarOpen && (
           <aside

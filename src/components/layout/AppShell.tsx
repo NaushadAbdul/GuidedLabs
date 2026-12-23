@@ -8,6 +8,7 @@ import {
   Bell,
   BookOpen,
   ClipboardCheck,
+  Code2,
   FolderGit2,
   GitBranch,
   LayoutDashboard,
@@ -35,6 +36,7 @@ const ICON_MAP = {
   Route,
   BookOpen,
   ClipboardCheck,
+  Code2,
   FolderGit2,
   Terminal,
   GitBranch,
@@ -141,7 +143,7 @@ export function AppShell({
       <SkyGlassBackdrop />
 
       {/* Desktop Azure-Blue Frosted Sidebar */}
-      <aside className="template-sidebar-azure relative z-30 hidden w-64 shrink-0 flex-col justify-between px-4 py-5 lg:flex">
+      <aside className="template-sidebar-azure relative z-30 hidden w-64 shrink-0 flex-col px-4 py-5 lg:flex">
         <div>
           {renderBrandHeader(userSummary ? '/paths' : '/')}
 
@@ -177,22 +179,22 @@ export function AppShell({
               </Link>
             )}
           </nav>
-        </div>
 
-        <div className="mt-6 space-y-3">
-          {renderCampusMiniCard()}
+          <div className="mt-6 space-y-3">
+            {renderCampusMiniCard()}
 
-          {userSummary && (
-            <button
-              type="button"
-              onClick={handleLogout}
-              disabled={loggingOut}
-              className="flex w-full items-center gap-3 rounded-xl border border-white/25 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-white/20"
-            >
-              <LogOut className="h-4 w-4" />
-              <span>{loggingOut ? 'Signing out...' : 'Sign out'}</span>
-            </button>
-          )}
+            {userSummary && (
+              <button
+                type="button"
+                onClick={handleLogout}
+                disabled={loggingOut}
+                className="flex w-full items-center gap-3 rounded-xl border border-white/25 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-white/20"
+              >
+                <LogOut className="h-4 w-4" />
+                <span>{loggingOut ? 'Signing out...' : 'Sign out'}</span>
+              </button>
+            )}
+          </div>
         </div>
       </aside>
 

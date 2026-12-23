@@ -5,16 +5,22 @@ import {
   AlertTriangle,
   ChevronLeft,
   ChevronRight,
-  Layers,
+  GripVertical,
   Loader2,
+  Minus,
   Pause,
   Play,
+  Plus,
   RefreshCw,
   RotateCcw,
-  Terminal,
   X,
 } from 'lucide-react';
 import { traceStudentCode, type TraceResponse } from '@/lib/execution/tracer';
+import {
+  buildAdvancedMemoryModel,
+  buildBasicMemoryCards,
+  buildTraceTableModel,
+} from '@/lib/visualizer/memoryModel';
 import type { SupportedLanguage } from '@/types/database';
 
 interface TerminalVisualizerPanelProps {
@@ -47,7 +53,15 @@ export function TerminalVisualizerPanel({
   const [playing, setPlaying] = useState<boolean>(false);
   const [speedMs, setSpeedMs] = useState<number>(900);
 
-  const activeLineRef = useRef<HTMLDivElement | null>(null);
+  // Memory section controls (matching reference Basic | Advanced + zoom)
+  const [memoryMode, setMemoryMode] = useState<'basic' | 'advanced'>('basic');
+  const [memoryZoom, setMemoryZoom] = useState<number>(100);
+
+  // Vertical split ratio between TABLE (top) and MEMORY (bottom)
+  const [tableSplitPct, setTableSplitPct] = useState<number>(48);
+  const [isDraggingSplit, setIsDraggingSplit] = useState<boolean>(false);
+  const bodyContainerRef = useRef<HTMLDivElement | null>(null);
+  const activeRowRef = useRef<HTMLTableRowElement | null>(null);
   const initialRunDoneRef = useRef<boolean>(false);
 
   const currentKey = `${language}\n${code}`;
@@ -76,7 +90,7 @@ export function TerminalVisualizerPanel({
     }
   }, [code, language, stdin]);
 
-  // Automatically trace once when the Visualizer tab is opened with non-empty code
+  // Automatically trace once when the Visualizer tab is opened
   useEffect(() => {
     if (initialRunDoneRef.current) return;
     initialRunDoneRef.current = true;
@@ -88,7 +102,7 @@ export function TerminalVisualizerPanel({
   const safeIndex = totalSteps > 0 ? Math.min(stepIndex, totalSteps - 1) : 0;
   const currentStep = totalSteps > 0 ? steps[safeIndex] : null;
 
-  // Sync highlighted line to the parent Monaco editor
+  // Sync highlighted line to the parent Monaco editor above
   useEffect(() => {
     if (!onHighlightLine) return;
     if (currentStep && !isStale && currentStep.line > 0) {
@@ -98,19 +112,17 @@ export function TerminalVisualizerPanel({
     }
   }, [currentStep, isStale, onHighlightLine]);
 
-  // Clear editor line highlight when panel unmounts
+  // Clear editor highlight on unmount
   useEffect(() => {
     return () => {
       onHighlightLine?.(null);
     };
   }, [onHighlightLine]);
 
-  // Keep active line scrolled into view inside the source trace pane
+  // Keep the active row visible in the TABLE pane
   useEffect(() => {
-    if (activeLineRef.current) {
-      activeLineRef.current.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-    }
-  }, [safeIndex, currentStep?.line]);
+    activeRowRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }, [safeIndex]);
 
   // Playback timer
   useEffect(() => {
@@ -125,12 +137,38 @@ export function TerminalVisualizerPanel({
     return () => window.clearTimeout(timer);
   }, [playing, safeIndex, totalSteps, speedMs]);
 
-  const sourceLines = useMemo(() => tracedCode.split('\n'), [tracedCode]);
-  const progressPct = totalSteps > 1 ? Math.round(((safeIndex + 1) / totalSteps) * 100) : totalSteps === 1 ? 100 : 0;
+  const handleSplitterPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    const container = bodyContainerRef.current;
+    if (!container) return;
+    const rect = container.getBoundingClientRect();
+    setIsDraggingSplit(true);
 
-  const hasArray = Boolean(currentStep?.highlightArray && currentStep.highlightArray.items.length > 0);
-  const hasCallStack = Boolean(currentStep?.callStack && currentStep.callStack.length > 0);
-  const hasMemory = Boolean(currentStep?.memory && currentStep.memory.length > 0);
+    const onMove = (ev: PointerEvent) => {
+      const pct = ((ev.clientY - rect.top) / Math.max(1, rect.height)) * 100;
+      setTableSplitPct(Math.min(75, Math.max(25, pct)));
+    };
+    const onUp = () => {
+      setIsDraggingSplit(false);
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+    };
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+  };
+
+  const tableModel = useMemo(
+    () => buildTraceTableModel(steps, tracedCode),
+    [steps, tracedCode]
+  );
+  const basicCards = useMemo(() => buildBasicMemoryCards(currentStep), [currentStep]);
+  const advancedMemory = useMemo(
+    () => buildAdvancedMemoryModel(currentStep, tracedLang),
+    [currentStep, tracedLang]
+  );
+
+  const progressPct =
+    totalSteps > 1 ? Math.round(((safeIndex + 1) / totalSteps) * 100) : totalSteps === 1 ? 100 : 0;
   const hasError = Boolean(trace?.stderr);
 
   const errorHeading =
@@ -141,9 +179,9 @@ export function TerminalVisualizerPanel({
         : 'Runtime Error';
 
   return (
-    <div className="flex h-full min-h-0 flex-col gap-2.5 text-[#F4F8FB]">
-      {/* Controls Bar */}
-      <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 rounded-lg border border-white/25 bg-[#628094] px-3 py-2">
+    <div className="flex h-full min-h-0 flex-col gap-2 text-[#E5E7EB]">
+      {/* Slim Playback Controls Bar */}
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 rounded-lg border border-[#2D3548] bg-[#161B26] px-3 py-1.5">
         <div className="flex flex-wrap items-center gap-1.5">
           <button
             type="button"
@@ -156,7 +194,7 @@ export function TerminalVisualizerPanel({
             ) : (
               <RefreshCw className="h-3.5 w-3.5" />
             )}
-            {trace ? 'Regenerate' : 'Start Visualization'}
+            {trace ? 'Regenerate' : 'Start Trace'}
           </button>
 
           <button
@@ -167,8 +205,7 @@ export function TerminalVisualizerPanel({
             }}
             disabled={loading || totalSteps === 0 || safeIndex === 0}
             aria-label="Step backward"
-            title="Step Backward"
-            className="inline-flex items-center gap-1 rounded-md border border-white/25 bg-white/10 px-2 py-1 text-xs text-white transition hover:bg-white/20 disabled:opacity-35"
+            className="inline-flex items-center gap-1 rounded-md border border-[#323B4F] bg-[#1F2636] px-2 py-1 text-xs text-[#E5E7EB] transition hover:bg-[#2A3348] disabled:opacity-35"
           >
             <ChevronLeft className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">Back</span>
@@ -181,8 +218,8 @@ export function TerminalVisualizerPanel({
               setPlaying((p) => !p);
             }}
             disabled={loading || totalSteps === 0}
-            aria-label={playing ? 'Pause visualization' : 'Play visualization'}
-            className="inline-flex items-center gap-1 rounded-md border border-white/25 bg-white/15 px-2.5 py-1 text-xs font-medium text-[#D6FFE1] transition hover:bg-white/25 disabled:opacity-35"
+            aria-label={playing ? 'Pause trace' : 'Play trace'}
+            className="inline-flex items-center gap-1 rounded-md border border-[#22C55E]/40 bg-[#153122] px-2.5 py-1 text-xs font-medium text-[#86EFAC] transition hover:bg-[#1C402D] disabled:opacity-35"
           >
             {playing ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5 fill-current" />}
             <span>{playing ? 'Pause' : 'Play'}</span>
@@ -196,8 +233,7 @@ export function TerminalVisualizerPanel({
             }}
             disabled={loading || totalSteps === 0 || safeIndex >= totalSteps - 1}
             aria-label="Step forward"
-            title="Step Forward"
-            className="inline-flex items-center gap-1 rounded-md border border-white/25 bg-white/10 px-2 py-1 text-xs text-white transition hover:bg-white/20 disabled:opacity-35"
+            className="inline-flex items-center gap-1 rounded-md border border-[#323B4F] bg-[#1F2636] px-2 py-1 text-xs text-[#E5E7EB] transition hover:bg-[#2A3348] disabled:opacity-35"
           >
             <span className="hidden sm:inline">Next</span>
             <ChevronRight className="h-3.5 w-3.5" />
@@ -210,16 +246,16 @@ export function TerminalVisualizerPanel({
               setStepIndex(0);
             }}
             disabled={loading || totalSteps === 0 || safeIndex === 0}
-            aria-label="Restart visualization"
+            aria-label="Restart trace"
             title="Restart"
-            className="inline-flex items-center gap-1 rounded-md border border-white/25 bg-white/10 px-2 py-1 text-xs text-[#E9F2F7] transition hover:bg-white/20 disabled:opacity-35"
+            className="inline-flex items-center rounded-md border border-[#323B4F] bg-[#1F2636] p-1 text-[#CBD5E1] transition hover:bg-[#2A3348] disabled:opacity-35"
           >
-            <RotateCcw className="h-3 w-3" />
+            <RotateCcw className="h-3.5 w-3.5" />
           </button>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center gap-1 rounded-md border border-white/20 bg-[#567387] p-0.5 text-[10px]">
+          <div className="flex items-center gap-0.5 rounded-md border border-[#323B4F] bg-[#0F131B] p-0.5 text-[10px]">
             {SPEED_OPTIONS.map((opt) => (
               <button
                 key={opt.label}
@@ -227,8 +263,8 @@ export function TerminalVisualizerPanel({
                 onClick={() => setSpeedMs(opt.ms)}
                 className={`rounded px-1.5 py-0.5 font-mono transition ${
                   speedMs === opt.ms
-                    ? 'bg-[#F2B8B5] font-semibold text-[#2B1918]'
-                    : 'text-[#DFECF4] hover:text-white'
+                    ? 'bg-[#3B82F6] font-semibold text-white'
+                    : 'text-[#94A3B8] hover:text-white'
                 }`}
               >
                 {opt.label}
@@ -237,13 +273,13 @@ export function TerminalVisualizerPanel({
           </div>
 
           {totalSteps > 0 && (
-            <span className="font-mono text-[11px] font-semibold text-[#D6FFE1]">
+            <span className="font-mono text-[11px] font-semibold text-[#86EFAC]">
               Step {safeIndex + 1} of {totalSteps}
             </span>
           )}
 
           {trace?.runner && (
-            <span className="hidden rounded border border-white/20 bg-white/10 px-1.5 py-0.5 font-mono text-[10px] text-[#E9F2F7] md:inline">
+            <span className="hidden rounded border border-[#323B4F] bg-[#0F131B] px-1.5 py-0.5 font-mono text-[10px] text-[#94A3B8] md:inline">
               {trace.runner}
             </span>
           )}
@@ -256,8 +292,7 @@ export function TerminalVisualizerPanel({
               onClose();
             }}
             aria-label="Close visualization"
-            title="Close Visualization"
-            className="inline-flex items-center gap-1 rounded-md border border-white/25 bg-white/10 px-2 py-1 text-[11px] text-white transition hover:bg-white/20"
+            className="inline-flex items-center gap-1 rounded-md border border-[#323B4F] bg-[#1F2636] px-2 py-1 text-[11px] text-[#E5E7EB] transition hover:bg-[#2A3348]"
           >
             <X className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">Close</span>
@@ -265,11 +300,11 @@ export function TerminalVisualizerPanel({
         </div>
       </div>
 
-      {/* Progress bar */}
+      {/* Slim Progress Bar */}
       {totalSteps > 0 && (
-        <div className="h-1 w-full shrink-0 overflow-hidden rounded-full bg-white/20">
+        <div className="h-0.5 w-full shrink-0 overflow-hidden rounded-full bg-[#252B3B]">
           <div
-            className="h-full bg-[#F2B8B5] transition-all duration-200"
+            className="h-full bg-[#22C55E] transition-all duration-200"
             style={{ width: `${progressPct}%` }}
           />
         </div>
@@ -279,279 +314,457 @@ export function TerminalVisualizerPanel({
       {isStale && (
         <div
           role="status"
-          className="flex shrink-0 flex-wrap items-center justify-between gap-2 rounded-lg border border-[#F5D2A3]/60 bg-[#8A6D46]/80 px-3 py-1.5 text-[11px] text-[#FFF5E6]"
+          className="flex shrink-0 flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-500/40 bg-amber-950/60 px-3 py-1.5 text-[11px] text-amber-200"
         >
           <span className="inline-flex items-center gap-1.5">
-            <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-[#FFE2B8]" />
-            Trace outdated — editor code or language changed after this snapshot was generated.
+            <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-amber-400" />
+            Trace outdated — code changed. Click Regenerate to refresh Table &amp; Memory.
           </span>
           <button
             type="button"
             onClick={() => void runTrace()}
-            className="rounded bg-white/20 px-2 py-0.5 font-semibold text-white hover:bg-white/30"
+            className="rounded bg-amber-500/20 px-2 py-0.5 font-semibold text-amber-100 hover:bg-amber-500/35"
           >
-            Regenerate Trace
+            Regenerate
           </button>
         </div>
       )}
 
-      {/* Limitation / truncation notice */}
+      {/* Truncation / limitation notice */}
       {trace?.notice && !hasError && (
-        <div className="shrink-0 rounded-lg border border-white/20 bg-[#628094] px-3 py-1.5 text-[11px] text-[#E9F2F7]">
+        <div className="shrink-0 rounded-md border border-[#2D3548] bg-[#161B26] px-3 py-1 text-[11px] text-[#94A3B8]">
           {trace.notice}
         </div>
       )}
 
-      {/* Main Content */}
+      {/* Body: ONLY TABLE & MEMORY Sections */}
       {loading ? (
-        <div className="flex flex-1 flex-col items-center justify-center gap-2 rounded-lg border border-white/25 bg-[#628094] p-6 text-center text-xs text-[#E9F2F7]">
-          <Loader2 className="h-5 w-5 animate-spin text-[#F2B8B5]" />
+        <div className="flex flex-1 flex-col items-center justify-center gap-2 rounded-lg border border-[#252B3B] bg-[#0F131A] p-6 text-center text-xs text-[#94A3B8]">
+          <Loader2 className="h-5 w-5 animate-spin text-[#22C55E]" />
           <p>
             {language === 'python'
-              ? 'Running Python sys.settrace inside Pyodide WebAssembly Worker...'
-              : 'Generating execution trace from your live editor code...'}
+              ? 'Tracing execution with Python sys.settrace...'
+              : 'Generating Table & Memory execution trace...'}
           </p>
         </div>
       ) : !trace ? (
-        <div className="flex flex-1 items-center justify-center rounded-lg border border-white/25 bg-[#628094] p-6 text-xs text-[#E9F2F7]">
-          Click <strong className="mx-1 text-[#FFE0DD]">Start Visualization</strong> to trace your
-          program step by step.
+        <div className="flex flex-1 items-center justify-center rounded-lg border border-[#252B3B] bg-[#0F131A] p-6 text-xs text-[#94A3B8]">
+          Click <strong className="mx-1 text-[#F2B8B5]">Start Trace</strong> to inspect the execution Table and Memory view.
         </div>
       ) : totalSteps === 0 && hasError ? (
-        <div className="flex-1 overflow-auto rounded-lg border border-[#F2B8B5]/60 bg-[#7A4E52] p-4">
-          <div className="mb-1.5 flex items-center gap-2 text-xs font-semibold text-[#FFE0DD]">
+        <div className="flex-1 overflow-auto rounded-lg border border-rose-500/40 bg-[#231418] p-4">
+          <div className="mb-1.5 flex items-center gap-2 text-xs font-semibold text-rose-300">
             <AlertTriangle className="h-4 w-4 shrink-0" />
             <span>{errorHeading}</span>
           </div>
-          <pre className="whitespace-pre-wrap font-mono text-xs leading-6 text-[#FFF0EE]">
+          <pre className="whitespace-pre-wrap font-mono text-xs leading-6 text-rose-100">
             {trace.stderr}
           </pre>
         </div>
       ) : (
-        <div className="grid min-h-0 flex-1 grid-cols-1 gap-2.5 overflow-auto lg:grid-cols-12 lg:overflow-hidden">
-          {/* LEFT: Synchronized Source Code */}
-          <div className="flex min-h-[160px] flex-col overflow-hidden rounded-lg border border-[#B2C5D2] bg-[#FAF9F7] text-[#1F2D3A] lg:col-span-5 lg:min-h-0">
-            <div className="flex shrink-0 items-center justify-between border-b border-[#C6D5E0] bg-[#E3ECF2] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#3A5366]">
-              <span>Source Trace ({tracedLang.toUpperCase()})</span>
-              {currentStep && currentStep.line > 0 && (
-                <span className="font-mono text-[#A84E48]">Line {currentStep.line}</span>
-              )}
-            </div>
-            <div className="min-h-0 flex-1 overflow-auto py-1.5 font-mono text-[11px] leading-5">
-              {sourceLines.map((lineText, idx) => {
-                const lineNum = idx + 1;
-                const isActive = currentStep?.line === lineNum;
-                return (
-                  <div
-                    key={lineNum}
-                    ref={isActive ? activeLineRef : undefined}
-                    className={`flex items-start gap-2 px-2.5 py-0.5 transition-colors ${
-                      isActive
-                        ? 'border-l-2 border-[#D9827C] bg-[#F9E3E1] font-medium text-[#1F2D3A]'
-                        : 'border-l-2 border-transparent text-[#4B6172]'
-                    }`}
-                  >
-                    <span className="w-6 shrink-0 select-none text-right text-[10px] opacity-60">
-                      {lineNum}
-                    </span>
-                    <span className="w-3 shrink-0 select-none text-[#C96C66]">
-                      {isActive ? '▸' : ''}
-                    </span>
-                    <code className="whitespace-pre">{lineText || ' '}</code>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* RIGHT: Explanation, Live Variables, Data Structures & Output */}
-          <div className="flex min-h-0 flex-col gap-2.5 overflow-auto pr-0.5 lg:col-span-7">
-            {/* Step Explanation */}
-            {currentStep && (
-              <div className="shrink-0 rounded-lg border border-white/25 bg-[#628094] px-3 py-2">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-semibold text-[#FFFFFF]">
-                    {currentStep.label}
-                  </span>
-                  <span
-                    className={`rounded px-1.5 py-0.5 text-[10px] font-medium uppercase ${
-                      currentStep.status === 'error'
-                        ? 'bg-[#8C4E52] text-[#FFE0DD]'
-                        : currentStep.status === 'completed'
-                          ? 'bg-[#467A62] text-[#DCFFE6]'
-                          : 'bg-white/15 text-[#F0F6FA]'
-                    }`}
-                  >
-                    {currentStep.status ?? 'running'}
-                  </span>
-                </div>
-                <p className="mt-1 text-xs leading-5 text-[#EDF4F8]">{currentStep.explanation}</p>
+        <div
+          ref={bodyContainerRef}
+          className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border border-[#252B3B] bg-[#0F131A]"
+        >
+          {/* 1. TABLE SECTION */}
+          <section
+            style={{ height: `${tableSplitPct}%` }}
+            className="flex min-h-[110px] shrink-0 flex-col overflow-hidden"
+          >
+            <div className="flex shrink-0 items-center justify-between border-b border-[#252B3B] bg-[#161B26] px-3 py-1.5">
+              <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#94A3B8]">
+                <GripVertical className="h-3.5 w-3.5 text-[#475569]" />
+                <span>Table</span>
               </div>
-            )}
-
-            {/* Live Variable Inspector */}
-            <div className="shrink-0 overflow-hidden rounded-lg border border-white/25 bg-[#628094]">
-              <div className="border-b border-white/20 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#E3EFF6]">
-                Live Variable Inspector
-              </div>
-              {currentStep && currentStep.variables.length > 0 ? (
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left font-mono text-[11px]">
-                    <thead>
-                      <tr className="border-b border-white/20 text-[#DCEAF2]">
-                        <th className="px-3 py-1 font-medium">Variable</th>
-                        <th className="px-3 py-1 font-medium">Current value</th>
-                        <th className="px-3 py-1 font-medium">Type</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {currentStep.variables.map((v) => (
-                        <tr
-                          key={v.name}
-                          className={`border-b border-white/10 last:border-b-0 ${
-                            v.changed ? 'bg-[#4B7566]' : ''
-                          }`}
-                        >
-                          <td className="px-3 py-1 text-[#FFF3F2]">{v.name}</td>
-                          <td className="px-3 py-1 text-white">
-                            {v.changed && v.previousValue !== undefined ? (
-                              <span>
-                                <span className="text-[#D4E3EC] line-through">
-                                  {v.previousValue}
-                                </span>
-                                <span className="mx-1 text-[#CFF5D8]">→</span>
-                                <span className="font-semibold text-[#D6FFE1]">{v.value}</span>
-                              </span>
-                            ) : (
-                              <span>{v.value}</span>
-                            )}
-                          </td>
-                          <td className="px-3 py-1 text-[#DCEAF2]">{v.type}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              ) : (
-                <p className="px-3 py-2 text-[11px] text-[#E3EFF6]">
-                  No variables in scope at this step yet.
-                </p>
-              )}
+              <button
+                type="button"
+                onClick={() => {
+                  setPlaying(false);
+                  onHighlightLine?.(null);
+                  onClose();
+                }}
+                aria-label="Close table"
+                className="rounded p-0.5 text-[#64748B] hover:bg-[#252B3B] hover:text-[#E2E8F0]"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
             </div>
 
-            {/* Conditional Array / List Visualization */}
-            {hasArray && currentStep?.highlightArray && (
-              <div className="shrink-0 rounded-lg border border-white/25 bg-[#628094] p-2.5">
-                <div className="mb-2 flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider text-[#E3EFF6]">
-                  <span>Array / List: {currentStep.highlightArray.name}</span>
-                  {currentStep.highlightArray.activeIndex !== undefined && (
-                    <span className="font-mono text-[#D6FFE1]">
-                      index [{currentStep.highlightArray.activeIndex}]
-                    </span>
-                  )}
-                </div>
-                <div className="flex flex-wrap gap-1.5">
-                  {currentStep.highlightArray.items.map((item, idx) => {
-                    const active = currentStep.highlightArray?.activeIndex === idx;
+            <div className="min-h-0 flex-1 overflow-auto bg-[#0D1017]">
+              <table className="w-max min-w-full border-collapse text-left font-mono text-[12px]">
+                <thead className="sticky top-0 z-10 bg-[#1B2130] text-[#94A3B8]">
+                  <tr>
+                    <th className="border-b border-r border-[#273044] px-3 py-1.5 font-semibold">Step</th>
+                    <th className="border-b border-r border-[#273044] px-3 py-1.5 font-semibold">Line</th>
+                    <th className="border-b border-r border-[#273044] px-3 py-1.5 font-semibold">Condition</th>
+                    {tableModel.columns.map((col) => (
+                      <th
+                        key={col}
+                        className="border-b border-r border-[#273044] px-3 py-1.5 font-semibold text-[#E2E8F0]"
+                      >
+                        {col}
+                      </th>
+                    ))}
+                    <th className="border-b border-[#273044] px-3 py-1.5 font-semibold">Output</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {tableModel.rows.map((row) => {
+                    const isActive = row.index === safeIndex;
                     return (
-                      <div
-                        key={idx}
-                        className={`flex min-w-[44px] flex-col items-center rounded-md border px-2 py-1 font-mono text-xs transition ${
-                          active
-                            ? 'border-[#F2B8B5] bg-[#466478] text-white'
-                            : 'border-white/25 bg-[#587589] text-[#EDF4F8]'
+                      <tr
+                        key={row.index}
+                        ref={isActive ? activeRowRef : undefined}
+                        onClick={() => {
+                          setPlaying(false);
+                          setStepIndex(row.index);
+                        }}
+                        className={`cursor-pointer transition-colors ${
+                          isActive
+                            ? 'border-b-2 border-b-[#22C55E] bg-[#212A3E] text-white'
+                            : 'border-b border-[#1D2330] text-[#CBD5E1] hover:bg-[#171C28]'
                         }`}
                       >
-                        <span className="font-semibold">{String(item)}</span>
-                        <span className="text-[9px] text-[#D8E7F0]">[{idx}]</span>
-                      </div>
+                        <td className="border-r border-[#232B3D] px-3 py-1.5 tabular-nums text-[#94A3B8]">
+                          {row.stepNumber}
+                        </td>
+                        <td className="border-r border-[#232B3D] px-3 py-1.5 tabular-nums text-[#94A3B8]">
+                          {row.line}
+                        </td>
+                        <td className="border-r border-[#232B3D] px-3 py-1.5">
+                          {row.condition === 'True' ? (
+                            <span className="inline-block rounded bg-[#143D28] px-2.5 py-0.5 text-[11px] font-semibold text-[#4ADE80]">
+                              True
+                            </span>
+                          ) : row.condition === 'False' ? (
+                            <span className="inline-block rounded bg-[#3E1820] px-2.5 py-0.5 text-[11px] font-semibold text-[#FB7185]">
+                              False
+                            </span>
+                          ) : (
+                            <span className="text-[#475569]">—</span>
+                          )}
+                        </td>
+                        {tableModel.columns.map((col) => {
+                          const cell = row.values[col];
+                          return (
+                            <td
+                              key={col}
+                              className={`border-r border-[#232B3D] px-3 py-1.5 tabular-nums ${
+                                cell?.changed && cell.value !== ''
+                                  ? 'bg-[#4E3108]/80 font-semibold text-[#FBBF24]'
+                                  : 'text-[#E2E8F0]'
+                              }`}
+                            >
+                              {cell?.value ?? ''}
+                            </td>
+                          );
+                        })}
+                        <td className="max-w-[260px] truncate px-3 py-1.5 text-[#86EFAC]">
+                          {row.outputDelta}
+                        </td>
+                      </tr>
                     );
                   })}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          {/* Draggable Horizontal Splitter between TABLE and MEMORY */}
+          <div
+            role="separator"
+            aria-orientation="horizontal"
+            aria-label="Resize table and memory panels"
+            onPointerDown={handleSplitterPointerDown}
+            className="group flex h-2.5 shrink-0 cursor-row-resize touch-none items-center justify-center border-y border-[#252B3B] bg-[#161B26] hover:bg-[#1E2534]"
+          >
+            <span
+              className={`h-1 w-10 rounded-full transition-colors ${
+                isDraggingSplit ? 'bg-[#60A5FA]' : 'bg-[#475569] group-hover:bg-[#60A5FA]'
+              }`}
+            />
+          </div>
+
+          {/* 2. MEMORY SECTION (Basic | Advanced) */}
+          <section className="flex min-h-[120px] flex-1 flex-col overflow-hidden bg-[#0F131A]">
+            <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[#252B3B] bg-[#161B26] px-3 py-1.5">
+              <div className="flex items-center gap-3">
+                <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#94A3B8]">
+                  <GripVertical className="h-3.5 w-3.5 text-[#475569]" />
+                  <span>Memory</span>
+                </div>
+
+                {/* Segmented Toggle: Basic | Advanced */}
+                <div className="inline-flex overflow-hidden rounded-md border border-[#323B4F] bg-[#0F131A] p-0.5 text-[11px]">
+                  <button
+                    type="button"
+                    onClick={() => setMemoryMode('basic')}
+                    className={`rounded px-2.5 py-0.5 font-semibold transition ${
+                      memoryMode === 'basic'
+                        ? 'border border-[#60A5FA]/60 bg-[#25314B] text-white'
+                        : 'border border-transparent text-[#94A3B8] hover:text-white'
+                    }`}
+                  >
+                    Basic
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setMemoryMode('advanced')}
+                    className={`rounded px-2.5 py-0.5 font-semibold transition ${
+                      memoryMode === 'advanced'
+                        ? 'border border-[#60A5FA]/60 bg-[#25314B] text-white'
+                        : 'border border-transparent text-[#94A3B8] hover:text-white'
+                    }`}
+                  >
+                    Advanced
+                  </button>
                 </div>
               </div>
-            )}
 
-            {/* Conditional Call Stack */}
-            {hasCallStack && currentStep?.callStack && (
-              <div className="shrink-0 rounded-lg border border-white/25 bg-[#628094] p-2.5">
-                <div className="mb-1.5 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#E3EFF6]">
-                  <Layers className="h-3 w-3" />
-                  <span>Call Stack</span>
-                </div>
-                <div className="flex flex-col gap-1">
-                  {[...currentStep.callStack].reverse().map((frame, idx) => (
-                    <div
-                      key={`${frame.fnName}-${idx}`}
-                      className={`flex flex-wrap items-center justify-between gap-2 rounded border px-2.5 py-1 font-mono text-[11px] ${
-                        frame.active
-                          ? 'border-[#F2B8B5] bg-[#466478] text-white'
-                          : 'border-white/20 bg-[#587589] text-[#EDF4F8]'
-                      }`}
+              <div className="flex items-center gap-1.5">
+                {memoryMode === 'basic' && (
+                  <div className="inline-flex items-center overflow-hidden rounded-md border border-[#323B4F] bg-[#0F131A] font-mono text-[11px] text-[#CBD5E1]">
+                    <button
+                      type="button"
+                      onClick={() => setMemoryZoom((z) => Math.max(70, z - 10))}
+                      aria-label="Zoom out memory"
+                      className="px-2 py-0.5 hover:bg-[#252B3B]"
                     >
-                      <span>
-                        {frame.fnName}({frame.args})
-                      </span>
-                      {frame.returnValue !== undefined && (
-                        <span className="text-[10px] text-[#D6FFE1]">
-                          returns {frame.returnValue}
-                        </span>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Conditional Conceptual Memory (C pointers) */}
-            {hasMemory && currentStep?.memory && (
-              <div className="shrink-0 rounded-lg border border-white/25 bg-[#628094] p-2.5">
-                <div className="mb-1.5 flex flex-wrap items-center justify-between gap-1 text-[10px] font-semibold uppercase tracking-wider text-[#E3EFF6]">
-                  <span>Conceptual Memory View</span>
-                  <span className="text-[9px] font-normal normal-case text-[#FFE2B8]">
-                    Illustrative addresses only (not physical RAM)
-                  </span>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  {currentStep.memory.map((cell) => (
-                    <div
-                      key={`${cell.address}-${cell.label}`}
-                      className={`rounded-md border px-2.5 py-1.5 font-mono text-[11px] ${
-                        cell.highlight
-                          ? 'border-[#F2B8B5] bg-[#466478] text-white'
-                          : 'border-white/25 bg-[#587589] text-[#EDF4F8]'
-                      }`}
+                      <Minus className="h-3 w-3" />
+                    </button>
+                    <span className="border-x border-[#323B4F] px-2 py-0.5 tabular-nums">
+                      {memoryZoom}%
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setMemoryZoom((z) => Math.min(150, z + 10))}
+                      aria-label="Zoom in memory"
+                      className="px-2 py-0.5 hover:bg-[#252B3B]"
                     >
-                      <div className="text-[9px] text-[#D8E7F0]">{cell.address}</div>
-                      <div className="font-semibold text-[#FFF0EE]">{cell.label}</div>
-                      <div className="text-white">{cell.value}</div>
-                      {cell.pointsTo && (
-                        <div className="text-[9px] text-[#D6FFE1]">→ {cell.pointsTo}</div>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
+                      <Plus className="h-3 w-3" />
+                    </button>
+                  </div>
+                )}
 
-            {/* Separate Program Output / Error Panel */}
-            <div className="shrink-0 rounded-lg border border-white/25 bg-[#628094] p-2.5">
-              <div className="mb-1 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#E3EFF6]">
-                <Terminal className="h-3 w-3 text-[#D6FFE1]" />
-                <span>Program Output</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPlaying(false);
+                    onHighlightLine?.(null);
+                    onClose();
+                  }}
+                  aria-label="Close memory panel"
+                  className="rounded p-0.5 text-[#64748B] hover:bg-[#252B3B] hover:text-[#E2E8F0]"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
               </div>
-              <pre className="whitespace-pre-wrap font-mono text-xs leading-5 text-[#F5FAF8]">
-                {currentStep?.output ? currentStep.output : '(No output printed yet at this step)'}
-              </pre>
+            </div>
+
+            <div className="min-h-0 flex-1 overflow-auto p-3.5">
+              {memoryMode === 'basic' ? (
+                /* BASIC MEMORY VIEW (Reference Image 2) */
+                basicCards.length === 0 ? (
+                  <div className="flex h-full items-center justify-center text-xs text-[#64748B]">
+                    No variables in memory at step {safeIndex + 1} yet.
+                  </div>
+                ) : (
+                  <div
+                    className="flex origin-top-left flex-wrap gap-4"
+                    style={{
+                      transform: `scale(${memoryZoom / 100})`,
+                      width: `${10000 / memoryZoom}%`,
+                    }}
+                  >
+                    {basicCards.map((card) => (
+                      <div
+                        key={card.name}
+                        className={`flex flex-col items-center rounded-xl border bg-[#151923] px-5 py-4 shadow-md transition ${
+                          card.changed
+                            ? 'border-[#F59E0B]/70 ring-1 ring-[#F59E0B]/30'
+                            : 'border-[#252C3E]'
+                        }`}
+                      >
+                        {/* Split box: [ name | value ] */}
+                        <div className="flex overflow-hidden rounded-lg border border-[#3B465F] font-mono text-sm">
+                          <span className="flex min-w-[74px] items-center justify-center bg-[#283147] px-4 py-2 font-semibold text-[#E2E8F0]">
+                            {card.name}
+                          </span>
+                          {card.items && card.items.length > 0 ? (
+                            <div className="flex items-center divide-x divide-[#323B4F] bg-[#1B2130]">
+                              {card.items.map((item) => (
+                                <div key={item.key} className="flex flex-col items-center px-3 py-1">
+                                  <span className="text-[9px] text-[#64748B]">{item.key}</span>
+                                  <span className="font-semibold text-white">{item.value}</span>
+                                </div>
+                              ))}
+                            </div>
+                          ) : (
+                            <span className="flex min-w-[74px] items-center justify-center border-l border-[#3B465F] bg-[#1D2434] px-4 py-2 font-semibold text-white">
+                              {card.value}
+                            </span>
+                          )}
+                        </div>
+
+                        {/* Type label + Violet kind pill */}
+                        <div className="mt-2.5 flex items-center gap-2">
+                          <span className="font-mono text-xs italic text-[#94A3B8]">
+                            {card.type}
+                          </span>
+                          <span className="rounded-full border border-[#7C3AED]/50 bg-[#3B2163] px-2.5 py-0.5 text-[10px] font-semibold lowercase text-[#DDD6FE]">
+                            {card.kindLabel}
+                          </span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )
+              ) : (
+                /* ADVANCED MEMORY VIEW (Reference Image 3: Stack + Heap Tables) */
+                <div className="space-y-4">
+                  <div className="rounded-lg border border-[#2C354A] bg-[#161B26] px-3.5 py-2.5 text-[11px] leading-5 text-[#94A3B8]">
+                    {advancedMemory.modelNote}
+                  </div>
+
+                  {/* STACK TABLE */}
+                  <div>
+                    <h3 className="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-[#94A3B8]">
+                      Stack
+                    </h3>
+                    <div className="overflow-x-auto rounded-lg border border-[#252B3B]">
+                      <table className="w-full border-collapse text-left font-mono text-[11px]">
+                        <thead className="bg-[#1B2130] text-[10px] uppercase tracking-wider text-[#94A3B8]">
+                          <tr>
+                            <th className="border-b border-[#252B3B] px-3 py-1.5">Address</th>
+                            <th className="border-b border-[#252B3B] px-3 py-1.5">Name</th>
+                            <th className="border-b border-[#252B3B] px-3 py-1.5">Type</th>
+                            <th className="border-b border-[#252B3B] px-3 py-1.5">Bytes</th>
+                            <th className="border-b border-[#252B3B] px-3 py-1.5">Kind</th>
+                            <th className="border-b border-[#252B3B] px-3 py-1.5">Stored Value</th>
+                            <th className="border-b border-[#252B3B] px-3 py-1.5">Points To</th>
+                          </tr>
+                        </thead>
+                        <tbody className="bg-[#121620]">
+                          {advancedMemory.stack.length === 0 ? (
+                            <tr>
+                              <td colSpan={7} className="px-3 py-3 text-center text-[#64748B]">
+                                Stack frame has no local variables at this step.
+                              </td>
+                            </tr>
+                          ) : (
+                            advancedMemory.stack.map((row) => (
+                              <tr
+                                key={`${row.address}-${row.name}`}
+                                className={`border-b border-[#1E2433] last:border-b-0 ${
+                                  row.changed ? 'bg-[#1D283E]' : ''
+                                }`}
+                              >
+                                <td className="px-3 py-2 text-[#60A5FA]">{row.address}</td>
+                                <td className="px-3 py-2 font-semibold text-white">{row.name}</td>
+                                <td className="px-3 py-2 text-[#CBD5E1]">{row.type}</td>
+                                <td className="px-3 py-2 text-white">{row.bytes}</td>
+                                <td className="px-3 py-2">
+                                  <span
+                                    className={`inline-block rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${
+                                      row.kind === 'PTR'
+                                        ? 'border border-[#7C3AED]/50 bg-[#3B2163] text-[#DDD6FE]'
+                                        : 'border border-emerald-500/40 bg-emerald-950/60 text-emerald-300'
+                                    }`}
+                                  >
+                                    {row.kind}
+                                  </span>
+                                </td>
+                                <td className="px-3 py-2 text-[#C084FC]">{row.storedValue}</td>
+                                <td className="px-3 py-2 text-[#CBD5E1]">{row.pointsTo || '—'}</td>
+                              </tr>
+                            ))
+                          )}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+
+                  {/* HEAP TABLE */}
+                  {advancedMemory.heap.length > 0 && (
+                    <div>
+                      <h3 className="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-[#94A3B8]">
+                        Heap
+                      </h3>
+                      <div className="space-y-3">
+                        {advancedMemory.heap.map((block) => (
+                          <div
+                            key={block.address}
+                            className="overflow-hidden rounded-lg border border-[#252B3B]"
+                          >
+                            <div className="flex flex-wrap items-center gap-2.5 border-b border-[#252B3B] bg-[#161B26] px-3 py-1.5 font-mono text-[11px]">
+                              <span className="font-semibold text-[#C084FC]">{block.address}</span>
+                              <span className="font-semibold text-white">{block.type}</span>
+                              <span className="text-[#64748B]">{block.totalBytes} bytes</span>
+                            </div>
+                            <div className="overflow-x-auto">
+                              <table className="w-full border-collapse text-left font-mono text-[11px]">
+                                <thead className="bg-[#1B2130] text-[10px] uppercase tracking-wider text-[#94A3B8]">
+                                  <tr>
+                                    <th className="border-b border-[#252B3B] px-3 py-1">Address</th>
+                                    <th className="border-b border-[#252B3B] px-3 py-1">Offset</th>
+                                    <th className="border-b border-[#252B3B] px-3 py-1">Field</th>
+                                    <th className="border-b border-[#252B3B] px-3 py-1">Type</th>
+                                    <th className="border-b border-[#252B3B] px-3 py-1">Bytes</th>
+                                    <th className="border-b border-[#252B3B] px-3 py-1">Kind</th>
+                                    <th className="border-b border-[#252B3B] px-3 py-1">Value</th>
+                                    <th className="border-b border-[#252B3B] px-3 py-1">Points To</th>
+                                  </tr>
+                                </thead>
+                                <tbody className="bg-[#121620]">
+                                  {block.fields.map((f) => (
+                                    <tr
+                                      key={`${block.address}-${f.offset}-${f.field}`}
+                                      className="border-b border-[#1E2433] last:border-b-0"
+                                    >
+                                      <td className="px-3 py-1.5 text-[#60A5FA]">{f.address}</td>
+                                      <td className="px-3 py-1.5 text-[#F59E0B]">{f.offset}</td>
+                                      <td className="px-3 py-1.5 text-[#E2E8F0]">{f.field}</td>
+                                      <td className="px-3 py-1.5 text-[#FBBF24]">{f.type}</td>
+                                      <td className="px-3 py-1.5 text-white">{f.bytes}</td>
+                                      <td className="px-3 py-1.5">
+                                        <span
+                                          className={`inline-block rounded-full px-2 py-0.5 text-[9px] font-bold uppercase ${
+                                            f.kind === 'HEADER'
+                                              ? 'border border-amber-500/40 bg-amber-950/60 text-amber-300'
+                                              : f.kind === 'PTR'
+                                                ? 'border border-[#7C3AED]/50 bg-[#3B2163] text-[#DDD6FE]'
+                                                : 'border border-emerald-500/40 bg-emerald-950/60 text-emerald-300'
+                                          }`}
+                                        >
+                                          {f.kind}
+                                        </span>
+                                      </td>
+                                      <td className="px-3 py-1.5 text-[#4ADE80]">{f.value || '—'}</td>
+                                      <td className="px-3 py-1.5 text-[#CBD5E1]">{f.pointsTo || '—'}</td>
+                                    </tr>
+                                  ))}
+                                </tbody>
+                              </table>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Subtle inline error notice if trace finished with an error */}
               {hasError && (
-                <div className="mt-2 rounded border border-[#F2B8B5]/60 bg-[#7A4E52] px-2.5 py-1.5">
-                  <div className="text-[10px] font-semibold text-[#FFE0DD]">{errorHeading}</div>
-                  <pre className="mt-0.5 whitespace-pre-wrap font-mono text-[11px] text-[#FFF0EE]">
+                <div className="mt-3 rounded-lg border border-rose-500/40 bg-[#231418] px-3 py-2">
+                  <div className="text-[10px] font-semibold text-rose-300">{errorHeading}</div>
+                  <pre className="mt-0.5 whitespace-pre-wrap font-mono text-[11px] text-rose-100">
                     {trace.stderr}
                   </pre>
                 </div>
               )}
             </div>
-          </div>
+          </section>
         </div>
       )}
     </div>

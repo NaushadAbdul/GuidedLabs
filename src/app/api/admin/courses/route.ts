@@ -2,7 +2,11 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { recordAdminAuditLog } from '@/lib/admin/audit';
 import { requireAdminApi } from '@/lib/admin/auth';
-import { getAllCoursesLive, getCourseBySlugLive } from '@/lib/courses/repository';
+import {
+  getAllCoursesLive,
+  getCourseBySlugLive,
+  invalidateCoursesCache,
+} from '@/lib/courses/repository';
 import { getAdminDb } from '@/lib/firebase/admin';
 
 const courseCreateSchema = z.object({
@@ -139,6 +143,7 @@ export async function POST(request: Request) {
   };
 
   await db.collection('courses').doc(parsed.data.slug).set(payload);
+  invalidateCoursesCache();
 
   await recordAdminAuditLog({
     actor: admin,
@@ -190,6 +195,7 @@ export async function PATCH(request: Request) {
         };
 
   await db.collection('courses').doc(slug).set(docPayload, { merge: true });
+  invalidateCoursesCache();
 
   await recordAdminAuditLog({
     actor: admin,
@@ -228,6 +234,7 @@ export async function DELETE(request: Request) {
     },
     { merge: true }
   );
+  invalidateCoursesCache();
 
   await recordAdminAuditLog({
     actor: admin,

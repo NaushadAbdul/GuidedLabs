@@ -14,6 +14,16 @@ export interface StoredCourseMeta extends CourseDefinition {
 
 const STATIC_CATALOG_SET = new Set<string>(CATALOG_COURSE_SLUGS);
 
+/**
+ * Only C, C++, Java, and Python courses are shown across Admin Course Management
+ * and Student Course Catalog.
+ */
+export const ALLOWED_COURSE_LANGUAGES = new Set<string>(['c', 'cpp', 'java', 'python']);
+
+export function isAllowedCourseLanguage(course: Pick<CourseDefinition, 'primary_language'>): boolean {
+  return ALLOWED_COURSE_LANGUAGES.has(String(course.primary_language ?? '').toLowerCase());
+}
+
 const COURSES_CACHE_TTL_MS = 60_000;
 let coursesCache: { data: StoredCourseMeta[]; expiresAt: number } | null = null;
 
@@ -263,7 +273,7 @@ export async function getAllCoursesLive(): Promise<StoredCourseMeta[]> {
 
   const db = getAdminDb();
   if (!db) {
-    return ALL_COURSES.map((c) => ({ ...c, source: 'static' as const }));
+    return ALL_COURSES.filter(isAllowedCourseLanguage).map((c) => ({ ...c, source: 'static' as const }));
   }
 
   try {
@@ -322,12 +332,12 @@ export async function getAllCoursesLive(): Promise<StoredCourseMeta[]> {
       }
     }
 
-    const list = Array.from(result.values());
+    const list = Array.from(result.values()).filter(isAllowedCourseLanguage);
     coursesCache = { data: list, expiresAt: Date.now() + COURSES_CACHE_TTL_MS };
     return list;
   } catch {
     if (coursesCache) return coursesCache.data;
-    return ALL_COURSES.map((c) => ({ ...c, source: 'static' as const }));
+    return ALL_COURSES.filter(isAllowedCourseLanguage).map((c) => ({ ...c, source: 'static' as const }));
   }
 }
 

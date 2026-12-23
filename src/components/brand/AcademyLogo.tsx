@@ -28,14 +28,14 @@ export function AcademyLogo({
         <div className="flex flex-col leading-tight">
           <span
             className={`font-display text-base font-bold tracking-tight sm:text-lg ${
-              inverted ? 'text-white' : 'text-[#2D6BA3]'
+              inverted ? 'text-white' : 'text-[#0D2558]'
             }`}
           >
             ASIST
           </span>
           <span
             className={`text-[11px] font-semibold uppercase tracking-wider ${
-              inverted ? 'text-[#DBE3E9]/80' : 'text-[#4F606E]'
+              inverted ? 'text-[#DBE3E9]/80' : 'text-[#334E68]'
             }`}
           >
             GUIDED LABS

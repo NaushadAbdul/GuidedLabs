@@ -168,7 +168,7 @@ export default async function LandingPage() {
 
         {/* Floating Pill Navbar */}
         <header className="relative z-30 mx-auto mt-5 w-full max-w-6xl px-4 sm:px-6">
-          <div className="flex h-16 items-center justify-between gap-4 rounded-full border border-white/90 bg-white/88 px-5 shadow-[0_14px_38px_-14px_rgba(13,37,88,0.18)] backdrop-blur-xl sm:px-7">
+          <div className="flex h-16 items-center justify-between gap-4 rounded-full border border-white bg-white/95 px-5 shadow-[0_14px_38px_-14px_rgba(13,37,88,0.18)] backdrop-blur-xl sm:px-7">
             <div className="flex items-center gap-4">
               <Link href="/" className="shrink-0">
                 <AcademyLogo size={34} />
