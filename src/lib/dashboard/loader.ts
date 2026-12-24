@@ -68,6 +68,7 @@ export const loadStudentDashboardData = cache(async (): Promise<StudentDashboard
     projectsSnap,
     attemptsSnap,
     certsSnap,
+    publishedCourses,
   ] = await Promise.all([
     safe(db.collection('profiles').doc(user.uid).get()),
     safe(db.collection('xp_transactions').where('user_id', '==', user.uid).get()),
@@ -93,6 +94,7 @@ export const loadStudentDashboardData = cache(async (): Promise<StudentDashboard
         .get()
     ),
     safe(db.collection('certificates').where('user_id', '==', user.uid).get()),
+    getPublishedCoursesLive(),
   ]);
 
   // If Firestore read failed (e.g. quota exceeded), avoid falsely redirecting
@@ -129,7 +131,6 @@ export const loadStudentDashboardData = cache(async (): Promise<StudentDashboard
   const streak = streakSnap && streakSnap.exists ? streakSnap.data()! : {};
   const progressRows = progressSnap ? progressSnap.docs.map((d) => d.data()) : [];
 
-  const publishedCourses = await getPublishedCoursesLive();
   const totalPublishedLessons = publishedCourses.reduce((acc, c) => acc + c.lessons.length, 0);
 
   const completedMap = new Set(

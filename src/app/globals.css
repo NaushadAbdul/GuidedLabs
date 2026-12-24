@@ -56,9 +56,11 @@
 
 html {
   scroll-behavior: smooth;
+  overflow-x: clip;
 }
 
 body {
+  overflow-x: clip;
   background-color: var(--bg-primary);
   color: var(--text-primary);
   font-family: var(--font-sans), 'Inter', system-ui, sans-serif;
@@ -66,6 +68,35 @@ body {
   font-weight: 400;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+button,
+a,
+[role='button'] {
+  touch-action: manipulation;
+}
+
+/* Prevent CSS Grid tracks from expanding past mobile viewports on long code/table lines */
+.grid > * {
+  min-width: 0;
+}
+
+/* Safe-area padding utilities for notched mobile devices */
+.safe-px {
+  padding-left: max(0.75rem, env(safe-area-inset-left));
+  padding-right: max(0.75rem, env(safe-area-inset-right));
+}
+
+.safe-pb {
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+}
+
+@media (pointer: coarse) {
+  .touch-target {
+    min-height: 44px;
+    min-width: 44px;
+  }
 }
 
 h1,
@@ -83,10 +114,6 @@ samp {
 }
 
 /* Frosted Glassmorphism Template Surfaces */
-.academy-grid-bg {
-  background-color: var(--bg-primary);
-}
-
 .template-card {
   background: linear-gradient(145deg, rgba(255, 255, 255, 0.9) 0%, rgba(242, 246, 254, 0.82) 100%);
   border: 1px solid rgba(214, 225, 244, 0.9);
@@ -173,18 +200,6 @@ samp {
   background: linear-gradient(90deg, #0d2558 0%, #1d4ed8 100%);
   color: #ffffff;
   box-shadow: 0 8px 18px -6px rgba(13, 37, 88, 0.42);
-}
-
-.template-btn-blue {
-  background: linear-gradient(90deg, #0d2558 0%, #1d4ed8 100%);
-  color: #ffffff;
-  box-shadow: 0 10px 22px -8px rgba(13, 37, 88, 0.48);
-  transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
-}
-
-.template-btn-blue:hover:not(:disabled) {
-  filter: brightness(1.06);
-  box-shadow: 0 12px 26px -8px rgba(29, 78, 216, 0.52);
 }
 
 .template-progress-fill {

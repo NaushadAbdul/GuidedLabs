@@ -114,6 +114,9 @@ function setNestedValue(target: DocData, fieldPath: string, value: unknown): voi
 
 function deepClone<T>(val: T): T {
   if (val === null || val === undefined || typeof val !== 'object') return val;
+  if (typeof globalThis.structuredClone === 'function') {
+    return globalThis.structuredClone(val);
+  }
   return JSON.parse(JSON.stringify(val)) as T;
 }
 
@@ -305,6 +308,35 @@ class SupabaseDocRef {
   }
 }
 
+function applyJsonFilter(
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  query: any,
+  filter: FilterSpec
+): { query: typeof query; pushed: boolean } {
+  const { field, op, value } = filter;
+  if (field === '__name__' && op === '==' && typeof value === 'string') {
+    return { query: query.eq('doc_id', value), pushed: true };
+  }
+  // Only push flat JSONB scalar equality/in filters; nested dot-paths or inequalities stay in JS filter
+  if (field.includes('.') || field === '__name__') {
+    return { query, pushed: false };
+  }
+  const col = `data->>${field}`;
+  if (op === '==' && (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean')) {
+    return { query: query.eq(col, String(value)), pushed: true };
+  }
+  if (
+    op === 'in' &&
+    Array.isArray(value) &&
+    value.length > 0 &&
+    value.length <= 30 &&
+    value.every((v) => typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean')
+  ) {
+    return { query: query.in(col, value.map(String)), pushed: true };
+  }
+  return { query, pushed: false };
+}
+
 class SupabaseQuery {
   protected readonly collectionPath: string;
   protected readonly isGroup: boolean;
@@ -353,6 +385,27 @@ class SupabaseQuery {
   count(): { get: () => Promise<{ data: () => { count: number } }> } {
     return {
       get: async () => {
+        if (!this.isGroup && this.orders.length === 0 && this.limitCount === null) {
+          const client = getClient();
+          const table = resolveTableForPath(this.collectionPath);
+          const parentFilter = this.collectionPath.includes('/') ? this.collectionPath : '';
+          let q = client
+            .from(table)
+            .select('id', { count: 'exact', head: true })
+            .eq('parent_path', parentFilter);
+          let allPushed = true;
+          for (const f of this.filters) {
+            const res = applyJsonFilter(q, f);
+            q = res.query;
+            if (!res.pushed) allPushed = false;
+          }
+          if (allPushed) {
+            const { count, error } = await q;
+            if (!error && typeof count === 'number') {
+              return { data: () => ({ count }) };
+            }
+          }
+        }
         const snap = await this.get();
         return {
           data: () => ({ count: snap.size }),
@@ -369,10 +422,14 @@ class SupabaseQuery {
       const tables = resolveTablesForCollectionGroup(this.collectionPath);
       const results = await Promise.all(
         tables.map(async (table) => {
-          const { data, error } = await client
+          let q = client
             .from(table)
             .select('id, collection_name, parent_path, doc_id, data')
             .eq('collection_name', this.collectionPath);
+          for (const f of this.filters) {
+            q = applyJsonFilter(q, f).query;
+          }
+          const { data, error } = await q;
           if (error) {
             throw new Error(`Supabase GROUP GET ${this.collectionPath} (${table}) failed: ${error.message}`);
           }
@@ -385,10 +442,23 @@ class SupabaseQuery {
       const isTopLevel = !this.collectionPath.includes('/');
       const parentFilter = isTopLevel ? '' : this.collectionPath;
 
-      const { data, error } = await client
+      let q = client
         .from(table)
         .select('id, collection_name, parent_path, doc_id, data')
         .eq('parent_path', parentFilter);
+
+      let allPushed = true;
+      for (const f of this.filters) {
+        const res = applyJsonFilter(q, f);
+        q = res.query;
+        if (!res.pushed) allPushed = false;
+      }
+
+      if (allPushed && this.orders.length === 0 && this.limitCount !== null && this.limitCount >= 0) {
+        q = q.limit(this.limitCount);
+      }
+
+      const { data, error } = await q;
 
       if (error) {
         throw new Error(`Supabase GET ${this.collectionPath} failed: ${error.message}`);
@@ -470,8 +540,8 @@ class SupabaseWriteBatch {
   }
 
   async commit(): Promise<void> {
-    for (const op of this.ops) {
-      await op();
+    for (let i = 0; i < this.ops.length; i += 20) {
+      await Promise.all(this.ops.slice(i, i + 20).map((op) => op()));
     }
   }
 }

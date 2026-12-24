@@ -45,10 +45,7 @@ export function isAiConfigured(): boolean {
 }
 
 export function isRemoteRunnerConfigured(): boolean {
-  return Boolean(
-    process.env.ONLINECOMPILER_API_KEY?.trim() ||
-      process.env.CODE_EXECUTION_API_KEY?.trim()
-  );
+  return Boolean(process.env.ONLINECOMPILER_API_KEY?.trim());
 }
 
 export function getPlatformConfigStatus(): PlatformConfigStatus {
@@ -77,7 +74,7 @@ export function getPlatformConfigStatus(): PlatformConfigStatus {
   }
   if (!remoteRunnerConfigured) {
     missingOptional.push(
-      'ONLINECOMPILER_API_KEY (optional — enables Python, C, C++, Java execution via onlinecompiler.io)'
+      'ONLINECOMPILER_API_KEY (enables C, C++, Java execution via onlinecompiler.io)'
     );
   }
 

@@ -6,9 +6,9 @@ export const LANGUAGE_RUNTIME_BADGES: Record<SupportedLanguage, string> = {
   sql: 'SQLite WASM · In-browser relational SQL engine',
   html: 'HTML5 Sandbox · Live DOM preview',
   css: 'CSS3 Sandbox · Live style preview',
-  c: 'GCC C11 · Sandboxed remote compiler',
-  cpp: 'G++ C++17 · Sandboxed remote compiler',
-  java: 'OpenJDK Java · Use "public class Main"',
+  c: 'GCC 15 · OnlineCompiler.io',
+  cpp: 'G++ 15 · OnlineCompiler.io',
+  java: 'OpenJDK 25 · OnlineCompiler.io (use "public class Main")',
 };
 
 interface ErrorHintRule {

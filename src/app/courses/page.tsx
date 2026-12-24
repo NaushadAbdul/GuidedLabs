@@ -10,14 +10,20 @@ export default async function CoursesPage() {
   const user = await getAuthenticatedUser();
   const db = getAdminDb();
 
-  if (user && db) {
-    const snap = await db
-      .collection('lesson_progress')
-      .doc(user.uid)
-      .collection('lessons')
-      .where('status', '==', 'completed')
-      .get();
+  const [snap, courses] = await Promise.all([
+    user && db
+      ? db
+          .collection('lesson_progress')
+          .doc(user.uid)
+          .collection('lessons')
+          .where('status', '==', 'completed')
+          .get()
+          .catch(() => null)
+      : Promise.resolve(null),
+    getCatalogCoursesLive(),
+  ]);
 
+  if (snap) {
     for (const doc of snap.docs) {
       const courseSlug = doc.data().course_slug as string;
       const lessonSlug = doc.data().lesson_slug as string;
@@ -27,8 +33,6 @@ export default async function CoursesPage() {
       completedSlugsByCourse[courseSlug].push(lessonSlug);
     }
   }
-
-  const courses = await getCatalogCoursesLive();
 
   return (
     <AcademyPageFrame>

@@ -2,10 +2,27 @@ import { NextResponse } from 'next/server';
 import { isConfiguredAdminEmail, isPrivilegedRole } from '@/lib/admin/auth';
 import { COLLEGE_EMAIL_ERROR, isCollegeEmail } from '@/lib/constants/academy';
 import { getAdminAuth, getAdminDb, SESSION_COOKIE_NAME } from '@/lib/firebase/admin';
+import { checkRateLimit } from '@/lib/security/rate-limit';
 
 const FIVE_DAYS_MS = 5 * 24 * 60 * 60 * 1000;
 
 export async function POST(request: Request) {
+  const clientIp =
+    request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
+    request.headers.get('x-real-ip')?.trim() ||
+    'unknown';
+  const rate = checkRateLimit({
+    key: `auth-session:${clientIp}`,
+    limit: 25,
+    windowMs: 60_000,
+  });
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { error: `Too many sign-in attempts. Retry in ${rate.retryAfterSec}s.` },
+      { status: 429 }
+    );
+  }
+
   const adminAuth = getAdminAuth();
   if (!adminAuth) {
     return NextResponse.json(
@@ -33,28 +50,11 @@ export async function POST(request: Request) {
       : null;
     const profileRole = profileSnap?.data()?.role as string | undefined;
 
-    let recordAdmin = false;
-    if (
-      !envAdmin &&
-      decoded.admin !== true &&
-      !isPrivilegedRole(String(decoded.role ?? '')) &&
-      !isPrivilegedRole(profileRole)
-    ) {
-      try {
-        const authRecord = await adminAuth.getUser(decoded.uid);
-        const claims = authRecord.customClaims ?? {};
-        recordAdmin = Boolean(claims.admin === true || isPrivilegedRole(String(claims.role ?? '')));
-      } catch {
-        recordAdmin = false;
-      }
-    }
-
     const hasAdminAccess =
       envAdmin ||
       decoded.admin === true ||
       isPrivilegedRole(String(decoded.role ?? '')) ||
-      isPrivilegedRole(profileRole) ||
-      recordAdmin;
+      isPrivilegedRole(profileRole);
 
     // Block every non-@amritasai.org.in login EXCEPT verified admin/faculty accounts
     if (!isCollegeEmail(email) && !hasAdminAccess) {

@@ -80,10 +80,10 @@ export default function AdminSystemHealthPage() {
         : 'Offline fallback active (API key unset)',
     },
     {
-      name: 'Remote C/C++/Java Compiler',
+      name: 'Remote C/C++/Java Compiler (OnlineCompiler.io)',
       ok: Boolean(data.checks.remoteRunner.configured && data.checks.remoteRunner.reachable),
       detail: !data.checks.remoteRunner.configured
-        ? 'Optional — browser sandboxes active'
+        ? 'ONLINECOMPILER_API_KEY unset (required for C, C++, Java)'
         : data.checks.remoteRunner.reachable
           ? `Online (${data.checks.remoteRunner.latencyMs} ms)`
           : 'Configured but unreachable',
@@ -101,7 +101,7 @@ export default function AdminSystemHealthPage() {
             System Health
           </h1>
           <p className="mt-1 text-sm text-text-secondary">
-            Live probes for Firebase Auth, Firestore latency, AI Mentor, and sandboxed code runners.
+            Live probes for Firebase Auth, Supabase latency, AI Mentor, and OnlineCompiler.io.
           </p>
         </div>
 

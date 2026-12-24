@@ -319,7 +319,7 @@ export function PlaygroundClient({
   );
 
   return (
-    <div className="flex min-h-screen w-full flex-col bg-bg-primary text-text-primary lg:h-screen lg:overflow-hidden">
+    <div className="flex min-h-[100dvh] w-full flex-col bg-bg-primary text-text-primary lg:h-[100dvh] lg:overflow-hidden">
       {/* Full-Screen IDE Top Bar */}
       <header className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-border-subtle bg-bg-secondary px-3 py-2.5 sm:px-5">
         <div className="flex items-center gap-3">
@@ -338,8 +338,8 @@ export function PlaygroundClient({
           </div>
         </div>
 
-        {/* Language Selector */}
-        <div className="flex flex-wrap items-center gap-1">
+        {/* Language Selector (horizontal scroll strip on mobile, wrapped on tablet/desktop) */}
+        <div className="order-3 flex w-full items-center gap-1 overflow-x-auto pb-1 sm:order-none sm:w-auto sm:flex-wrap sm:overflow-visible sm:pb-0">
           {LANGUAGE_SPECS.map((spec) => {
             const unavailable = spec.runnerType === 'remote' && !remoteRunnerConfigured;
             return (
@@ -347,7 +347,7 @@ export function PlaygroundClient({
                 key={spec.id}
                 type="button"
                 onClick={() => handleLanguageChange(spec.id)}
-                className={`rounded-lg border px-2.5 py-1 text-xs font-semibold transition ${
+                className={`shrink-0 rounded-lg border px-2.5 py-1 text-xs font-semibold transition ${
                   language === spec.id
                     ? 'border-[#2D6BA3] bg-[#2D6BA3] text-white'
                     : 'border-border-subtle bg-bg-primary text-text-primary hover:bg-bg-elevated'
@@ -419,8 +419,10 @@ export function PlaygroundClient({
           <AlertTriangle className="h-4 w-4 shrink-0 text-amber-400" />
           <span>
             <strong>{activeSpec.label} Runner Unavailable:</strong>{' '}
-            <code>CODE_EXECUTION_API_URL</code> is unset. Flowchart visualization still updates
-            live, or switch to Python 3, JavaScript, HTML/CSS, or SQL for local execution.
+            <code>ONLINECOMPILER_API_KEY</code> is unset. Set it in <code>.env.local</code> (or
+            Vercel Environment Variables) to run C, C++, and Java via{' '}
+            <strong>onlinecompiler.io</strong>. Flowchart visualization still updates live, or
+            switch to Python 3, JavaScript, HTML/CSS, or SQL for local execution.
           </span>
         </div>
       )}
@@ -431,8 +433,8 @@ export function PlaygroundClient({
         <section
           ref={terminalColRef}
           aria-label="Coding terminal"
-          className={`flex min-h-[520px] flex-col border-b border-border-subtle p-3 lg:min-h-0 lg:border-b-0 ${
-            showFlowchart ? 'lg:col-span-7 lg:border-r' : 'lg:col-span-12'
+          className={`flex h-[540px] min-w-0 flex-col border-b border-border-subtle p-2 sm:h-[600px] sm:p-3 lg:h-auto lg:min-h-0 lg:border-b-0 ${
+            showFlowchart ? 'lg:col-span-7 lg:border-r' : 'h-[calc(100dvh-96px)] lg:col-span-12'
           }`}
         >
           <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-[#9FB4C2] bg-[#FAF9F7] shadow-sm">
@@ -596,7 +598,7 @@ export function PlaygroundClient({
         {showFlowchart && (
           <aside
             aria-label="Flowchart code visualization"
-            className="flex min-h-[420px] flex-col bg-[#0F131A] p-3 lg:col-span-5 lg:min-h-0"
+            className="flex min-h-[420px] min-w-0 flex-col bg-[#0F131A] p-3 lg:col-span-5 lg:min-h-0"
           >
             <FlowchartVisualizerPane
               language={language}

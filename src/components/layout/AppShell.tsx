@@ -167,7 +167,7 @@ export function AppShell({
   );
 
   return (
-    <div className="relative flex min-h-screen text-[#0A3566]">
+    <div className="relative flex min-h-[100dvh] text-[#0A3566]">
       <SkyGlassBackdrop />
 
       {/* Desktop Azure-Blue Frosted Sidebar */}
@@ -301,6 +301,13 @@ export function AppShell({
               </Link>
               <Link
                 href="/courses"
+                aria-label="Search courses"
+                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/85 bg-white/80 text-[#3583C6] shadow-sm transition hover:bg-white md:hidden"
+              >
+                <Search className="h-4 w-4" />
+              </Link>
+              <Link
+                href="/courses"
                 className="hidden w-full max-w-sm items-center gap-2 rounded-full border border-white/85 bg-white/80 px-4 py-2 text-sm text-[#6E859C] shadow-sm backdrop-blur-md transition hover:bg-white md:inline-flex"
               >
                 <Search className="h-4 w-4 shrink-0 text-[#3583C6]" />
@@ -333,7 +340,7 @@ export function AppShell({
                     )}
                   </button>
                   {notifOpen && (
-                    <div className="template-card absolute right-0 mt-2 w-80 p-3 shadow-xl">
+                    <div className="template-card absolute right-0 mt-2 w-[min(20rem,calc(100vw-2rem))] p-3 shadow-xl">
                       <div className="flex items-center justify-between border-b border-border-subtle pb-2">
                         <span className="flex items-center gap-1.5 text-xs font-semibold text-text-heading">
                           <Megaphone className="h-3.5 w-3.5 text-[#2977C7]" /> Announcements
@@ -390,7 +397,7 @@ export function AppShell({
                   </Link>
                   <Link
                     href="/login"
-                    className="rounded-full border border-white/90 bg-white/85 px-4 py-2 text-sm font-semibold text-[#0A3566] shadow-sm hover:bg-white"
+                    className="rounded-full border border-white/90 bg-white/85 px-3 py-1.5 text-xs font-semibold text-[#0A3566] shadow-sm hover:bg-white sm:px-4 sm:py-2 sm:text-sm"
                   >
                     Sign In
                   </Link>
@@ -398,7 +405,7 @@ export function AppShell({
                     variant="blue"
                     size="custom"
                     href="/register"
-                    className="px-4 py-2 text-sm font-semibold"
+                    className="px-3 py-1.5 text-xs font-semibold sm:px-4 sm:py-2 sm:text-sm"
                   >
                     Create Account
                   </SpecularButton>
@@ -409,7 +416,7 @@ export function AppShell({
         </header>
 
         {/* Main Content */}
-        <main className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8">
+        <main className="safe-px safe-pb min-w-0 flex-1 py-5 sm:px-6 sm:py-6 lg:px-8">
           <div className="mx-auto max-w-7xl">
             {pinnedAnnouncement && (
               <div className="mb-5 flex items-start gap-3 rounded-2xl border border-[#DCE6C8] bg-[#F5F9EB]/90 px-4 py-3 text-xs text-[#2C3A1D] backdrop-blur-md">

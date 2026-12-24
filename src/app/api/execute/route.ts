@@ -4,7 +4,10 @@ import { isRemoteRunnerConfigured } from '@/lib/firebase/config';
 import { checkRateLimit } from '@/lib/security/rate-limit';
 import { remoteExecutionSchema } from '@/lib/validation/schemas';
 
+export const maxDuration = 20;
+
 const ONLINECOMPILER_DEFAULT_ENDPOINT = 'https://api.onlinecompiler.io/api/run-code-sync/';
+const MAX_OUTPUT_CHARS = 100_000;
 
 const ONLINECOMPILER_LANGUAGE_MAP = {
   python: 'python-3.14',
@@ -25,8 +28,12 @@ export async function POST(request: Request) {
     );
   }
 
-  const user = await getAuthenticatedUser();
-  const rateKey = user ? `exec:${user.uid}` : 'anon-ip';
+  const user = await getAuthenticatedUser(request);
+  const clientIp =
+    request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
+    request.headers.get('x-real-ip')?.trim() ||
+    'unknown';
+  const rateKey = user ? `exec:${user.uid}` : `anon:${clientIp}`;
 
   const rate = checkRateLimit({ key: rateKey, limit: 20, windowMs: 60_000 });
   if (!rate.allowed) {
@@ -52,14 +59,9 @@ export async function POST(request: Request) {
   }
 
   const { language, sourceCode, stdin } = parsed.data;
-  const endpoint = (
-    process.env.ONLINECOMPILER_API_URL?.trim() || ONLINECOMPILER_DEFAULT_ENDPOINT
-  );
-  const apiKey = (
-    process.env.ONLINECOMPILER_API_KEY?.trim() ||
-    process.env.CODE_EXECUTION_API_KEY?.trim() ||
-    ''
-  );
+  const endpoint =
+    process.env.ONLINECOMPILER_API_URL?.trim() || ONLINECOMPILER_DEFAULT_ENDPOINT;
+  const apiKey = process.env.ONLINECOMPILER_API_KEY?.trim() || '';
   const compiler = ONLINECOMPILER_LANGUAGE_MAP[language];
   const started = Date.now();
   const db = getAdminDb();
@@ -86,7 +88,7 @@ export async function POST(request: Request) {
         'Content-Type': 'application/json',
         Authorization: apiKey,
       },
-      signal: AbortSignal.timeout(25_000),
+      signal: AbortSignal.timeout(15_000),
       body: JSON.stringify({
         compiler,
         code: sourceCode,
@@ -114,8 +116,16 @@ export async function POST(request: Request) {
       );
     }
 
-    const stdout = typeof data?.output === 'string' ? data.output : '';
-    const stderr = typeof data?.error === 'string' ? data.error : '';
+    const rawStdout = typeof data?.output === 'string' ? data.output : '';
+    const rawStderr = typeof data?.error === 'string' ? data.error : '';
+    const stdout =
+      rawStdout.length > MAX_OUTPUT_CHARS
+        ? `${rawStdout.slice(0, MAX_OUTPUT_CHARS)}\n... [output truncated at 100KB]`
+        : rawStdout;
+    const stderr =
+      rawStderr.length > MAX_OUTPUT_CHARS
+        ? `${rawStderr.slice(0, MAX_OUTPUT_CHARS)}\n... [stderr truncated at 100KB]`
+        : rawStderr;
     const exitCode =
       typeof data?.exit_code === 'number' ? data.exit_code : stderr ? 1 : 0;
     const statusStr = typeof data?.status === 'string' ? data.status.toLowerCase() : '';
@@ -131,6 +141,19 @@ export async function POST(request: Request) {
       runner: 'onlinecompiler.io',
     });
   } catch (err) {
+    const isTimeout =
+      err instanceof Error && (err.name === 'TimeoutError' || err.name === 'AbortError');
+    if (isTimeout) {
+      await logExecution('timeout', Date.now() - started);
+      return NextResponse.json(
+        {
+          error:
+            'Execution timed out after 15s (possible infinite loop or slow program). Check your loops and try again.',
+          runner: 'onlinecompiler.io',
+        },
+        { status: 408 }
+      );
+    }
     const rawMsg = err instanceof Error ? err.message : 'Failed to reach OnlineCompiler.io.';
     await logExecution('error', Date.now() - started);
     return NextResponse.json(

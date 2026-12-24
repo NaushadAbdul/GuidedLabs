@@ -1,9 +1,9 @@
 import React from 'react';
 import { AppShell, type AppShellUserSummary } from './AppShell';
+import { getPublishedAnnouncementsLive } from '@/lib/admin/announcements';
 import { requireAdminUser } from '@/lib/admin/auth';
 import { getPlatformGeneralSettings } from '@/lib/admin/settings';
 import { loadStudentDashboardData } from '@/lib/dashboard/loader';
-import { getAdminDb } from '@/lib/firebase/admin';
 import { isFirebaseAdminConfigured, isFirebaseConfigured } from '@/lib/firebase/config';
 import type { AdminAnnouncement } from '@/types/database';
 
@@ -13,46 +13,28 @@ export async function AcademyPageFrame({
   children: React.ReactNode;
 }) {
   const firebaseConfigured = isFirebaseConfigured() && isFirebaseAdminConfigured();
-  const [data, adminCtx, generalSettings] = firebaseConfigured
+  const [data, adminCtx, generalSettings, rawAnnouncements] = firebaseConfigured
     ? await Promise.all([
         loadStudentDashboardData(),
         requireAdminUser(),
         getPlatformGeneralSettings(),
+        getPublishedAnnouncementsLive(),
       ])
-    : [null, null, null];
+    : [null, null, null, [] as AdminAnnouncement[]];
 
-  let announcements: AdminAnnouncement[] = [];
-  if (firebaseConfigured) {
-    const db = getAdminDb();
-    if (db) {
-      try {
-        const snap = await db
-          .collection('announcements')
-          .where('published', '==', true)
-          .get();
-        const branch = data?.profile?.branch ?? '';
-        const year = data?.profile?.year_of_study ?? 0;
-        announcements = snap.docs
-          .map((d) => ({ id: d.id, ...(d.data() as Omit<AdminAnnouncement, 'id'>) }))
-          .filter((a) => {
-            if (a.audience === 'branch' && a.target_branch && branch) {
-              return a.target_branch === branch;
-            }
-            if (a.audience === 'year' && a.target_year && year) {
-              return a.target_year === year;
-            }
-            return true;
-          })
-          .sort((a, b) => {
-            if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
-            return b.created_at.localeCompare(a.created_at);
-          })
-          .slice(0, 8);
-      } catch {
-        announcements = [];
+  const branch = data?.profile?.branch ?? '';
+  const year = data?.profile?.year_of_study ?? 0;
+  const announcements = rawAnnouncements
+    .filter((a) => {
+      if (a.audience === 'branch' && a.target_branch && branch) {
+        return a.target_branch === branch;
       }
-    }
-  }
+      if (a.audience === 'year' && a.target_year && year) {
+        return a.target_year === year;
+      }
+      return true;
+    })
+    .slice(0, 8);
 
   let userSummary: AppShellUserSummary | null = null;
   if (data?.profile) {

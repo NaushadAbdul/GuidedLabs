@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
+import { invalidateAnnouncementsCache } from '@/lib/admin/announcements';
 import { recordAdminAuditLog } from '@/lib/admin/audit';
 import { requireAdminApi } from '@/lib/admin/auth';
 import { getAdminDb } from '@/lib/firebase/admin';
@@ -57,6 +58,7 @@ export async function POST(request: Request) {
     updated_at: now,
   });
 
+  invalidateAnnouncementsCache();
   await recordAdminAuditLog({
     actor: admin,
     action: 'announcement.create',
@@ -88,6 +90,7 @@ export async function PATCH(request: Request) {
     .doc(id)
     .set({ ...updates, updated_at: new Date().toISOString() }, { merge: true });
 
+  invalidateAnnouncementsCache();
   await recordAdminAuditLog({
     actor: admin,
     action: 'announcement.update',
@@ -112,6 +115,7 @@ export async function DELETE(request: Request) {
   }
 
   await db.collection('announcements').doc(id).delete();
+  invalidateAnnouncementsCache();
   await recordAdminAuditLog({
     actor: admin,
     action: 'announcement.delete',

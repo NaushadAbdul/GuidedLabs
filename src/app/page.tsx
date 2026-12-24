@@ -33,10 +33,10 @@ export default async function LandingPage() {
             }}
           />
 
-          {/* Top-Left Deep Navy & Aqua Layered Wave */}
+          {/* Top-Left Deep Navy & Aqua Layered Wave (subtle & compact on mobile so dark text stays readable) */}
           <svg
             viewBox="0 0 700 420"
-            className="absolute left-0 top-0 h-[360px] w-[620px] sm:h-[420px] sm:w-[700px]"
+            className="pointer-events-none absolute left-0 top-0 h-[170px] w-[260px] opacity-35 sm:h-[360px] sm:w-[620px] sm:opacity-100"
             fill="none"
             preserveAspectRatio="none"
           >
@@ -167,11 +167,11 @@ export default async function LandingPage() {
         </div>
 
         {/* Floating Pill Navbar */}
-        <header className="relative z-30 mx-auto mt-5 w-full max-w-6xl px-4 sm:px-6">
-          <div className="flex h-16 items-center justify-between gap-4 rounded-full border border-white bg-white/95 px-5 shadow-[0_14px_38px_-14px_rgba(13,37,88,0.18)] backdrop-blur-xl sm:px-7">
-            <div className="flex items-center gap-4">
+        <header className="relative z-30 mx-auto mt-3 w-full max-w-6xl px-3 sm:mt-5 sm:px-6">
+          <div className="flex h-14 items-center justify-between gap-2 rounded-full border border-white bg-white/95 px-3.5 shadow-[0_14px_38px_-14px_rgba(13,37,88,0.18)] backdrop-blur-xl sm:h-16 sm:gap-4 sm:px-7">
+            <div className="flex min-w-0 items-center gap-3 sm:gap-4">
               <Link href="/" className="shrink-0">
-                <AcademyLogo size={34} />
+                <AcademyLogo size={30} />
               </Link>
               <span className="hidden h-7 w-px bg-[#D8E2F2] sm:inline-block" />
             </div>
@@ -209,27 +209,27 @@ export default async function LandingPage() {
               </a>
             </nav>
 
-            <div className="flex items-center gap-2.5">
+            <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
               {isSignedIn ? (
                 <Link
                   href="/paths"
-                  className="rounded-full bg-[#0D2558] px-5 py-2 font-sans text-sm font-semibold text-white shadow-[0_8px_18px_-6px_rgba(13,37,88,0.45)] transition hover:bg-[#163A84]"
+                  className="rounded-full bg-[#0D2558] px-3.5 py-1.5 font-sans text-xs font-semibold text-white shadow-[0_8px_18px_-6px_rgba(13,37,88,0.45)] transition hover:bg-[#163A84] sm:px-5 sm:py-2 sm:text-sm"
                 >
-                  Go to Dashboard →
+                  Dashboard →
                 </Link>
               ) : (
                 <>
                   <Link
                     href="/login"
-                    className="rounded-full border border-[#0D2558]/25 bg-white px-4 py-1.5 font-sans text-sm font-semibold text-[#0D2558] transition hover:bg-[#EEF3FD]"
+                    className="rounded-full border border-[#0D2558]/25 bg-white px-3 py-1.5 font-sans text-xs font-semibold text-[#0D2558] transition hover:bg-[#EEF3FD] sm:px-4 sm:text-sm"
                   >
                     Sign In
                   </Link>
                   <Link
                     href="/register"
-                    className="rounded-full bg-[#0D2558] px-5 py-1.5 font-sans text-sm font-semibold text-white shadow-[0_8px_18px_-6px_rgba(13,37,88,0.45)] transition hover:bg-[#163A84]"
+                    className="rounded-full bg-[#0D2558] px-3.5 py-1.5 font-sans text-xs font-semibold text-white shadow-[0_8px_18px_-6px_rgba(13,37,88,0.45)] transition hover:bg-[#163A84] sm:px-5 sm:text-sm"
                   >
-                    Create Account →
+                    Create Account
                   </Link>
                 </>
               )}
@@ -238,16 +238,16 @@ export default async function LandingPage() {
         </header>
 
         {/* Vertically Centered Hero Content */}
-        <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 items-center px-4 pb-20 pt-10 sm:px-6 sm:pb-24 sm:pt-12">
-          <div className="grid w-full items-center gap-12 lg:grid-cols-12">
-            {/* Left Hero Column */}
-            <div className="lg:col-span-6">
-              <span className="inline-flex items-center gap-2 rounded-full border border-[#D4E0F5] bg-white/90 px-4 py-1.5 font-sans text-[11px] font-bold uppercase tracking-wider text-[#0D2558] shadow-sm">
-                <GraduationCap className="h-4 w-4 text-[#1D4ED8]" />
-                Interactive Programming Education
+        <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 items-center px-4 pb-16 pt-8 sm:px-6 sm:pb-24 sm:pt-12">
+          <div className="grid w-full items-center gap-10 sm:gap-12 lg:grid-cols-12">
+            {/* Left Hero Column (min-w-0 prevents CSS grid expansion on mobile) */}
+            <div className="min-w-0 lg:col-span-6">
+              <span className="inline-flex max-w-full items-center gap-2 rounded-full border border-[#D4E0F5] bg-white/95 px-3.5 py-1.5 font-sans text-[10.5px] font-bold uppercase tracking-wider text-[#0D2558] shadow-sm sm:px-4 sm:text-[11px]">
+                <GraduationCap className="h-4 w-4 shrink-0 text-[#1D4ED8]" />
+                <span className="truncate">Interactive Programming Education</span>
               </span>
 
-              <h1 className="mt-6 font-display text-4xl font-extrabold leading-[1.08] tracking-tight text-[#0D2558] sm:text-[48px] lg:text-[52px]">
+              <h1 className="mt-5 font-display text-[30px] font-extrabold leading-[1.1] tracking-tight text-[#0D2558] sm:mt-6 sm:text-[46px] lg:text-[52px]">
                 <span className="block lg:whitespace-nowrap">Learn Programming.</span>
                 <span className="block lg:whitespace-nowrap">Build Skills. Create Your</span>
                 <span className="relative mt-1 inline-block">
@@ -256,7 +256,7 @@ export default async function LandingPage() {
                   </span>
                   <svg
                     viewBox="0 0 210 18"
-                    className="mt-0.5 h-3 w-44 sm:w-52"
+                    className="mt-0.5 h-3 w-36 sm:w-52"
                     fill="none"
                     aria-hidden="true"
                   >
@@ -276,32 +276,32 @@ export default async function LandingPage() {
                 </span>
               </h1>
 
-              <p className="mt-5 max-w-[520px] font-sans text-base leading-relaxed text-[#425475] sm:text-[17px]">
+              <p className="mt-4 max-w-[520px] font-sans text-[15px] leading-relaxed text-[#425475] sm:mt-5 sm:text-[17px]">
                 A structured, hands-on learning platform designed to help students understand
                 programming fundamentals, practise coding, solve problems, and develop real-world
                 software projects.
               </p>
 
-              <div className="mt-8 flex flex-wrap items-center gap-3.5">
+              <div className="mt-7 flex flex-wrap items-center gap-3 sm:mt-8 sm:gap-3.5">
                 <Link
                   href={isSignedIn ? '/paths' : '/login'}
-                  className="inline-flex items-center gap-2 rounded-full bg-[#0D2558] px-7 py-3 font-sans text-[15px] font-semibold text-white shadow-[0_12px_26px_-8px_rgba(13,37,88,0.55)] transition hover:bg-[#163A84]"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#0D2558] px-6 py-3 font-sans text-sm font-semibold text-white shadow-[0_12px_26px_-8px_rgba(13,37,88,0.55)] transition hover:bg-[#163A84] sm:w-auto sm:px-7 sm:text-[15px]"
                 >
                   <Play className="h-4 w-4 fill-current" />
                   Start Learning →
                 </Link>
                 <Link
                   href="/playground"
-                  className="inline-flex items-center gap-2 rounded-full border border-[#0D2558]/30 bg-white/90 px-6 py-3 font-sans text-[15px] font-semibold text-[#0D2558] shadow-sm transition hover:bg-white"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#0D2558]/30 bg-white/90 px-5 py-3 font-sans text-sm font-semibold text-[#0D2558] shadow-sm transition hover:bg-white sm:w-auto sm:px-6 sm:text-[15px]"
                 >
-                  <Code2 className="h-4 w-4 text-[#1D4ED8]" />
+                  <Code2 className="h-4 w-4 shrink-0 text-[#1D4ED8]" />
                   Open Coding Playground
                 </Link>
               </div>
             </div>
 
-            {/* Right Dark Navy Code Editor Card */}
-            <div className="relative lg:col-span-6 lg:pl-4">
+            {/* Right Dark Navy Code Editor Card (min-w-0 prevents <pre> from widening mobile viewport) */}
+            <div className="relative min-w-0 lg:col-span-6 lg:pl-4">
               {/* Floating Decorative Code Badge (positioned cleanly clear of header text) */}
               <div
                 aria-hidden="true"

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { Suspense, useState } from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { signInWithEmailAndPassword, signOut } from 'firebase/auth';
@@ -19,12 +19,30 @@ import { GoogleAuthButton } from '@/components/auth/GoogleAuthButton';
 import { ALLOWED_EMAIL_DOMAIN, isCollegeEmail } from '@/lib/constants/academy';
 import { getFirebaseAuth } from '@/lib/firebase/client';
 
-function LoginForm() {
-  const router = useRouter();
+function LoginParamWatcher({
+  onParams,
+}: {
+  onParams: (info: { nextPath: string; justVerified: boolean; justReset: boolean }) => void;
+}) {
   const searchParams = useSearchParams();
-  const nextPath = searchParams.get('next') || '/paths';
-  const justVerified = searchParams.get('verified') === '1';
-  const justReset = searchParams.get('reset') === '1';
+  const nextParam = searchParams.get('next') || '/paths';
+  const verified = searchParams.get('verified') === '1';
+  const reset = searchParams.get('reset') === '1';
+
+  useEffect(() => {
+    onParams({ nextPath: nextParam, justVerified: verified, justReset: reset });
+  }, [nextParam, verified, reset, onParams]);
+
+  return null;
+}
+
+export default function LoginPage() {
+  const router = useRouter();
+  const [{ nextPath, justVerified, justReset }, setQueryState] = useState({
+    nextPath: '/paths',
+    justVerified: false,
+    justReset: false,
+  });
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -77,10 +95,9 @@ function LoginForm() {
         return;
       }
 
-      const explicitNext = searchParams.get('next');
       const safeNext =
-        explicitNext && explicitNext.startsWith('/') && !explicitNext.startsWith('//')
-          ? explicitNext
+        nextPath && nextPath.startsWith('/') && !nextPath.startsWith('//')
+          ? nextPath
           : sessionData.isAdmin
             ? '/admin'
             : '/paths';
@@ -111,11 +128,15 @@ function LoginForm() {
 
   return (
     <AuthSplitShell variant="login">
+      <Suspense fallback={null}>
+        <LoginParamWatcher onParams={setQueryState} />
+      </Suspense>
+
       <div className="mx-auto w-full max-w-md">
         <h1 className="font-display text-2xl font-bold tracking-tight text-[#0A3566] sm:text-[28px]">
           Login to Your Account
         </h1>
-        <p className="mt-1 text-xs text-[#3F5E7E] sm:text-sm">
+        <p className="mt-1 text-xs text-[#2D4C6E] sm:text-sm">
           Access your courses, projects and more with your{' '}
           <span className="font-semibold text-[#0A3566]">@{ALLOWED_EMAIL_DOMAIN}</span> email
         </p>
@@ -144,8 +165,8 @@ function LoginForm() {
           </div>
         )}
 
-        <form onSubmit={handleLogin} className="mt-6 space-y-4">
-          <div className="relative flex items-center rounded-full border border-white/90 bg-white/75 px-2.5 py-1.5 shadow-[inset_0_1px_2px_rgba(255,255,255,0.9),0_6px_18px_-8px_rgba(18,75,140,0.2)] backdrop-blur-md focus-within:border-[#3A84CE] focus-within:bg-white/95 focus-within:ring-2 focus-within:ring-[#3A84CE]/20">
+        <form onSubmit={handleLogin} className="mt-5 space-y-4">
+          <div className="relative flex items-center rounded-full border border-white/90 bg-white/85 px-2.5 py-1.5 shadow-[inset_0_1px_2px_rgba(255,255,255,0.9),0_6px_18px_-8px_rgba(18,75,140,0.2)] focus-within:border-[#3A84CE] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#3A84CE]/20">
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#E5F0FC] text-[#1D70C6] ring-1 ring-[#CFE3F8]">
               <Mail className="h-4 w-4" />
             </span>
@@ -155,15 +176,16 @@ function LoginForm() {
             <input
               id="loginEmail"
               type="email"
+              autoComplete="email"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder={`student@${ALLOWED_EMAIL_DOMAIN}`}
-              className="w-full bg-transparent px-3 py-1 text-sm text-[#0F2F57] placeholder:text-[#7E96AF] focus:outline-none"
+              className="w-full bg-transparent px-3 py-1 text-sm text-[#0F2F57] placeholder:text-[#55718E] focus:outline-none"
             />
           </div>
 
-          <div className="relative flex items-center rounded-full border border-white/90 bg-white/75 px-2.5 py-1.5 shadow-[inset_0_1px_2px_rgba(255,255,255,0.9),0_6px_18px_-8px_rgba(18,75,140,0.2)] backdrop-blur-md focus-within:border-[#3A84CE] focus-within:bg-white/95 focus-within:ring-2 focus-within:ring-[#3A84CE]/20">
+          <div className="relative flex items-center rounded-full border border-white/90 bg-white/85 px-2.5 py-1.5 shadow-[inset_0_1px_2px_rgba(255,255,255,0.9),0_6px_18px_-8px_rgba(18,75,140,0.2)] focus-within:border-[#3A84CE] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#3A84CE]/20">
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#E5F0FC] text-[#1D70C6] ring-1 ring-[#CFE3F8]">
               <Lock className="h-4 w-4" />
             </span>
@@ -173,24 +195,25 @@ function LoginForm() {
             <input
               id="loginPassword"
               type={showPassword ? 'text' : 'password'}
+              autoComplete="current-password"
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Enter your password"
-              className="w-full bg-transparent px-3 py-1 pr-9 text-sm text-[#0F2F57] placeholder:text-[#7E96AF] focus:outline-none"
+              className="w-full bg-transparent px-3 py-1 pr-9 text-sm text-[#0F2F57] placeholder:text-[#55718E] focus:outline-none"
             />
             <button
               type="button"
               onClick={() => setShowPassword((v) => !v)}
               aria-label={showPassword ? 'Hide password' : 'Show password'}
-              className="mr-2 text-[#6B87A3] transition hover:text-[#0A3566]"
+              className="mr-2 text-[#456382] transition hover:text-[#0A3566]"
             >
               {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             </button>
           </div>
 
           <div className="flex items-center justify-between px-1 text-xs">
-            <label className="inline-flex cursor-pointer items-center gap-2 font-medium text-[#2A4C72]">
+            <label className="inline-flex cursor-pointer items-center gap-2 font-medium text-[#1E3F66]">
               <input
                 type="checkbox"
                 checked={rememberMe}
@@ -205,7 +228,7 @@ function LoginForm() {
                   ? `/forgot-password?email=${encodeURIComponent(email.trim())}`
                   : '/forgot-password'
               }
-              className="font-semibold text-[#1D70C6] hover:underline"
+              className="font-semibold text-[#155CA8] hover:underline"
             >
               Forgot Password?
             </Link>
@@ -226,7 +249,7 @@ function LoginForm() {
           </button>
         </form>
 
-        <div className="my-5 flex items-center gap-3 text-[11px] font-medium text-[#567494]">
+        <div className="my-5 flex items-center gap-3 text-[11px] font-medium text-[#3D5B7A]">
           <span className="h-px flex-1 bg-[#CFDFF0]" />
           <span>or continue with</span>
           <span className="h-px flex-1 bg-[#CFDFF0]" />
@@ -239,21 +262,13 @@ function LoginForm() {
           onError={setError}
         />
 
-        <p className="mt-6 text-center text-xs text-[#456382]">
+        <p className="mt-6 text-center text-xs text-[#2E4A68]">
           Don&apos;t have an account?{' '}
-          <Link href="/register" className="font-semibold text-[#1D70C6] hover:underline">
+          <Link href="/register" className="font-semibold text-[#155CA8] hover:underline">
             Sign up here
           </Link>
         </p>
       </div>
     </AuthSplitShell>
-  );
-}
-
-export default function LoginPage() {
-  return (
-    <Suspense fallback={<div className="min-h-screen bg-[#DCECF9]" />}>
-      <LoginForm />
-    </Suspense>
   );
 }

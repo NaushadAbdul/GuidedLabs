@@ -70,6 +70,8 @@ export interface VerifiedFirebaseUser {
   email: string;
   emailVerified: boolean;
   displayName?: string;
+  claimAdmin?: boolean;
+  claimRole?: string;
 }
 
 async function resolveAuthenticatedUser(request?: Request): Promise<VerifiedFirebaseUser | null> {
@@ -100,6 +102,8 @@ async function resolveAuthenticatedUser(request?: Request): Promise<VerifiedFire
         email: decoded.email ?? '',
         emailVerified: Boolean(decoded.email_verified),
         displayName: decoded.name,
+        claimAdmin: decoded.admin === true,
+        claimRole: typeof decoded.role === 'string' ? decoded.role : undefined,
       };
     } catch {
       // Fall through to Bearer ID token verification if session cookie is stale or invalid.
@@ -124,6 +128,8 @@ async function resolveAuthenticatedUser(request?: Request): Promise<VerifiedFire
           email: decoded.email ?? '',
           emailVerified: Boolean(decoded.email_verified),
           displayName: decoded.name,
+          claimAdmin: decoded.admin === true,
+          claimRole: typeof decoded.role === 'string' ? decoded.role : undefined,
         };
       } catch {
         return null;

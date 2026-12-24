@@ -71,7 +71,7 @@ async function main() {
     `[INFO] AI Mentor (GEMINI_API_KEY): ${process.env.GEMINI_API_KEY ? 'Configured' : 'Not set (offline fallback active)'}`
   );
   console.log(
-    `[INFO] Remote C/C++/Java Runner: ${process.env.CODE_EXECUTION_API_URL ? 'Configured' : 'Not set (Python/JS/SQL/Web local sandboxes active)'}`
+    `[INFO] Remote C/C++/Java Compiler (OnlineCompiler.io): ${process.env.ONLINECOMPILER_API_KEY ? 'Configured' : 'Not set'}`
   );
   console.log('\nFirebase setup verification passed!');
 }

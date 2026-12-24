@@ -399,7 +399,7 @@ export function LessonWorkspace({
       : code;
 
   return (
-    <div className="flex min-h-screen w-full flex-col bg-bg-primary text-text-primary lg:h-screen lg:overflow-hidden">
+    <div className="flex min-h-[100dvh] w-full flex-col bg-bg-primary text-text-primary lg:h-[100dvh] lg:overflow-hidden">
       {/* Compact Full-Screen IDE Top Bar */}
       <header className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-border-subtle bg-bg-secondary/95 px-4 py-2.5 backdrop-blur">
         <div className="flex min-w-0 items-center gap-2.5">
@@ -1075,11 +1075,11 @@ export function LessonWorkspace({
 
           {showCompilerNotice && (
             <div className="shrink-0 border-b border-[#9A6700]/25 bg-[#FEF7E6] px-4 py-2 text-[11px] text-[#9A6700] dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
-              <strong>Isolated C Compiler Sandbox Required:</strong> Set{' '}
-              <code>CODE_EXECUTION_API_URL</code> (e.g., <code>http://127.0.0.1:5000</code> for
-              Compiler12) in <code>.env.local</code> and start the Docker sandbox to compile real
-              C code safely. We never fake C compiler results—use the <strong>Flowchart</strong>{' '}
-              visualizer, Walkthrough &amp; Quiz while unconfigured.
+              <strong>OnlineCompiler.io API Key Required:</strong> Set{' '}
+              <code>ONLINECOMPILER_API_KEY</code> in <code>.env.local</code> (or Vercel
+              Environment Variables) to compile and run C, C++, and Java code via{' '}
+              <strong>onlinecompiler.io</strong>. Use the <strong>Flowchart</strong> visualizer,
+              Walkthrough &amp; Quiz while unconfigured.
             </div>
           )}
 

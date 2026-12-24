@@ -174,16 +174,16 @@ export function PracticeWorkspaceClient({
   };
 
   return (
-    <div className="flex h-screen flex-col overflow-hidden bg-[#F1F5FD] text-[#0D2558]">
+    <div className="flex min-h-[100dvh] flex-col bg-[#F1F5FD] text-[#0D2558] lg:h-[100dvh] lg:overflow-hidden">
       {/* Top Solver Toolbar */}
-      <header className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-[#D4E0F5] bg-white/95 px-4 shadow-sm">
-        <div className="flex min-w-0 items-center gap-3">
+      <header className="flex min-h-14 shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[#D4E0F5] bg-white/95 px-3 py-2 shadow-sm sm:px-4">
+        <div className="flex min-w-0 items-center gap-2 sm:gap-3">
           <Link
             href="/practice"
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#D4E0F5] bg-white px-3 py-1.5 text-xs font-semibold text-[#0D2558] hover:bg-[#EEF3FD]"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#D4E0F5] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#0D2558] hover:bg-[#EEF3FD] sm:px-3"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            Practice Sheet
+            <span className="hidden sm:inline">Practice Sheet</span>
           </Link>
           <span className="hidden truncate text-xs font-medium text-[#64748B] md:inline">
             {problem.courseTitle} / {problem.topicTitle}
@@ -235,8 +235,8 @@ export function PracticeWorkspaceClient({
       {/* Split-Screen Workspace: Question (Left) | Terminal & Code Editor (Right) */}
       <div className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-12">
         {/* LEFT PANEL: Question & Learning Tabs */}
-        <section className="flex min-h-0 flex-col border-b border-[#D4E0F5] bg-white/95 lg:col-span-5 lg:border-b-0 lg:border-r">
-          <div className="flex shrink-0 items-center gap-1 border-b border-[#E2EAF7] bg-[#F6F9FF] px-3 pt-2">
+        <section className="flex min-h-[340px] min-w-0 flex-col border-b border-[#D4E0F5] bg-white/95 lg:col-span-5 lg:min-h-0 lg:border-b-0 lg:border-r">
+          <div className="flex shrink-0 items-center gap-1 overflow-x-auto border-b border-[#E2EAF7] bg-[#F6F9FF] px-3 pt-2">
             {(['description', 'hints', 'solution', 'results'] as const).map((tab) => (
               <button
                 key={tab}
@@ -454,7 +454,7 @@ export function PracticeWorkspaceClient({
         </section>
 
         {/* RIGHT PANEL: Playground-Matched Editor + Resizable Slate-Blue Terminal */}
-        <section className="flex min-h-0 flex-col bg-[#EBF1F6] p-2.5 lg:col-span-7">
+        <section className="flex min-h-[480px] min-w-0 flex-col bg-[#EBF1F6] p-2.5 lg:col-span-7 lg:min-h-0">
           <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-[#9FB4C2] bg-[#FAF9F7] shadow-sm">
             {/* Action Toolbar */}
             <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[#B8CAD6] bg-[#EFF4F7] px-3.5 py-2">

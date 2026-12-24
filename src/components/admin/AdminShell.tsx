@@ -259,8 +259,8 @@ export function AdminShell({
       ]
     : [];
 
-  return (
-    <div className="relative flex min-h-screen text-[#0A3566]">
+    return (
+      <div className="relative flex min-h-[100dvh] text-[#0A3566]">
       <SkyGlassBackdrop />
 
       {/* Desktop Azure-Blue Glass Sidebar */}
@@ -425,7 +425,7 @@ export function AdminShell({
                 </button>
 
                 {notifOpen && (
-                  <div className="template-card absolute right-0 mt-2 w-80 p-3 shadow-xl">
+                  <div className="template-card absolute right-0 mt-2 w-[min(20rem,calc(100vw-2rem))] p-3 shadow-xl">
                     <div className="flex items-center justify-between border-b border-border-subtle pb-2">
                       <span className="flex items-center gap-1.5 text-xs font-semibold text-text-heading">
                         <ShieldCheck className="h-3.5 w-3.5 text-[#2977C7]" /> Recent Admin Events
@@ -472,7 +472,7 @@ export function AdminShell({
           </div>
         </header>
 
-        <main className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8">
+        <main className="safe-px safe-pb min-w-0 flex-1 py-5 sm:px-6 sm:py-6 lg:px-8">
           <div className="mx-auto max-w-7xl">{children}</div>
         </main>
       </div>

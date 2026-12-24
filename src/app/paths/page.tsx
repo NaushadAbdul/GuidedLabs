@@ -65,7 +65,7 @@ export default async function MyLearningPage() {
       <div className="space-y-6">
         {/* Top Row: Welcome Hero Banner (8 cols) + Your Progress Card (4 cols) */}
         <section className="grid gap-5 lg:grid-cols-12">
-          <div className="luminous-student-banner relative flex flex-col justify-between overflow-hidden p-6 text-white sm:p-7 lg:col-span-8">
+          <div className="luminous-student-banner relative flex min-w-0 flex-col justify-between overflow-hidden p-5 text-white sm:p-7 lg:col-span-8">
             {/* Layered Luminous Midnight-to-Cobalt Curves + Fluted Glass Sheen */}
             <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
               <svg
@@ -187,7 +187,7 @@ export default async function MyLearningPage() {
             )}
           </div>
 
-          <div className="template-sidebar-promo flex flex-col items-center justify-center p-6 text-center lg:col-span-4">
+          <div className="template-sidebar-promo flex min-w-0 flex-col items-center justify-center p-6 text-center lg:col-span-4">
             <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white/90 text-[#3583C6] shadow-sm">
               <Rocket className="h-7 w-7" />
             </div>
@@ -265,7 +265,7 @@ export default async function MyLearningPage() {
         {/* Main Two-Column Content */}
         <div className="grid gap-6 lg:grid-cols-12">
           {/* Left Column */}
-          <div className="space-y-6 lg:col-span-7">
+          <div className="min-w-0 space-y-6 lg:col-span-7">
             {data.recommendedNextLesson && (
               <div className="rounded-xl border border-border-strong bg-bg-secondary p-5">
                 <div className="flex items-center justify-between">
@@ -353,7 +353,7 @@ export default async function MyLearningPage() {
           </div>
 
           {/* Right Column: Daily Coding Mission */}
-          <div className="space-y-6 lg:col-span-5">
+          <div className="min-w-0 space-y-6 lg:col-span-5">
             <DailyChallengeCard challenge={dailyChallenge} />
           </div>
         </div>

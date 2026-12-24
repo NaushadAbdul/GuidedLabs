@@ -30,8 +30,8 @@ export function AuthSplitShell({
           'linear-gradient(180deg, #54A9ED 0%, #86CAF7 34%, #BFE3FC 58%, #E4F2FD 100%)',
       }}
     >
-      {/* Natural Sunlit Cloud Canopy Behind Card */}
-      <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden">
+      {/* Natural Sunlit Cloud Canopy Behind Card (desktop only to keep mobile GPU fast) */}
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0 hidden overflow-hidden md:block">
         <div
           className="absolute -left-16 -top-12 h-80 w-[44rem] rounded-full opacity-75 blur-3xl"
           style={{ background: 'radial-gradient(circle, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0) 70%)' }}
@@ -50,10 +50,10 @@ export function AuthSplitShell({
         />
       </div>
 
-      {/* Blurred Campus Building Along Lower Viewport (Clean File — Zero Sky Text) */}
+      {/* Blurred Campus Building Along Lower Viewport (desktop backdrop only) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-x-0 bottom-0 h-[56vh] overflow-hidden"
+        className="pointer-events-none fixed inset-x-0 bottom-0 hidden h-[56vh] overflow-hidden md:block"
         style={{
           WebkitMaskImage: 'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.8) 26%, black 55%, black 100%)',
           maskImage: 'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.8) 26%, black 55%, black 100%)',
@@ -63,8 +63,6 @@ export function AuthSplitShell({
           src="/images/campus-building.jpg"
           alt=""
           fill
-          priority
-          quality={95}
           sizes="100vw"
           className="scale-[1.03] select-none object-cover object-center blur-[2.5px]"
         />
@@ -111,9 +109,35 @@ export function AuthSplitShell({
         className={`relative z-10 grid w-full ${widthCls} overflow-hidden rounded-[26px] border-[1.5px] border-white/85 shadow-[0_32px_85px_-22px_rgba(11,64,126,0.42),inset_0_1px_1px_rgba(255,255,255,0.95)] backdrop-blur-2xl lg:grid-cols-12`}
         style={{ backgroundColor: 'rgba(255, 255, 255, 0.28)' }}
       >
+        {/* RIGHT PANEL: True Luminous Frosted Glass Form (first on mobile so login sits above the fold) */}
+        <div
+          className="order-first relative flex min-w-0 flex-col justify-center border-b border-white/75 px-5 py-6 text-[#0A3566] backdrop-blur-xl sm:px-10 sm:py-8 lg:order-last lg:col-span-7 lg:border-b-0 lg:border-l"
+          style={{
+            background:
+              'linear-gradient(135deg, rgba(255,255,255,0.88) 0%, rgba(239,246,253,0.8) 55%, rgba(220,236,250,0.74) 100%)',
+            boxShadow: 'inset 1px 1px 0 rgba(255,255,255,0.9)',
+          }}
+        >
+          <div className="mb-4 flex items-center justify-between gap-3">
+            <Link
+              href="/"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#C6DCF1] bg-white/85 px-3 py-1 text-[11px] font-semibold text-[#184B80] shadow-sm transition hover:bg-white"
+            >
+              <ArrowLeft className="h-3 w-3" />
+              Back to Website
+            </Link>
+            {variant === 'login' && (
+              <span className="hidden border-b border-[#4A95D8]/55 pb-1 font-serif text-xs italic tracking-wide text-[#194A7A] sm:inline">
+                Dream • Learn • Achieve
+              </span>
+            )}
+          </div>
+          {children}
+        </div>
+
         {/* LEFT PANEL: Translucent Sky-Blue + Curved Glass Arcs + Campus Building */}
         <div
-          className="relative flex min-h-[380px] flex-col justify-between overflow-hidden px-7 py-7 text-white sm:px-8 lg:col-span-5 lg:min-h-[540px]"
+          className="order-last relative flex min-h-[260px] min-w-0 flex-col justify-between overflow-hidden px-5 py-6 text-white sm:px-8 sm:py-7 lg:order-first lg:col-span-5 lg:min-h-[540px]"
           style={{
             background:
               'linear-gradient(175deg, rgba(35,123,210,0.94) 0%, rgba(67,154,230,0.88) 54%, rgba(124,193,244,0.82) 100%)',
@@ -211,7 +235,7 @@ export function AuthSplitShell({
           {/* Bottom Frosted Feature Bar (Login) / Footer (Register) */}
           <div className="relative z-10 mt-10">
             {variant === 'login' ? (
-              <div className="-mx-7 -mb-7 border-t border-white/25 bg-[#1B60AA]/55 px-4 py-3.5 backdrop-blur-md sm:-mx-8">
+              <div className="-mx-5 -mb-6 border-t border-white/25 bg-[#1B60AA]/55 px-4 py-3.5 backdrop-blur-md sm:-mx-8 sm:-mb-7">
                 <div className="grid grid-cols-3 divide-x divide-white/25 text-center">
                   <div className="flex flex-col items-center gap-1 px-2">
                     <BookOpen className="h-4 w-4 text-white" />
@@ -247,32 +271,6 @@ export function AuthSplitShell({
               </div>
             )}
           </div>
-        </div>
-
-        {/* RIGHT PANEL: True Luminous Frosted Glass Form */}
-        <div
-          className="relative flex flex-col justify-center border-t border-white/75 px-6 py-7 text-[#0A3566] backdrop-blur-2xl sm:px-10 sm:py-8 lg:col-span-7 lg:border-l lg:border-t-0"
-          style={{
-            background:
-              'linear-gradient(135deg, rgba(255,255,255,0.82) 0%, rgba(239,246,253,0.74) 55%, rgba(220,236,250,0.68) 100%)',
-            boxShadow: 'inset 1px 1px 0 rgba(255,255,255,0.9)',
-          }}
-        >
-          <div className="mb-4 flex items-center justify-between gap-3">
-            <Link
-              href="/"
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#C6DCF1] bg-white/80 px-3 py-1 text-[11px] font-semibold text-[#184B80] shadow-sm transition hover:bg-white"
-            >
-              <ArrowLeft className="h-3 w-3" />
-              Back to Website
-            </Link>
-            {variant === 'login' && (
-              <span className="hidden border-b border-[#4A95D8]/55 pb-1 font-serif text-xs italic tracking-wide text-[#194A7A] sm:inline">
-                Dream • Learn • Achieve
-              </span>
-            )}
-          </div>
-          {children}
         </div>
       </div>
     </div>

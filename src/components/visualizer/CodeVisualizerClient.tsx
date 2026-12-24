@@ -218,7 +218,7 @@ export function CodeVisualizerClient({
           {/* Split Workspace */}
           <div className="grid gap-5 lg:grid-cols-12">
             {/* Left: Line-Numbered Highlighted Code Panel */}
-            <div className="flex flex-col overflow-hidden rounded-xl border border-[#DBE3E9] bg-[#131C18] text-[#E2E8F0] lg:col-span-6">
+            <div className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-[#DBE3E9] bg-[#131C18] text-[#E2E8F0] lg:col-span-6">
               <div className="flex items-center justify-between border-b border-white/10 bg-[#215382] px-4 py-2.5">
                 <div className="flex items-center gap-2">
                   <Terminal className="h-4 w-4 text-[#6A7830]" />
@@ -344,7 +344,7 @@ export function CodeVisualizerClient({
             </div>
 
             {/* Right: Step Explanation, Variables, Memory, Call Stack, Output */}
-            <div className="space-y-4 lg:col-span-6">
+            <div className="min-w-0 space-y-4 lg:col-span-6">
               {/* Explanation Card */}
               <div className="rounded-xl border border-border-subtle bg-bg-secondary p-4">
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-[#6AA6DA]">

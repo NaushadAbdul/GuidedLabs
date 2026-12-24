@@ -1,9 +1,9 @@
 'use client';
 
 import React from 'react';
-import Image from 'next/image';
 import { useTheme } from '@/components/theme/ThemeProvider';
 import { MoltenMetal } from '@/components/ui/MoltenMetal';
+import { useDeviceDpi } from '@/lib/ui/dpi';
 
 const LIGHT_BACKDROP_GRADIENT =
   'linear-gradient(135deg, #EBF1FE 0%, #F4F7FE 42%, #EAF3FF 72%, #DCE8FD 100%)';
@@ -32,6 +32,7 @@ const DARK_MOLTEN_PRESET = {
  */
 export function SkyGlassBackdrop() {
   const { theme } = useTheme();
+  const { shaderDpr } = useDeviceDpi();
   const isDark = theme === 'dark';
   const preset = isDark ? DARK_MOLTEN_PRESET : LIGHT_MOLTEN_PRESET;
 
@@ -45,7 +46,7 @@ export function SkyGlassBackdrop() {
         }}
       />
 
-      {/* Interactive WebGL2 MoltenMetal Flow */}
+      {/* Interactive WebGL2 MoltenMetal Flow (adaptive DPI via dpi framework) */}
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-20 overflow-hidden">
         <MoltenMetal
           colors={preset.colors}
@@ -60,37 +61,9 @@ export function SkyGlassBackdrop() {
           haze={0.65}
           brightness={preset.brightness}
           opacity={preset.opacity}
+          dpr={shaderDpr}
           mouseInteraction
           flareOnClick
-        />
-      </div>
-
-      {/* Subtle Masked Lower Campus Horizon */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-x-0 bottom-0 -z-10 h-[44vh] overflow-hidden"
-        style={{
-          WebkitMaskImage:
-            'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.4) 40%, black 75%, black 100%)',
-          maskImage:
-            'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.4) 40%, black 75%, black 100%)',
-        }}
-      >
-        <Image
-          src="/images/campus-building.jpg"
-          alt=""
-          fill
-          priority
-          sizes="100vw"
-          className="scale-[1.03] select-none object-cover object-center opacity-15 blur-[2px]"
-        />
-        <div
-          className="absolute inset-0"
-          style={{
-            background: isDark
-              ? 'linear-gradient(180deg, rgba(15,23,42,0.72) 0%, rgba(12,27,54,0.6) 65%, rgba(9,18,36,0.9) 100%)'
-              : 'linear-gradient(180deg, rgba(241,245,253,0.68) 0%, rgba(232,240,254,0.52) 65%, rgba(220,232,253,0.82) 100%)',
-          }}
         />
       </div>
     </>

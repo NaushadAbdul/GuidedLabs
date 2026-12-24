@@ -1,3 +1,4 @@
+import { cache } from 'react';
 import { NextResponse } from 'next/server';
 import { getAdminAuth, getAdminDb, getAuthenticatedUser } from '@/lib/firebase/admin';
 import type { StudentProfile, UserRole } from '@/types/database';
@@ -29,7 +30,7 @@ export function isPrivilegedRole(role?: string | null): boolean {
   return role === 'admin' || role === 'faculty';
 }
 
-export async function requireAdminUser(request?: Request): Promise<VerifiedAdminContext | null> {
+async function resolveAdminUser(request?: Request): Promise<VerifiedAdminContext | null> {
   const user = await getAuthenticatedUser(request);
   if (!user || !user.emailVerified) {
     return null;
@@ -54,17 +55,7 @@ export async function requireAdminUser(request?: Request): Promise<VerifiedAdmin
   const profileRole = profile?.role;
   const allowedEmails = getAllowedAdminEmails();
   const isEnvAdmin = Boolean(user.email && allowedEmails.has(user.email.toLowerCase()));
-
-  let isClaimAdmin = false;
-  if (!isPrivilegedRole(profileRole) && !isEnvAdmin) {
-    try {
-      const authRecord = await adminAuth.getUser(user.uid);
-      const claims = authRecord.customClaims ?? {};
-      isClaimAdmin = Boolean(claims.admin === true || isPrivilegedRole(String(claims.role ?? '')));
-    } catch {
-      isClaimAdmin = false;
-    }
-  }
+  const isClaimAdmin = Boolean(user.claimAdmin || isPrivilegedRole(user.claimRole));
 
   if (!isPrivilegedRole(profileRole) && !isEnvAdmin && !isClaimAdmin) {
     return null;
@@ -81,6 +72,15 @@ export async function requireAdminUser(request?: Request): Promise<VerifiedAdmin
     role: effectiveRole,
     profile,
   };
+}
+
+const getCachedAdminUser = cache(async () => resolveAdminUser());
+
+export async function requireAdminUser(request?: Request): Promise<VerifiedAdminContext | null> {
+  if (!request) {
+    return getCachedAdminUser();
+  }
+  return resolveAdminUser(request);
 }
 
 export async function checkAdminOrReason(request?: Request): Promise<{

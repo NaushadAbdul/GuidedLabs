@@ -1,6 +1,7 @@
 'use client';
 
 import React, { createContext, useContext, useEffect, useState } from 'react';
+import { useDeviceDpi } from '@/lib/ui/dpi';
 
 type Theme = 'dark' | 'light';
 
@@ -18,6 +19,7 @@ const STORAGE_KEY = 'asist-academic-theme';
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setTheme] = useState<Theme>('light');
+  useDeviceDpi();
 
   useEffect(() => {
     const stored = window.localStorage.getItem(STORAGE_KEY) as Theme | null;

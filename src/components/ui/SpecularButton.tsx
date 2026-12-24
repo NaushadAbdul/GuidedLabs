@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef } from 'react';
 import Link from 'next/link';
+import { getDeviceDpiProfile } from '@/lib/ui/dpi';
 import './SpecularButton.css';
 
 const PAD = 24;
@@ -88,6 +89,18 @@ const UNIFORMS = [
 
 type UniformName = (typeof UNIFORMS)[number];
 
+interface SharedSpecularRenderer {
+  canvas: HTMLCanvasElement;
+  gl: WebGL2RenderingContext;
+  program: WebGLProgram;
+  vao: WebGLVertexArrayObject;
+  uniforms: Record<UniformName, WebGLUniformLocation | null>;
+}
+
+let sharedRenderer: SharedSpecularRenderer | null | undefined;
+let sharedProbe: CanvasRenderingContext2D | null = null;
+const colorCache = new Map<string, [number, number, number]>();
+
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
 const wrap = (value: number) => value - Math.floor(value);
@@ -110,7 +123,7 @@ const loopPosition = (x: number, y: number, halfX: number, halfY: number, r: num
   return wrap(s / Math.max(4 * quarter, 0.0001));
 };
 
-const rimPoint = (position: number, halfX: number, halfY: number, r: number): [number, number] => {
+const rimPoint = (position: number, halfX: number, halfY: number, r: number) => {
   const innerX = halfX - r;
   const innerY = halfY - r;
   const arc = (Math.PI / 2) * r;
@@ -139,7 +152,7 @@ const rimPoint = (position: number, halfX: number, halfY: number, r: number): [n
     x = innerX + Math.cos(angle) * r;
     y = innerY + Math.sin(angle) * r;
   }
-  return [x * signX, y * signY];
+  return [x * signX, y * signY] as const;
 };
 
 const compile = (gl: WebGL2RenderingContext, type: number, source: string) => {
@@ -168,10 +181,86 @@ const link = (gl: WebGL2RenderingContext) => {
   return null;
 };
 
+/**
+ * Single shared offscreen WebGL2 renderer so pages with many buttons never exceed
+ * browser WebGL context limits or recompile shaders per button.
+ */
+function getSharedRenderer(): SharedSpecularRenderer | null {
+  if (typeof document === 'undefined') return null;
+  if (sharedRenderer && !sharedRenderer.gl.isContextLost()) {
+    return sharedRenderer;
+  }
+  if (sharedRenderer === null) return null;
+
+  const canvas = document.createElement('canvas');
+  const gl = canvas.getContext('webgl2', {
+    alpha: true,
+    premultipliedAlpha: true,
+    antialias: false,
+    depth: false,
+    stencil: false,
+  });
+  if (!gl) {
+    sharedRenderer = null;
+    return null;
+  }
+
+  const program = link(gl);
+  if (!program) {
+    sharedRenderer = null;
+    return null;
+  }
+
+  const uniforms = {} as Record<UniformName, WebGLUniformLocation | null>;
+  for (const name of UNIFORMS) uniforms[name] = gl.getUniformLocation(program, name);
+
+  const buffer = gl.createBuffer();
+  const vao = gl.createVertexArray();
+  if (!buffer || !vao) {
+    gl.deleteProgram(program);
+    sharedRenderer = null;
+    return null;
+  }
+
+  gl.bindVertexArray(vao);
+  gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  gl.bindVertexArray(null);
+
+  sharedRenderer = { canvas, gl, program, vao, uniforms };
+  return sharedRenderer;
+}
+
+const toRgb = (value: string): [number, number, number] => {
+  const cached = colorCache.get(value);
+  if (cached) return cached;
+  let rgb: [number, number, number] = [1, 1, 1];
+  if (typeof document !== 'undefined') {
+    if (!sharedProbe) {
+      sharedProbe = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+    }
+    if (sharedProbe) {
+      sharedProbe.clearRect(0, 0, 1, 1);
+      sharedProbe.fillStyle = '#000000';
+      sharedProbe.fillStyle = value;
+      sharedProbe.fillRect(0, 0, 1, 1);
+      const [r, g, b] = sharedProbe.getImageData(0, 0, 1, 1).data;
+      rgb = [r / 255, g / 255, b / 255];
+    }
+  }
+  colorCache.set(value, rgb);
+  return rgb;
+};
+
+export type SpecularButtonSize = 'sm' | 'md' | 'lg' | 'custom';
+export type SpecularButtonVariant = 'glass' | 'blue';
+
 export interface SpecularButtonProps {
   children?: React.ReactNode;
-  variant?: 'glass' | 'blue';
-  size?: 'sm' | 'md' | 'lg' | 'custom';
+  variant?: SpecularButtonVariant;
+  size?: SpecularButtonSize;
   radius?: number;
   tint?: string;
   tintOpacity?: number;
@@ -268,52 +357,18 @@ export function SpecularButton({
   useEffect(() => {
     const button = elementRef.current;
     const canvas = canvasRef.current;
-    const gl = canvas?.getContext('webgl2', {
-      alpha: true,
-      premultipliedAlpha: true,
-      antialias: false,
-      depth: false,
-      stencil: false,
-    });
-    if (!button || !canvas || !gl) return undefined;
-    const program = link(gl);
-    if (!program) return undefined;
-    const uniforms = {} as Record<UniformName, WebGLUniformLocation | null>;
-    for (const name of UNIFORMS) uniforms[name] = gl.getUniformLocation(program, name);
-    const buffer = gl.createBuffer();
-    const vao = gl.createVertexArray();
-    gl.bindVertexArray(vao);
-    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-    gl.enableVertexAttribArray(0);
-    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-    gl.bindVertexArray(null);
+    const ctx2d = canvas?.getContext('2d');
+    const shared = getSharedRenderer();
+    if (!button || !canvas || !ctx2d || !shared) return undefined;
 
-    const probe = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-    const colors = new Map<string, [number, number, number]>();
     const view = { width: 1, height: 1, ratio: 1 };
-    const pointer = { x: 0, y: 0, known: false };
+    const pointer = { x: 0, y: 0, known: false, wasNear: false };
     const state = { spot: 0, level: 0, press: 0, ready: false };
+    let cachedRect: DOMRect | null = null;
     let raf = 0;
     let last = 0;
     let visible = true;
-
-    const toRgb = (value: string): [number, number, number] => {
-      const cached = colors.get(value);
-      if (cached) return cached;
-      let rgb: [number, number, number] = [1, 1, 1];
-      if (probe) {
-        probe.clearRect(0, 0, 1, 1);
-        probe.fillStyle = '#000000';
-        probe.fillStyle = value;
-        probe.fillRect(0, 0, 1, 1);
-        const [r, g, b] = probe.getImageData(0, 0, 1, 1).data;
-        rgb = [r / 255, g / 255, b / 255];
-      }
-      colors.set(value, rgb);
-      return rgb;
-    };
 
     const cornerRadius = (s: typeof settings) => Math.min(s.radius, view.width / 2, view.height / 2);
 
@@ -329,9 +384,19 @@ export function SpecularButton({
       );
     };
 
+    const isWithinProximity = (px: number, py: number, pad: number) => {
+      if (!cachedRect) cachedRect = button.getBoundingClientRect();
+      return (
+        px >= cachedRect.left - pad &&
+        px <= cachedRect.right + pad &&
+        py >= cachedRect.top - pad &&
+        py <= cachedRect.bottom + pad
+      );
+    };
+
     const aim = (s: typeof settings) => {
       if (!s.followMouse || s.disabled || !pointer.known) return null;
-      const rect = button.getBoundingClientRect();
+      const rect = (cachedRect = button.getBoundingClientRect());
       const scale = rect.width / view.width || 1;
       const halfX = view.width / 2;
       const halfY = view.height / 2;
@@ -357,9 +422,19 @@ export function SpecularButton({
 
     const draw = (s: typeof settings) => {
       const { width, height } = view;
-      const scaleX = canvas.width / (width + PAD * 2);
-      const scaleY = canvas.height / (height + PAD * 2);
-      gl.viewport(0, 0, canvas.width, canvas.height);
+      const targetW = canvas.width;
+      const targetH = canvas.height;
+      if (targetW < 1 || targetH < 1) return;
+
+      const { canvas: glCanvas, gl, program, vao, uniforms } = shared;
+      if (glCanvas.width < targetW || glCanvas.height < targetH) {
+        glCanvas.width = Math.max(glCanvas.width, targetW);
+        glCanvas.height = Math.max(glCanvas.height, targetH);
+      }
+
+      const scaleX = targetW / (width + PAD * 2);
+      const scaleY = targetH / (height + PAD * 2);
+      gl.viewport(0, 0, targetW, targetH);
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.useProgram(program);
@@ -388,6 +463,12 @@ export function SpecularButton({
       gl.bindVertexArray(vao);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       gl.bindVertexArray(null);
+
+      // Copy rendered region from the shared offscreen WebGL canvas
+      // (glCanvas coordinates start at bottom-left, 2D canvas drawImage copies top-left)
+      const srcY = glCanvas.height - targetH;
+      ctx2d.clearRect(0, 0, targetW, targetH);
+      ctx2d.drawImage(glCanvas, 0, srcY, targetW, targetH, 0, 0, targetW, targetH);
     };
 
     const frame = (now: number) => {
@@ -429,13 +510,18 @@ export function SpecularButton({
       if (!raf && visible) raf = requestAnimationFrame(frame);
     };
 
+    const invalidateRect = () => {
+      cachedRect = null;
+    };
+
     const measure = (entry?: ResizeObserverEntry) => {
       const box = entry?.borderBoxSize?.[0];
       view.width = Math.max(1, box ? box.inlineSize : button.offsetWidth);
       view.height = Math.max(1, box ? box.blockSize : button.offsetHeight);
-      view.ratio = Math.min(window.devicePixelRatio || 1, 3);
+      view.ratio = getDeviceDpiProfile().canvasDpr;
       canvas.width = Math.max(1, Math.round((view.width + PAD * 2) * view.ratio));
       canvas.height = Math.max(1, Math.round((view.height + PAD * 2) * view.ratio));
+      cachedRect = button.getBoundingClientRect();
       if (state.ready) draw(settingsRef.current);
       wake();
     };
@@ -444,13 +530,19 @@ export function SpecularButton({
       pointer.x = event.clientX;
       pointer.y = event.clientY;
       pointer.known = true;
-      wake();
+      const s = settingsRef.current;
+      const near = visible && s.followMouse && !s.disabled && isWithinProximity(pointer.x, pointer.y, s.proximity + 32);
+      if (near || pointer.wasNear) {
+        pointer.wasNear = near;
+        wake();
+      }
     };
 
     const onPointerDown = (event: PointerEvent) => {
       pointer.x = event.clientX;
       pointer.y = event.clientY;
       pointer.known = true;
+      pointer.wasNear = true;
       if (!settingsRef.current.disabled) state.press = 1;
       wake();
     };
@@ -458,12 +550,18 @@ export function SpecularButton({
     const onPointerEnd = (event: PointerEvent) => {
       if (event.pointerType === 'mouse') return;
       pointer.known = false;
-      wake();
+      if (pointer.wasNear) {
+        pointer.wasNear = false;
+        wake();
+      }
     };
 
     const onPointerLeave = () => {
       pointer.known = false;
-      wake();
+      if (pointer.wasNear) {
+        pointer.wasNear = false;
+        wake();
+      }
     };
 
     const resizeObserver = new ResizeObserver((entries) =>
@@ -473,6 +571,7 @@ export function SpecularButton({
     const intersection = new IntersectionObserver((entries) => {
       visible = entries.some((entry) => entry.isIntersecting);
       if (visible) {
+        cachedRect = button.getBoundingClientRect();
         last = 0;
         wake();
       }
@@ -481,6 +580,7 @@ export function SpecularButton({
     window.addEventListener('pointermove', onPointerMove, { passive: true });
     window.addEventListener('pointerup', onPointerEnd, { passive: true });
     window.addEventListener('pointercancel', onPointerEnd, { passive: true });
+    window.addEventListener('scroll', invalidateRect, { passive: true, capture: true });
     document.documentElement.addEventListener('pointerleave', onPointerLeave);
     button.addEventListener('pointerdown', onPointerDown);
     measure();
@@ -494,12 +594,9 @@ export function SpecularButton({
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerup', onPointerEnd);
       window.removeEventListener('pointercancel', onPointerEnd);
+      window.removeEventListener('scroll', invalidateRect, true);
       document.documentElement.removeEventListener('pointerleave', onPointerLeave);
       button.removeEventListener('pointerdown', onPointerDown);
-      gl.deleteBuffer(buffer);
-      gl.deleteVertexArray(vao);
-      gl.deleteProgram(program);
-      if (!canvas.isConnected) gl.getExtension('WEBGL_lose_context')?.loseContext();
     };
   }, []);
 

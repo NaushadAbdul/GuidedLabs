@@ -22,19 +22,30 @@ export const DEFAULT_AI_SETTINGS: PlatformAiSettings = {
   updated_at: new Date(0).toISOString(),
 };
 
+const SETTINGS_CACHE_TTL_MS = 30_000;
+let generalCache: { data: PlatformGeneralSettings; expiresAt: number } | null = null;
+let aiCache: { data: PlatformAiSettings; expiresAt: number } | null = null;
+
 export async function getPlatformGeneralSettings(): Promise<PlatformGeneralSettings> {
+  if (generalCache && Date.now() < generalCache.expiresAt) {
+    return generalCache.data;
+  }
+
   const db = getAdminDb();
   if (!db) return DEFAULT_GENERAL_SETTINGS;
 
   try {
     const snap = await db.collection('platform_settings').doc('general').get();
-    if (!snap.exists) return DEFAULT_GENERAL_SETTINGS;
-    return {
-      ...DEFAULT_GENERAL_SETTINGS,
-      ...(snap.data() as Partial<PlatformGeneralSettings>),
-    };
+    const resolved: PlatformGeneralSettings = !snap.exists
+      ? DEFAULT_GENERAL_SETTINGS
+      : {
+          ...DEFAULT_GENERAL_SETTINGS,
+          ...(snap.data() as Partial<PlatformGeneralSettings>),
+        };
+    generalCache = { data: resolved, expiresAt: Date.now() + SETTINGS_CACHE_TTL_MS };
+    return resolved;
   } catch {
-    return DEFAULT_GENERAL_SETTINGS;
+    return generalCache?.data ?? DEFAULT_GENERAL_SETTINGS;
   }
 }
 
@@ -52,22 +63,30 @@ export async function updatePlatformGeneralSettings(
   if (db) {
     await db.collection('platform_settings').doc('general').set(next, { merge: true });
   }
+  generalCache = { data: next, expiresAt: Date.now() + SETTINGS_CACHE_TTL_MS };
   return next;
 }
 
 export async function getPlatformAiSettings(): Promise<PlatformAiSettings> {
+  if (aiCache && Date.now() < aiCache.expiresAt) {
+    return aiCache.data;
+  }
+
   const db = getAdminDb();
   if (!db) return DEFAULT_AI_SETTINGS;
 
   try {
     const snap = await db.collection('platform_settings').doc('ai').get();
-    if (!snap.exists) return DEFAULT_AI_SETTINGS;
-    return {
-      ...DEFAULT_AI_SETTINGS,
-      ...(snap.data() as Partial<PlatformAiSettings>),
-    };
+    const resolved: PlatformAiSettings = !snap.exists
+      ? DEFAULT_AI_SETTINGS
+      : {
+          ...DEFAULT_AI_SETTINGS,
+          ...(snap.data() as Partial<PlatformAiSettings>),
+        };
+    aiCache = { data: resolved, expiresAt: Date.now() + SETTINGS_CACHE_TTL_MS };
+    return resolved;
   } catch {
-    return DEFAULT_AI_SETTINGS;
+    return aiCache?.data ?? DEFAULT_AI_SETTINGS;
   }
 }
 
@@ -85,5 +104,6 @@ export async function updatePlatformAiSettings(
   if (db) {
     await db.collection('platform_settings').doc('ai').set(next, { merge: true });
   }
+  aiCache = { data: next, expiresAt: Date.now() + SETTINGS_CACHE_TTL_MS };
   return next;
 }

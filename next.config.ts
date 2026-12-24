@@ -4,6 +4,9 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   outputFileTracingRoot: process.cwd(),
+  experimental: {
+    optimizePackageImports: ['lucide-react', '@supabase/supabase-js', 'firebase', 'gsap'],
+  },
   images: {
     unoptimized: false,
   },
