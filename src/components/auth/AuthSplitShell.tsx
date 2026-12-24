@@ -223,7 +223,7 @@ export function AuthSplitShell({
             {variant === 'login' && (
               <div className="mt-6">
                 <h2 className="font-display text-3xl font-bold tracking-tight text-white sm:text-[36px]">
-                  Welcome <span className="text-[#BCE7FF]">Back!</span>
+                  Welcome<span className="text-[#BCE7FF]">!</span>
                 </h2>
                 <p className="mt-2.5 max-w-[260px] text-sm leading-relaxed text-white/95">
                   Log in to continue your learning journey at Amrita Sai.

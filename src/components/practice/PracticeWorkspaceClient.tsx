@@ -21,7 +21,7 @@ import type {
   PracticeDifficulty,
   PracticeProblem,
   PracticeStatus,
-} from '@/data/practice-bank';
+} from '@/data/practice-types';
 import { executeStudentCode, type ExtendedExecutionResult } from '@/lib/execution/runner';
 import { useInteractiveRun } from '@/lib/execution/useInteractiveRun';
 import { getClientAuthHeaders } from '@/lib/firebase/client-headers';
@@ -54,6 +54,9 @@ export function PracticeWorkspaceClient({
   initialStatus,
   initialStarred,
   isAuthenticated,
+  backHref = '/practice/dsa',
+  backLabel = 'DSA Practice',
+  problemHrefPrefix = '/practice',
 }: {
   problem: PracticeProblem;
   prevProblem: { id: string; title: string } | null;
@@ -62,6 +65,9 @@ export function PracticeWorkspaceClient({
   initialStatus: PracticeStatus;
   initialStarred: boolean;
   isAuthenticated: boolean;
+  backHref?: string;
+  backLabel?: string;
+  problemHrefPrefix?: string;
 }) {
   const [code, setCode] = useState(initialCode || problem.starterCode);
   const [status, setStatus] = useState<PracticeStatus>(initialStatus);
@@ -179,11 +185,11 @@ export function PracticeWorkspaceClient({
       <header className="flex min-h-14 shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[#D4E0F5] bg-white/95 px-3 py-2 shadow-sm sm:px-4">
         <div className="flex min-w-0 items-center gap-2 sm:gap-3">
           <Link
-            href="/practice"
+            href={backHref}
             className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#D4E0F5] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#0D2558] hover:bg-[#EEF3FD] sm:px-3"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">Practice Sheet</span>
+            <span className="hidden sm:inline">{backLabel}</span>
           </Link>
           <span className="hidden truncate text-xs font-medium text-[#64748B] md:inline">
             {problem.courseTitle} / {problem.topicTitle}
@@ -213,7 +219,7 @@ export function PracticeWorkspaceClient({
           </button>
           {prevProblem && (
             <Link
-              href={`/practice/${prevProblem.id}`}
+              href={`${problemHrefPrefix}/${prevProblem.id}`}
               className="rounded-lg border border-[#D4E0F5] bg-white p-1.5 text-[#0D2558] hover:bg-[#EEF3FD]"
               title={`Previous: ${prevProblem.title}`}
             >
@@ -222,7 +228,7 @@ export function PracticeWorkspaceClient({
           )}
           {nextProblem && (
             <Link
-              href={`/practice/${nextProblem.id}`}
+              href={`${problemHrefPrefix}/${nextProblem.id}`}
               className="rounded-lg border border-[#D4E0F5] bg-white p-1.5 text-[#0D2558] hover:bg-[#EEF3FD]"
               title={`Next: ${nextProblem.title}`}
             >

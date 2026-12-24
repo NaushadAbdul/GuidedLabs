@@ -126,7 +126,7 @@ export default async function MyLearningPage() {
             <div className="relative z-10">
               <div className="flex flex-wrap items-center gap-3">
                 <h1 className="font-display text-2xl font-bold text-white drop-shadow-[0_2px_10px_rgba(2,6,23,0.45)] sm:text-[32px] sm:leading-tight">
-                  Welcome back, {profile.full_name}!
+                  Welcome, {profile.full_name}!
                 </h1>
                 <span className="inline-flex items-center rounded-full border border-white/25 bg-white/10 px-3 py-1 font-mono text-xs font-bold tracking-wider text-sky-100 shadow-sm backdrop-blur-md">
                   Roll No: {profile.roll_number}

@@ -92,7 +92,7 @@ export const C_PROGRAMMING_COURSE: CourseDefinition = {
       content_markdown:
         '### Core Concepts\n- **C History**: Developed by **Dennis Ritchie** at AT&T Bell Labs in 1972 for the UNIX OS and standardized as ANSI C.\n- **Compiler vs Interpreter**: A C compiler checks the whole program at once for syntax/semantic errors, translates it to assembly, assembles object code (`.o`), links library code, and creates an executable (`a.out` / `.exe`).\n- **Anatomy of a C Program**: Preprocessor (`#include <stdio.h>`), `int main(void)` entry point, `{ ... }` block statements ending in `;`, and `return 0;` signaling clean exit.',
       example_code:
-        '/* First C Program: Campus Welcome Banner */\n#include <stdio.h>\n\nint main(void) {\n    printf("Welcome to ASIST C Lab!\\n");\n    return 0;\n}',
+        '/* First C Program: Campus Welcome Banner */\n#include <stdio.h>\n\nint main(void) {\n    printf("Welcome to Amrita Sai C Lab!\\n");\n    return 0;\n}',
       example_explanation:
         '`#include <stdio.h>` gives access to `printf()`, execution starts at `main()`, `\\n` moves to a new line, and `return 0;` reports success to the operating system.',
       difficulty: 'beginner',
@@ -102,17 +102,17 @@ export const C_PROGRAMMING_COURSE: CourseDefinition = {
         id: 'c-ex-1',
         title: 'Print Your College Coding Greeting',
         prompt_markdown:
-          'Complete the C program so it includes `<stdio.h>`, starts at `int main(void)`, prints `Hello ASIST C Lab` on stdout, and returns `0`.',
+          'Complete the C program so it includes `<stdio.h>`, starts at `int main(void)`, prints `Hello Amrita Sai C Lab` on stdout, and returns `0`.',
         language: 'c',
         starter_code:
-          '#include <stdio.h>\n\nint main(void) {\n    // Print Hello ASIST C Lab\n    return 0;\n}\n',
+          '#include <stdio.h>\n\nint main(void) {\n    // Print Hello Amrita Sai C Lab\n    return 0;\n}\n',
         solution_code:
-          '#include <stdio.h>\n\nint main(void) {\n    printf("Hello ASIST C Lab\\n");\n    return 0;\n}\n',
+          '#include <stdio.h>\n\nint main(void) {\n    printf("Hello Amrita Sai C Lab\\n");\n    return 0;\n}\n',
         solution_explanation:
-          '`printf("Hello ASIST C Lab\\n");` writes the message followed by a newline, and `return 0;` terminates `main()` cleanly.',
+          '`printf("Hello Amrita Sai C Lab\\n");` writes the message followed by a newline, and `return 0;` terminates `main()` cleanly.',
         hints: [
           'Remember every C statement inside `{ }` ends with a semicolon `;`.',
-          'Use `printf("Hello ASIST C Lab\\n");` inside `main()`.',
+          'Use `printf("Hello Amrita Sai C Lab\\n");` inside `main()`.',
         ],
         xp_reward: 40,
         test_cases: [
@@ -125,10 +125,10 @@ export const C_PROGRAMMING_COURSE: CourseDefinition = {
           },
           {
             id: 'c1-t2',
-            label: 'Prints Hello ASIST C Lab',
+            label: 'Prints Hello Amrita Sai C Lab',
             test_type: 'stdout_contains',
             input_data: '',
-            expected_output: 'Hello ASIST C Lab',
+            expected_output: 'Hello Amrita Sai C Lab',
           },
         ],
       },
@@ -159,13 +159,13 @@ export const C_PROGRAMMING_COURSE: CourseDefinition = {
           { line: '/* First C Program ... */', explanation: 'Comment line ignored by the compiler; documents program purpose.' },
           { line: '#include <stdio.h>', explanation: 'Preprocessor directive bringing printf() and scanf() declarations into the file.' },
           { line: 'int main(void) {', explanation: 'Every C program begins executing here; int indicates it returns an integer status.' },
-          { line: 'printf("Welcome to ASIST C Lab!\\n");', explanation: 'Prints text to the console; \\n moves cursor to the next line.' },
+          { line: 'printf("Welcome to Amrita Sai C Lab!\\n");', explanation: 'Prints text to the console; \\n moves cursor to the next line.' },
           { line: 'return 0;', explanation: 'Signals zero errors back to the operating system.' },
         ],
         variable_boxes: [
           { name: 'main() return code', type: 'int', before: 'Running', after: '0 (Success)', explanation: 'Non-zero exit codes indicate runtime failure.' },
         ],
-        expected_output: 'Welcome to ASIST C Lab!',
+        expected_output: 'Welcome to Amrita Sai C Lab!',
         suggested_modifications: [
           'Add a second printf() statement showing your Branch and Year.',
           'Add a multi-line /* ... */ comment documenting your Roll Number.',
@@ -192,8 +192,8 @@ export const C_PROGRAMMING_COURSE: CourseDefinition = {
         ],
         challenge_problem: {
           title: 'Two-Line Student ID Badge',
-          prompt: 'Print your name on line 1 and "Hello ASIST C Lab" on line 2 using two printf() calls.',
-          starter_code: '#include <stdio.h>\n\nint main(void) {\n    // Line 1: Student name\n    // Line 2: Hello ASIST C Lab\n    return 0;\n}\n',
+          prompt: 'Print your name on line 1 and "Hello Amrita Sai C Lab" on line 2 using two printf() calls.',
+          starter_code: '#include <stdio.h>\n\nint main(void) {\n    // Line 1: Student name\n    // Line 2: Hello Amrita Sai C Lab\n    return 0;\n}\n',
           expected_hint: 'Use \\n at the end of the first string so Line 2 starts on a fresh line.',
         },
         summary_points: [
@@ -634,9 +634,9 @@ export const C_PROGRAMMING_COURSE: CourseDefinition = {
       content_markdown:
         '### Core Concepts\n- **1-D Arrays**: Fixed-size contiguous block of identical types indexed `0..n-1`. Cannot assign `b = a;` directly—copy element by element.\n- **2-D Arrays**: Matrices `int mat[rows][cols];` traversed by nested loops.\n- **Strings**: `char name[] = "John";` automatically appends `\'\\0\'` null character at the end. `<string.h>` supplies `strlen()`, `strcmp()`, `strcpy()`, and `strcat()`.',
       example_code:
-        '#include <stdio.h>\n#include <string.h>\n\nint main(void) {\n    int marks[4] = {80, 90, 85, 95};\n    int total = 0;\n    for (int i = 0; i < 4; i++) total += marks[i];\n    char course[] = "ASIST";\n    printf("Total=%d Len=%zu\\n", total, strlen(course));\n    return 0;\n}',
+        '#include <stdio.h>\n#include <string.h>\n\nint main(void) {\n    int marks[4] = {80, 90, 85, 95};\n    int total = 0;\n    for (int i = 0; i < 4; i++) total += marks[i];\n    char course[] = "Amrita";\n    printf("Total=%d Len=%zu\\n", total, strlen(course));\n    return 0;\n}',
       example_explanation:
-        'Iterates indices `0..3` to sum `350`, and `strlen("ASIST")` counts characters excluding `\\0` (`5`).',
+        'Iterates indices `0..3` to sum `350`, and `strlen("Amrita")` counts characters excluding `\\0` (`6`).',
       difficulty: 'intermediate',
       estimated_minutes: 20,
       xp_reward: 75,
@@ -680,23 +680,24 @@ export const C_PROGRAMMING_COURSE: CourseDefinition = {
         },
         visual_diagram: {
           kind: 'memory',
-          title: 'Contiguous String Memory ("ASIST\\0")',
+          title: 'Contiguous String Memory ("Amrita\\0")',
           caption: 'Null terminator marks end of string excluding length',
           cells: [
             { address: '1000', label: 's[0]', value: "'A'", highlight: true },
-            { address: '1001', label: 's[1]', value: "'S'" },
-            { address: '1002', label: 's[2]', value: "'I'" },
-            { address: '1003', label: 's[3]', value: "'S'" },
-            { address: '1004', label: 's[4]', value: "'T'" },
-            { address: '1005', label: 's[5]', value: "'\\0'" },
+            { address: '1001', label: 's[1]', value: "'m'" },
+            { address: '1002', label: 's[2]', value: "'r'" },
+            { address: '1003', label: 's[3]', value: "'i'" },
+            { address: '1004', label: 's[4]', value: "'t'" },
+            { address: '1005', label: 's[5]', value: "'a'" },
+            { address: '1006', label: 's[6]', value: "'\\0'" },
           ],
         },
         code_walkthrough: [
           { line: 'int marks[4] = {80, 90, 85, 95};', explanation: 'Allocates 4 contiguous integers on the stack.' },
-          { line: 'char course[] = "ASIST";', explanation: 'Reserves 6 bytes: 5 characters plus trailing null byte \\0.' },
-          { line: 'strlen(course)', explanation: 'Returns 5 (excludes \\0).' },
+          { line: 'char course[] = "Amrita";', explanation: 'Reserves 7 bytes: 6 characters plus trailing null byte \\0.' },
+          { line: 'strlen(course)', explanation: 'Returns 6 (excludes \\0).' },
         ],
-        expected_output: 'Total=350 Len=5',
+        expected_output: 'Total=350 Len=6',
         suggested_modifications: [
           'Compare two strings with `strcmp("CSE", "CSE") == 0`.',
           'Declare a 2x3 matrix `int mat[2][3]` and print all elements with nested loops.',
@@ -890,7 +891,7 @@ export const C_PROGRAMMING_COURSE: CourseDefinition = {
         simple_explanation:
           'An array holds many values of the *same* type (e.g., 5 test scores). A `struct` bundles *different* types describing one entity (e.g., Roll Number `int` + Name `char[]` + GPA `float`). A `union` reuses the same box for one field at a time to save RAM.',
         real_life_example: {
-          scenario: 'ASIST Student Directory Record',
+          scenario: 'Amrita Sai Student Directory Record',
           story:
             'Each student record needs both text (`name`) and numbers (`roll`, `marks`). Putting them inside `struct Student` lets an array `struct Student list[200];` manage the whole class cleanly.',
           code_connection: 'Accessing `s.roll` and `s.marks` reads the record fields cleanly.',

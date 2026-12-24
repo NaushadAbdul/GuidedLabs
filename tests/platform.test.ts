@@ -24,6 +24,12 @@ import { generateAIBrainPointCloud } from '@/lib/webgl/brainGeometry';
 import { ALL_COURSES, getCatalogCourses, getCourseBySlug } from '@/data/courses';
 import { getProjectBySlug, STUDIO_PROJECTS } from '@/data/projects';
 import {
+  ALL_PRACTICE_EXERCISES,
+  EXERCISE_SHEETS,
+  getAdjacentPracticeExercises,
+  getPracticeExerciseById,
+} from '@/data/practice-exercises-bank';
+import {
   buildGrandTestQuestions,
   buildModuleExamQuestions,
   computeCourseExamProgress,
@@ -603,5 +609,52 @@ int main(void) {
 
     const cHint = formatBeginnerError('c', "main.c:4:5: error: expected ';' before 'return'");
     expect(cHint.friendlyHint).toMatch(/semicolon/i);
+  });
+
+  it('provides 60 PDF-derived Practice Exercises with identical questions and language-specific solutions across Python, C, and Java', () => {
+    expect(EXERCISE_SHEETS.map((s) => s.language)).toEqual(['python', 'c', 'java']);
+    expect(ALL_PRACTICE_EXERCISES.length).toBe(180);
+
+    const [pySheet, cSheet, javaSheet] = EXERCISE_SHEETS;
+    const pyProblems = pySheet.topics.flatMap((t) => t.problems);
+    const cProblems = cSheet.topics.flatMap((t) => t.problems);
+    const javaProblems = javaSheet.topics.flatMap((t) => t.problems);
+
+    expect(pyProblems.length).toBe(60);
+    expect(cProblems.length).toBe(60);
+    expect(javaProblems.length).toBe(60);
+
+    for (let i = 0; i < 60; i++) {
+      const py = pyProblems[i];
+      const c = cProblems[i];
+      const j = javaProblems[i];
+
+      expect(py.number).toBe(i + 1);
+      expect(c.number).toBe(i + 1);
+      expect(j.number).toBe(i + 1);
+      expect(c.title).toBe(py.title);
+      expect(j.title).toBe(py.title);
+      expect(c.prompt).toBe(py.prompt);
+      expect(j.prompt).toBe(py.prompt);
+      expect(c.difficulty).toBe(py.difficulty);
+      expect(j.difficulty).toBe(py.difficulty);
+      expect(py.testCases.length).toBeGreaterThanOrEqual(2);
+      expect(c.testCases.map((t) => [t.input, t.expectedOutput])).toEqual(
+        py.testCases.map((t) => [t.input, t.expectedOutput])
+      );
+      expect(j.testCases.map((t) => [t.input, t.expectedOutput])).toEqual(
+        py.testCases.map((t) => [t.input, t.expectedOutput])
+      );
+
+      expect(py.solutionCode.trim().length).toBeGreaterThan(5);
+      expect(c.solutionCode).toContain('#include <stdio.h>');
+      expect(j.solutionCode).toContain('public class Main');
+    }
+
+    const sampleEx = getPracticeExerciseById('ex-c-1');
+    expect(sampleEx?.language).toBe('c');
+    const adj = getAdjacentPracticeExercises('ex-c-1');
+    expect(adj.prev).toBeNull();
+    expect(adj.next?.id).toBe('ex-c-2');
   });
 });

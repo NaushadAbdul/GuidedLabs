@@ -21,19 +21,35 @@ if (typeof window !== 'undefined') {
   gsap.registerPlugin(CustomEase);
 }
 
+export interface KineticNavSubItem {
+  label: string;
+  href: string;
+  icon?: React.ReactNode;
+}
+
 export interface KineticNavItem {
   label: string;
   href: string;
   icon?: React.ReactNode;
   shapeIndex?: 1 | 2 | 3 | 4 | 5;
   badge?: string;
+  children?: KineticNavSubItem[];
 }
 
 const DEFAULT_ITEMS: KineticNavItem[] = [
   { label: 'My Learning', href: '/paths', icon: <Route className="h-4 w-4 shrink-0" />, shapeIndex: 1 },
   { label: 'Course Catalog', href: '/courses', icon: <BookOpen className="h-4 w-4 shrink-0" />, shapeIndex: 2 },
   { label: 'Assignments', href: '/assignments', icon: <ClipboardCheck className="h-4 w-4 shrink-0" />, shapeIndex: 3 },
-  { label: 'Practice Session', href: '/practice', icon: <Code2 className="h-4 w-4 shrink-0" />, shapeIndex: 4 },
+  {
+    label: 'Practice Session',
+    href: '/practice/dsa',
+    icon: <Code2 className="h-4 w-4 shrink-0" />,
+    shapeIndex: 4,
+    children: [
+      { label: 'DSA Practice', href: '/practice/dsa' },
+      { label: 'Practice Exercises', href: '/practice/exercises' },
+    ],
+  },
   { label: 'Coding Playground', href: '/playground', icon: <Terminal className="h-4 w-4 shrink-0" />, shapeIndex: 5 },
   { label: 'My Profile', href: '/profile', icon: <User className="h-4 w-4 shrink-0" />, shapeIndex: 1 },
 ];
@@ -150,7 +166,7 @@ export function SterlingGateKineticNavigation({
     };
   }, [mounted, items]);
 
-  // Kinetic Menu Open / Close Timeline (left-docked ASIST sidebar sweep)
+  // Kinetic Menu Open / Close Timeline (left-docked Amrita Sai sidebar sweep)
   useEffect(() => {
     if (!mounted || !portalRootRef.current) return;
 
@@ -319,7 +335,7 @@ export function SterlingGateKineticNavigation({
                 <div data-menu-fade className="w-full">
                   {headerSlot ?? (
                     <span className="font-display text-sm font-bold tracking-wide text-white/90">
-                      ASIST Guided Labs
+                      Amrita Sai Guided Labs
                     </span>
                   )}
                 </div>
@@ -336,16 +352,20 @@ export function SterlingGateKineticNavigation({
               <ul className="menu-list">
                 {items.map((item, idx) => {
                   const shape = item.shapeIndex ?? (((idx % 5) + 1) as 1 | 2 | 3 | 4 | 5);
-                  const active =
-                    pathname === item.href ||
-                    (item.href !== '/paths' && pathname.startsWith(`${item.href}/`));
+                  const hasChildren = Boolean(item.children?.length);
+                  const active = !hasChildren
+                    ? pathname === item.href ||
+                      (item.href !== '/paths' && pathname.startsWith(`${item.href}/`))
+                    : false;
                   return (
-                    <li key={item.href} className="menu-list-item" data-shape={shape}>
+                    <li key={`${item.href}-${item.label}`} className="menu-list-item" data-shape={shape}>
                       <Link
                         href={item.href}
                         onClick={closeMenu}
                         data-active={active ? 'true' : 'false'}
-                        className="nav-link"
+                        className={`nav-link ${
+                          active ? 'template-sidebar-active-glass font-semibold text-[#0d2558]' : ''
+                        }`}
                       >
                         <span className="relative z-10 shrink-0">
                           {item.icon ?? <ShieldCheck className="h-4 w-4" />}
@@ -358,6 +378,37 @@ export function SterlingGateKineticNavigation({
                         )}
                         <div className="nav-link-hover-bg" />
                       </Link>
+                      {hasChildren && item.children && (
+                        <ul className="ml-4 mt-1 space-y-1 border-l border-white/25 pl-3">
+                          {item.children.map((sub) => {
+                            const subActive =
+                              sub.href === '/practice/dsa'
+                                ? pathname === '/practice' ||
+                                  pathname === '/practice/dsa' ||
+                                  (pathname.startsWith('/practice/') &&
+                                    !pathname.startsWith('/practice/exercises'))
+                                : pathname === sub.href || pathname.startsWith(`${sub.href}/`);
+                            return (
+                              <li key={sub.href}>
+                                <Link
+                                  href={sub.href}
+                                  onClick={closeMenu}
+                                  data-active={subActive ? 'true' : 'false'}
+                                  className={`nav-link py-1.5 text-[13px] ${
+                                    subActive
+                                      ? 'template-sidebar-active-glass font-semibold text-[#0d2558]'
+                                      : ''
+                                  }`}
+                                >
+                                  <span className="relative z-10 shrink-0">{sub.icon}</span>
+                                  <p className="nav-link-text flex-1 truncate">{sub.label}</p>
+                                  <div className="nav-link-hover-bg" />
+                                </Link>
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      )}
                     </li>
                   );
                 })}

@@ -213,7 +213,7 @@ print(check_attendance("Kiran", 54, 80))`,
 
 def print_bill(order):
     subtotal = 0
-    print("--- ASIST WAFFLE CAFE RECEIPT ---")
+    print("--- AMRITA SAI WAFFLE CAFE RECEIPT ---")
     for item, qty in order.items():
         if qty <= 0 or item not in MENU:
             continue
@@ -390,7 +390,7 @@ acc.statement()`,
       'Print Payroll Table & Total Budget -> END',
     ],
     starter_code: `class Employee:
-    organization = "ASIST Innovations"
+    organization = "Amrita Sai Innovations"
 
     def __init__(self, emp_id, name, base_salary):
         self.emp_id = emp_id

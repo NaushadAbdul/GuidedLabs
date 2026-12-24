@@ -7,11 +7,13 @@ import { usePathname, useRouter } from 'next/navigation';
 import {
   Bell,
   BookOpen,
+  ChevronDown,
   ClipboardCheck,
   Code2,
   FolderGit2,
   GitBranch,
   LayoutDashboard,
+  ListChecks,
   LogOut,
   Megaphone,
   Pin,
@@ -44,6 +46,7 @@ const ICON_MAP = {
   FolderGit2,
   Terminal,
   GitBranch,
+  ListChecks,
   Trophy,
   User,
 } as const;
@@ -84,6 +87,7 @@ export function AppShell({
   const sidebarRef = useRef<HTMLElement>(null);
   const [loggingOut, setLoggingOut] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
+  const [practiceOpen, setPracticeOpen] = useState(true);
 
   const pinnedAnnouncement = announcements.find((a) => a.pinned) ?? null;
 
@@ -95,6 +99,14 @@ export function AppShell({
         href: item.href,
         icon: <Icon className="h-4 w-4 shrink-0" />,
         shapeIndex: (((idx % 5) + 1) as 1 | 2 | 3 | 4 | 5),
+        children: item.children?.map((sub) => {
+          const SubIcon = ICON_MAP[sub.icon];
+          return {
+            label: sub.label,
+            href: sub.href,
+            icon: <SubIcon className="h-3.5 w-3.5 shrink-0" />,
+          };
+        }),
       };
     });
     if (canAccessAdmin) {
@@ -127,14 +139,14 @@ export function AppShell({
       <div className="relative h-14 w-14 shrink-0 rounded-full bg-white/20 p-1 ring-1 ring-white/55 shadow-md">
         <Image
           src="/images/asist-crest.png"
-          alt="ASIST crest"
+          alt="Amrita Sai crest"
           fill
           sizes="56px"
           className="object-contain drop-shadow"
         />
       </div>
       <div className="mt-2.5 leading-tight text-white">
-        <p className="font-display text-sm font-bold tracking-tight">ASIST</p>
+        <p className="font-display text-sm font-bold tracking-tight">Amrita Sai</p>
         <p className="text-[11px] font-medium text-white/90">
           Institute of Science &amp; Technology
         </p>
@@ -158,7 +170,7 @@ export function AppShell({
         <div className="absolute inset-0 bg-gradient-to-t from-[#165196]/90 via-transparent to-transparent" />
       </div>
       <div className="px-3 py-2 text-center text-white">
-        <p className="text-xs font-bold leading-tight">ASIST Guided Labs</p>
+        <p className="text-xs font-bold leading-tight">Amrita Sai Guided Labs</p>
         <p className="text-[10px] leading-tight text-white/85">
           Learn • Code • Practice
         </p>
@@ -181,9 +193,74 @@ export function AppShell({
           <nav aria-label="Main navigation" className="mt-5 space-y-1.5">
             {MAIN_NAV_ITEMS.map((item) => {
               const Icon = ICON_MAP[item.icon];
-              const active =
-                pathname === item.href ||
-                (item.href !== '/paths' && pathname.startsWith(`${item.href}/`));
+              const isPracticeGroup = Boolean(item.children?.length);
+              const isInPractice = pathname === '/practice' || pathname.startsWith('/practice/');
+              const active = !isPracticeGroup
+                ? pathname === item.href ||
+                  (item.href !== '/paths' && pathname.startsWith(`${item.href}/`))
+                : false;
+
+              if (isPracticeGroup && item.children) {
+                return (
+                  <div key={item.label} className="space-y-1">
+                    <div
+                      className={`sidebar-nav-item flex items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 text-[14px] font-medium transition-colors ${
+                        isInPractice
+                          ? 'bg-white/15 font-semibold text-white'
+                          : 'text-white/90 hover:bg-white/15 hover:text-white'
+                      }`}
+                    >
+                      <Link href={item.href} className="flex min-w-0 flex-1 items-center gap-3">
+                        <Icon className="sidebar-nav-icon h-4 w-4 shrink-0" />
+                        <span className="truncate">{item.label}</span>
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={() => setPracticeOpen((v) => !v)}
+                        aria-expanded={practiceOpen}
+                        aria-label="Toggle Practice Session sub-navigation"
+                        className="rounded-md p-0.5 text-white/80 hover:bg-white/15 hover:text-white"
+                      >
+                        <ChevronDown
+                          className={`h-4 w-4 transition-transform duration-200 ${
+                            practiceOpen ? 'rotate-0' : '-rotate-90'
+                          }`}
+                        />
+                      </button>
+                    </div>
+
+                    {practiceOpen && (
+                      <div className="ml-4 space-y-1 border-l border-white/25 pl-3">
+                        {item.children.map((sub) => {
+                          const SubIcon = ICON_MAP[sub.icon];
+                          const subActive =
+                            sub.href === '/practice/dsa'
+                              ? pathname === '/practice' ||
+                                pathname === '/practice/dsa' ||
+                                (pathname.startsWith('/practice/') &&
+                                  !pathname.startsWith('/practice/exercises'))
+                              : pathname === sub.href || pathname.startsWith(`${sub.href}/`);
+                          return (
+                            <Link
+                              key={sub.href}
+                              href={sub.href}
+                              className={`sidebar-nav-item flex items-center gap-2.5 rounded-xl px-3 py-2 text-[13px] font-medium transition-colors ${
+                                subActive
+                                  ? 'sidebar-nav-active template-sidebar-active-glass font-semibold'
+                                  : 'text-white/85 hover:bg-white/15 hover:text-white'
+                              }`}
+                            >
+                              <SubIcon className="sidebar-nav-icon h-3.5 w-3.5 shrink-0" />
+                              <span className="truncate">{sub.label}</span>
+                            </Link>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                );
+              }
+
               return (
                 <Link
                   key={item.href}
@@ -262,14 +339,14 @@ export function AppShell({
                     <div className="relative h-14 w-14 shrink-0 rounded-full bg-white/20 p-1 ring-1 ring-white/55 shadow-md">
                       <Image
                         src="/images/asist-crest.png"
-                        alt="ASIST crest"
+                        alt="Amrita Sai crest"
                         fill
                         sizes="56px"
                         className="object-contain drop-shadow"
                       />
                     </div>
                     <div className="mt-2.5 leading-tight text-white">
-                      <p className="font-display text-sm font-bold tracking-tight">ASIST</p>
+                      <p className="font-display text-sm font-bold tracking-tight">Amrita Sai</p>
                       <p className="text-[11px] font-medium text-white/90">
                         Institute of Science &amp; Technology
                       </p>

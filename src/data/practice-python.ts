@@ -93,7 +93,7 @@ const topic1 = buildPracticeTopic({
       starterCode: `s = input()\n# Normalize spaces and capitalize each word\n`,
       solutionCode: `print(" ".join(w.capitalize() for w in input().split()))`,
       solutionExplanation: 'split() removes extra whitespace and capitalize() formats each word.',
-      tests: [['  hello   world  python ', 'Hello World Python'], ['aSISt LAB', 'Asist Lab']],
+      tests: [['  hello   world  python ', 'Hello World Python'], ['aMRITa sAI lab', 'Amrita Sai Lab']],
     },
     {
       id: 'py-f-8', title: 'Swap Case Without Built-in', difficulty: 'medium',
@@ -220,12 +220,12 @@ const topic1 = buildPracticeTopic({
       prompt: 'A password is `STRONG` if it has length at least 8, contains at least one uppercase letter, one lowercase letter, one digit, and one special character (not alphanumeric and not space). Otherwise print `WEAK`.',
       inputFormat: 'A single line password string.', outputFormat: 'STRONG or WEAK.',
       constraints: ['0 <= len(pw) <= 200'], errorHandlingFocus: 'Check all 5 rules independently so spaces are not falsely counted as special symbols.',
-      sampleIn: 'Asist@2026', sampleOut: 'STRONG', sampleExp: 'Length 10, has uppercase A, lowercase sist, digit 2026, and special @.',
+      sampleIn: 'Amrita@2026', sampleOut: 'STRONG', sampleExp: 'Length 11, has uppercase A, lowercase mrita, digit 2026, and special @.',
       hints: ['Use any(c.isupper() for c in pw) and similar boolean checks.'],
       starterCode: `pw = input()\n# Print STRONG or WEAK\n`,
       solutionCode: `pw = input()\nok = (\n    len(pw) >= 8\n    and any(c.isupper() for c in pw)\n    and any(c.islower() for c in pw)\n    and any(c.isdigit() for c in pw)\n    and any(not c.isalnum() and not c.isspace() for c in pw)\n)\nprint('STRONG' if ok else 'WEAK')`,
       solutionExplanation: 'Each any() check scans the string clearly and short-circuits on the first matching character.',
-      tests: [['Asist@2026', 'STRONG'], ['weakpass', 'WEAK'], ['NoSpecial1', 'WEAK']],
+      tests: [['Amrita@2026', 'STRONG'], ['weakpass', 'WEAK'], ['NoSpecial1', 'WEAK']],
     },
     {
       id: 'py-f-19', title: 'Caesar Cipher Encryption', difficulty: 'hard',

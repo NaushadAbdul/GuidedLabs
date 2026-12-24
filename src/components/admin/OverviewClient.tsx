@@ -193,7 +193,7 @@ export function OverviewClient({ initialData }: { initialData: OverviewData }) {
 
   return (
     <div className="space-y-5">
-      {/* Row 1: Welcome Back Banner w/ Campus Skyline + Live Date & Clock Card */}
+      {/* Row 1: Welcome Banner w/ Campus Skyline + Live Date & Clock Card */}
       <section className="grid gap-4 lg:grid-cols-12">
         <div className="template-hero-banner relative overflow-hidden p-6 sm:p-7 lg:col-span-9">
           {/* Right-side Faded Campus Building Skyline matching reference image */}
@@ -232,7 +232,7 @@ export function OverviewClient({ initialData }: { initialData: OverviewData }) {
                 </span>
               </div>
               <h1 className="mt-2 font-display text-2xl font-bold text-[#0A2D57] sm:text-[32px]">
-                Welcome back, Admin!
+                Welcome, Admin!
               </h1>
               <p className="mt-1 max-w-lg text-sm text-[#48627E]">
                 Here&apos;s real-time academic telemetry, curriculum activity, and student progress today.

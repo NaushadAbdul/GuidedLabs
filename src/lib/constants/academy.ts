@@ -86,11 +86,32 @@ export function calculateLevelFromXp(totalXp: number) {
   };
 }
 
-export const MAIN_NAV_ITEMS = [
+export interface MainNavSubItem {
+  href: string;
+  label: string;
+  icon: 'GitBranch' | 'ListChecks';
+}
+
+export interface MainNavItem {
+  href: string;
+  label: string;
+  icon: 'Route' | 'BookOpen' | 'ClipboardCheck' | 'Code2' | 'Terminal' | 'User';
+  children?: readonly MainNavSubItem[];
+}
+
+export const MAIN_NAV_ITEMS: readonly MainNavItem[] = [
   { href: '/paths', label: 'My Learning', icon: 'Route' },
   { href: '/courses', label: 'Course Catalog', icon: 'BookOpen' },
   { href: '/assignments', label: 'Assignments', icon: 'ClipboardCheck' },
-  { href: '/practice', label: 'Practice Session', icon: 'Code2' },
+  {
+    href: '/practice/dsa',
+    label: 'Practice Session',
+    icon: 'Code2',
+    children: [
+      { href: '/practice/dsa', label: 'DSA Practice', icon: 'GitBranch' },
+      { href: '/practice/exercises', label: 'Practice Exercises', icon: 'ListChecks' },
+    ],
+  },
   { href: '/playground', label: 'Coding Playground', icon: 'Terminal' },
   { href: '/profile', label: 'My Profile', icon: 'User' },
-] as const;
+];

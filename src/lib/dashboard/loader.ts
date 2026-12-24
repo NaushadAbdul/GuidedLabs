@@ -1,6 +1,6 @@
 import { cache } from 'react';
 import { getPublishedCoursesLive } from '@/lib/courses/repository';
-import { calculateLevelFromXp } from '@/lib/constants/academy';
+import { calculateLevelFromXp, COLLEGE_CODE } from '@/lib/constants/academy';
 import { getAdminDb, getAuthenticatedUser } from '@/lib/firebase/admin';
 import type { StudentProfile } from '@/types/database';
 
@@ -104,7 +104,7 @@ export const loadStudentDashboardData = cache(async (): Promise<StudentDashboard
     profileSnap === null
       ? {
           id: user.uid,
-          college_code: 'ASIST',
+          college_code: COLLEGE_CODE,
           full_name: user.displayName || user.email.split('@')[0] || 'CodeQuest Student',
           roll_number: 'STUDENT',
           branch: 'Computer Science and Engineering (CSE)',

@@ -191,7 +191,7 @@ Lab Circle Area: 153.94`,
         challenge_problem: {
           title: 'Multi-Line Campus Greeting',
           prompt: 'Use triple-quoted strings (`"""..."""`) inside `print()` to print a 2-line greeting cleanly.',
-          starter_code: `print("""Welcome to ASIST Guided Labs!
+          starter_code: `print("""Welcome to Amrita Sai Guided Labs!
 Track: Python Programming""")`,
           expected_hint: 'Triple double quotes `"""..."""` preserve line breaks automatically inside `print()`.',
         },
@@ -205,7 +205,7 @@ Track: Python Programming""")`,
         id: 'py-mod-1',
         title: 'Print Campus Lab Welcome & Square Root',
         prompt_markdown: `Import Python's built-in \`math\` module. Print two exact lines:
-1. \`ASIST Python Lab\`
+1. \`Amrita Sai Python Lab\`
 2. \`Sqrt(144) = 12.0\` (computed using \`math.sqrt(144)\`).`,
         language: 'python',
         starter_code: `import math
@@ -214,12 +214,12 @@ Track: Python Programming""")`,
 `,
         solution_code: `import math
 
-print("ASIST Python Lab")
+print("Amrita Sai Python Lab")
 print(f"Sqrt(144) = {math.sqrt(144)}")`,
         solution_explanation:
           '`math.sqrt(144)` returns `12.0` as a float, and the f-string formats it cleanly beside `Sqrt(144) =`.',
         hints: [
-          'Call `print("ASIST Python Lab")` on the first output line.',
+          'Call `print("Amrita Sai Python Lab")` on the first output line.',
           'Compute `math.sqrt(144)` inside an f-string: `print(f"Sqrt(144) = {math.sqrt(144)}")`.',
         ],
         xp_reward: 50,
@@ -229,7 +229,7 @@ print(f"Sqrt(144) = {math.sqrt(144)}")`,
             label: 'Prints lab header and sqrt(144) = 12.0',
             test_type: 'stdout_exact',
             input_data: '',
-            expected_output: 'ASIST Python Lab\nSqrt(144) = 12.0',
+            expected_output: 'Amrita Sai Python Lab\nSqrt(144) = 12.0',
           },
           {
             id: 'py-mod-1-tc2',
@@ -1283,7 +1283,7 @@ print(save_and_count_top("/tmp/scores_lab.txt", sample))`,
 - **\`@staticmethod\`**: Decorator for utility methods that do NOT need \`self\`.`,
       example_code: `# Employee & Bank Account OOP Blueprint
 class Employee:
-    company = "ASIST Tech"   # Class attribute (shared default)
+    company = "Amrita Sai Tech"   # Class attribute (shared default)
 
     def __init__(self, name, salary):
         self.name = name     # Instance attribute
@@ -1298,13 +1298,13 @@ class Employee:
 
 e1 = Employee("Rohan", 55000)
 e2 = Employee("Diya", 62000)
-e2.company = "ASIST AI Lab"  # Instance attribute overrides class attribute for e2 only!
+e2.company = "Amrita Sai AI Lab"  # Instance attribute overrides class attribute for e2 only!
 
 print(e1.summary())
 print(e2.summary())
 print(Employee.policy())`,
       example_explanation:
-        '`e1` inherits class attribute `company = "ASIST Tech"`, whereas `e2.company` attaches an instance attribute directly onto `e2`, taking lookup precedence without affecting `e1`.',
+        '`e1` inherits class attribute `company = "Amrita Sai Tech"`, whereas `e2.company` attaches an instance attribute directly onto `e2`, taking lookup precedence without affecting `e1`.',
       difficulty: 'intermediate',
       estimated_minutes: 22,
       xp_reward: 90,
@@ -1317,11 +1317,11 @@ print(Employee.policy())`,
           'How `__init__()` initializes every new object automatically vs `@staticmethod` utilities',
         ],
         simple_explanation:
-          'A `class` is a cookie cutter (`Employee`); creating objects `e1`, `e2` stamps individual cookies. Changing icing on cookie `e2` (`e2.company = "ASIST AI Lab"`) never alters cookie `e1` or the cookie cutter itself!',
+          'A `class` is a cookie cutter (`Employee`); creating objects `e1`, `e2` stamps individual cookies. Changing icing on cookie `e2` (`e2.company = "Amrita Sai AI Lab"`) never alters cookie `e1` or the cookie cutter itself!',
         real_life_example: {
           scenario: 'Employee Record System with Shared Company & Individual Salaries',
           story:
-            'Every employee belongs to the same organization initially (`company = "ASIST Tech"`), gets their unique `name` and `salary` assigned at hiring inside `__init__`, and can override department locally if transferred.',
+            'Every employee belongs to the same organization initially (`company = "Amrita Sai Tech"`), gets their unique `name` and `salary` assigned at hiring inside `__init__`, and can override department locally if transferred.',
           code_connection:
             '`__init__` guarantees no employee record is ever created without `name` and `salary`.',
         },
@@ -1330,21 +1330,21 @@ print(Employee.policy())`,
           title: 'Employee Class -> Instance Attribute Lookup',
           caption: 'Instance attributes take priority over shared class attributes.',
           className: 'class Employee',
-          attributes: ['company = "ASIST Tech" (Class Attr)', 'self.name (Instance Attr)', 'self.salary (Instance Attr)'],
+          attributes: ['company = "Amrita Sai Tech" (Class Attr)', 'self.name (Instance Attr)', 'self.salary (Instance Attr)'],
           methods: ['__init__(self, name, salary)', 'summary(self)', '@staticmethod policy()'],
           children: [
-            { label: 'e1 : Employee', kind: 'object', details: ['name="Rohan"', 'salary=55000', 'company -> inherits "ASIST Tech"'] },
-            { label: 'e2 : Employee', kind: 'object', details: ['name="Diya"', 'salary=62000', 'company="ASIST AI Lab" (own override)'] },
+            { label: 'e1 : Employee', kind: 'object', details: ['name="Rohan"', 'salary=55000', 'company -> inherits "Amrita Sai Tech"'] },
+            { label: 'e2 : Employee', kind: 'object', details: ['name="Diya"', 'salary=62000', 'company="Amrita Sai AI Lab" (own override)'] },
           ],
         },
         code_walkthrough: [
-          { line: 'company = "ASIST Tech"', explanation: 'Defined directly inside class body; shared by all instances unless overridden.' },
+          { line: 'company = "Amrita Sai Tech"', explanation: 'Defined directly inside class body; shared by all instances unless overridden.' },
           { line: 'def __init__(self, name, salary):', explanation: 'Constructor invoked automatically when calling `Employee(...)`.' },
           { line: 'self.name = name', explanation: 'Attaches `name` specifically to the current object instance.' },
           { line: '@staticmethod', explanation: 'Marks `policy()` as independent of any single object, so no `self` parameter is needed.' },
         ],
-        expected_output: `Rohan @ ASIST Tech -> Rs 55000
-Diya @ ASIST AI Lab -> Rs 62000
+        expected_output: `Rohan @ Amrita Sai Tech -> Rs 55000
+Diya @ Amrita Sai AI Lab -> Rs 62000
 Standard 5-day work week`,
         suggested_modifications: [
           'Add a method `give_raise(self, amount)` that increases `self.salary`.',

@@ -27,7 +27,7 @@ export function NotFoundView() {
 
   return (
     <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-bg-primary px-4 py-10">
-      {/* Subtle ASIST ambient color orbs using exact theme palette */}
+      {/* Subtle Amrita Sai ambient color orbs using exact theme palette */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -left-24 -top-24 h-80 w-80 rounded-full bg-[#5BA8E2]/15 blur-3xl"
@@ -101,7 +101,7 @@ export function NotFoundView() {
         {/* Miniature Diagnostic Trace Card */}
         <div className="template-sidebar-promo mt-5 px-4 py-3.5 font-mono text-xs">
           <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-[#4C7A2B] dark:text-[#a6d17b]">
-            <Terminal className="h-3.5 w-3.5" /> ASIST Route Trace
+            <Terminal className="h-3.5 w-3.5" /> Amrita Sai Route Trace
           </div>
           <div className="mt-2 space-y-1 text-[11px] leading-relaxed text-[#2C3A1D] dark:text-[#dce6c8]">
             <p>

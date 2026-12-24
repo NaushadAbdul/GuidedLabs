@@ -29,7 +29,7 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: 'ASIST — Student Coding and Programming Learning Platform',
+  title: 'Amrita Sai — Student Coding and Programming Learning Platform',
   description:
     'A structured, hands-on academic coding platform designed to help students learn programming fundamentals, practise real code, solve problems, and build practical projects.',
   icons: {
