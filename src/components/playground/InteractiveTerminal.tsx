@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { Lightbulb, Loader2 } from 'lucide-react';
+import { CodeSensePanel } from '@/components/execution/CodeSensePanel';
 import type { ExtendedExecutionResult } from '@/lib/execution/runner';
 
 interface InteractiveTerminalProps {
@@ -128,7 +129,7 @@ export function InteractiveTerminal({
               {result.stdout}
             </pre>
           )}
-          {result.stderr && (
+          {result.stderr && !result.codeSense && (
             <div className="space-y-2">
               <pre className="whitespace-pre-wrap break-words font-mono text-[13px] leading-6 text-[#F87171]">
                 {result.stderr}
@@ -141,7 +142,8 @@ export function InteractiveTerminal({
               )}
             </div>
           )}
-          {!result.stdout && !result.stderr && (
+          {result.codeSense && <CodeSensePanel report={result.codeSense} />}
+          {!result.stdout && !result.stderr && !result.codeSense && (
             <span className="text-xs text-[#6B7280]">(Program finished with no output)</span>
           )}
         </div>

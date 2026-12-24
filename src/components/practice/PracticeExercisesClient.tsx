@@ -15,7 +15,6 @@ export function PracticeExercisesClient({
     <PracticeSheetView
       sheets={EXERCISE_SHEETS}
       title="Practice Exercises"
-      subtitle="60 core programming exercises from python_400_exercises_.pdf with identical logic across Python, C, and Java."
       problemHrefPrefix="/practice/exercises"
       signInNextPath="/practice/exercises"
       initialEntries={initialEntries}

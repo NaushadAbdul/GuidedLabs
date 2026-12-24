@@ -45,7 +45,7 @@ const DIFFICULTY_LABEL: Record<PracticeDifficulty, string> = {
 export interface PracticeSheetViewProps {
   sheets: PracticeCourseSheet[];
   title: string;
-  subtitle: string;
+  subtitle?: string;
   problemHrefPrefix: string;
   signInNextPath: string;
   initialEntries: PracticeEntryMap;
@@ -63,9 +63,6 @@ export function PracticeSheetView({
 }: PracticeSheetViewProps) {
   const router = useRouter();
   const [entries, setEntries] = useState<PracticeEntryMap>(initialEntries);
-  const [selectedCourse, setSelectedCourse] = useState<string>(
-    sheets[0]?.courseSlug ?? 'python-programming'
-  );
   const [searchQuery, setSearchQuery] = useState('');
   const [filterMode, setFilterMode] = useState<
     'all' | 'easy' | 'medium' | 'hard' | 'solved' | 'unsolved' | 'starred'
@@ -76,10 +73,7 @@ export function PracticeSheetView({
   });
   const [solutionProblem, setSolutionProblem] = useState<PracticeProblem | null>(null);
 
-  const activeSheet = useMemo(
-    () => sheets.find((s) => s.courseSlug === selectedCourse) ?? sheets[0],
-    [sheets, selectedCourse]
-  );
+  const activeSheet = sheets[0];
 
   const sheetProblems = useMemo(
     () => activeSheet.topics.flatMap((t) => t.problems),
@@ -89,26 +83,10 @@ export function PracticeSheetView({
   const stats = useMemo(() => {
     const total = sheetProblems.length;
     let solved = 0;
-    let easyTotal = 0;
-    let easySolved = 0;
-    let medTotal = 0;
-    let medSolved = 0;
-    let hardTotal = 0;
-    let hardSolved = 0;
 
     for (const p of sheetProblems) {
       const st = entries[p.id]?.status ?? 'not_started';
       if (st === 'solved') solved++;
-      if (p.difficulty === 'easy') {
-        easyTotal++;
-        if (st === 'solved') easySolved++;
-      } else if (p.difficulty === 'medium') {
-        medTotal++;
-        if (st === 'solved') medSolved++;
-      } else {
-        hardTotal++;
-        if (st === 'solved') hardSolved++;
-      }
     }
 
     const percent = total > 0 ? Math.round((solved / total) * 100) : 0;
@@ -122,16 +100,7 @@ export function PracticeSheetView({
       .slice(0, 4);
 
     return {
-      total,
-      solved,
-      unsolved: total - solved,
       percent,
-      easyTotal,
-      easySolved,
-      medTotal,
-      medSolved,
-      hardTotal,
-      hardSolved,
       nextUnsolved,
       recentlyAttempted,
     };
@@ -160,14 +129,6 @@ export function PracticeSheetView({
       headers: { 'Content-Type': 'application/json', ...authHeaders },
       body: JSON.stringify({ problemId, ...patch }),
     }).catch(() => {});
-  };
-
-  const handleSelectCourse = (slug: string) => {
-    setSelectedCourse(slug);
-    const nextSheet = sheets.find((s) => s.courseSlug === slug);
-    if (nextSheet?.topics[0]) {
-      setExpandedTopics(new Set([nextSheet.topics[0].id]));
-    }
   };
 
   const toggleTopic = (topicId: string) => {
@@ -221,39 +182,12 @@ export function PracticeSheetView({
 
   return (
     <div className="space-y-6">
-      {/* Course Sheet Switcher */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="font-display text-2xl font-bold text-[#0D2558] sm:text-3xl">
-            {title}
-          </h1>
-          <p className="mt-1 text-sm text-[#425475]">{subtitle}</p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {sheets.map((sheet) => {
-            const active = sheet.courseSlug === activeSheet.courseSlug;
-            return active ? (
-              <SpecularButton
-                key={sheet.courseSlug}
-                variant="blue"
-                size="custom"
-                onClick={() => handleSelectCourse(sheet.courseSlug)}
-                className="px-4 py-2 text-xs font-semibold sm:text-sm"
-              >
-                {sheet.courseTitle}
-              </SpecularButton>
-            ) : (
-              <button
-                key={sheet.courseSlug}
-                type="button"
-                onClick={() => handleSelectCourse(sheet.courseSlug)}
-                className="rounded-full border border-[#D4E0F5] bg-white/85 px-4 py-2 text-xs font-semibold text-[#0D2558] transition hover:bg-white sm:text-sm"
-              >
-                {sheet.courseTitle}
-              </button>
-            );
-          })}
-        </div>
+      {/* Page Header */}
+      <div>
+        <h1 className="font-display text-2xl font-bold text-[#0D2558] sm:text-3xl">
+          {title}
+        </h1>
+        {subtitle && <p className="mt-1 text-sm text-[#425475]">{subtitle}</p>}
       </div>
 
       {/* Dashboard Overview Card */}
@@ -262,7 +196,7 @@ export function PracticeSheetView({
           <div>
             <h2 className="font-display text-xl font-bold text-[#0D2558]">Dashboard</h2>
             <p className="mt-0.5 text-sm text-[#425475]">
-              {stats.percent}% of the {activeSheet.courseTitle} sheet complete
+              {stats.percent}% of {title} Sheet Completed
             </p>
           </div>
           {!isAuthenticated && (
@@ -281,40 +215,6 @@ export function PracticeSheetView({
             className="template-progress-fill h-full rounded-full transition-all duration-300"
             style={{ width: `${stats.percent}%` }}
           />
-        </div>
-
-        {/* 6 Stat Cards Row */}
-        <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-          <div className="rounded-xl border border-[#DCE6F7] bg-white/90 p-4">
-            <p className="font-display text-2xl font-bold text-[#0D2558]">{stats.total}</p>
-            <p className="text-xs font-medium text-[#64748B]">Total</p>
-          </div>
-          <div className="rounded-xl border border-[#DCE6F7] bg-white/90 p-4">
-            <p className="font-display text-2xl font-bold text-[#0D2558]">{stats.solved}</p>
-            <p className="text-xs font-medium text-[#64748B]">Solved</p>
-          </div>
-          <div className="rounded-xl border border-[#DCE6F7] bg-white/90 p-4">
-            <p className="font-display text-2xl font-bold text-[#0D2558]">{stats.unsolved}</p>
-            <p className="text-xs font-medium text-[#64748B]">Unsolved</p>
-          </div>
-          <div className="rounded-xl border border-emerald-200 bg-emerald-50/75 p-4">
-            <p className="font-display text-2xl font-bold text-emerald-700">
-              {stats.easySolved}/{stats.easyTotal}
-            </p>
-            <p className="text-xs font-medium text-emerald-800/80">Easy</p>
-          </div>
-          <div className="rounded-xl border border-amber-200 bg-amber-50/75 p-4">
-            <p className="font-display text-2xl font-bold text-amber-700">
-              {stats.medSolved}/{stats.medTotal}
-            </p>
-            <p className="text-xs font-medium text-amber-800/80">Medium</p>
-          </div>
-          <div className="rounded-xl border border-rose-200 bg-rose-50/75 p-4">
-            <p className="font-display text-2xl font-bold text-rose-700">
-              {stats.hardSolved}/{stats.hardTotal}
-            </p>
-            <p className="text-xs font-medium text-rose-800/80">Hard</p>
-          </div>
         </div>
 
         {/* Action Buttons */}
@@ -416,9 +316,8 @@ export function PracticeSheetView({
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="font-display text-xl font-bold text-[#0D2558]">
-              {activeSheet.courseTitle} {title} Sheet
+              {title} Sheet
             </h2>
-            <p className="text-xs text-[#64748B]">{activeSheet.subtitle}</p>
           </div>
           <div className="flex items-center gap-2">
             <button

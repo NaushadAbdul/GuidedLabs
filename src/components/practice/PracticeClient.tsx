@@ -17,7 +17,6 @@ export function PracticeClient({
     <PracticeSheetView
       sheets={PRACTICE_SHEETS}
       title="DSA Practice"
-      subtitle="20 structured LeetCode-style problems per topic — from basic syntax to advanced logic & error handling."
       problemHrefPrefix="/practice"
       signInNextPath="/practice/dsa"
       initialEntries={initialEntries}

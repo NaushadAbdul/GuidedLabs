@@ -20,6 +20,19 @@ export function getPracticeExerciseById(id: string): PracticeProblem | undefined
   return ALL_PRACTICE_EXERCISES.find((p) => p.id === id);
 }
 
+export function getPracticeExerciseVariants(
+  id: string
+): Partial<Record<'python' | 'c' | 'java', PracticeProblem>> {
+  const current = getPracticeExerciseById(id);
+  if (!current) return {};
+  const suffix = current.id.replace(/^ex-(?:py|c|java)-/, '');
+  return {
+    python: getPracticeExerciseById(`ex-py-${suffix}`),
+    c: getPracticeExerciseById(`ex-c-${suffix}`),
+    java: getPracticeExerciseById(`ex-java-${suffix}`),
+  };
+}
+
 export function getAdjacentPracticeExercises(id: string): {
   prev: PracticeProblem | null;
   next: PracticeProblem | null;

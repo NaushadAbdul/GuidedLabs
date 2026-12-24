@@ -1,6 +1,7 @@
 import { getClientAuthHeaders } from '@/lib/firebase/client-headers';
 import { evaluateTestCases } from './evaluator';
 import { formatBeginnerError } from './error-helper';
+import { formatCodeSenseForTests, type CodeSenseReport } from './codesense';
 import { detectInputPrompts } from './input-prompts';
 import type { ExecutionResult, ExerciseTestCase, SupportedLanguage } from '@/types/database';
 
@@ -105,6 +106,7 @@ export interface ExtendedExecutionResult extends ExecutionResult {
   sqlRows?: { columns: string[]; values: unknown[][] }[];
   passedAll?: boolean;
   friendlyHint?: string;
+  codeSense?: CodeSenseReport | null;
 }
 
 export async function executeStudentCode(params: {
@@ -114,6 +116,7 @@ export async function executeStudentCode(params: {
   stdinLines?: string[];
   interactive?: boolean;
   testCases?: ExerciseTestCase[];
+  assessmentMode?: boolean;
   signal?: AbortSignal;
 }): Promise<ExtendedExecutionResult> {
   const {
@@ -123,6 +126,7 @@ export async function executeStudentCode(params: {
     stdinLines,
     interactive = false,
     testCases = [],
+    assessmentMode = false,
     signal,
   } = params;
 
@@ -158,7 +162,12 @@ export async function executeStudentCode(params: {
           }
 
           const rawStderr = json.stderr ?? '';
-          const { cleanedStderr, friendlyHint } = formatBeginnerError('python', rawStderr);
+          const { cleanedStderr, friendlyHint, codeSense: diagCodeSense } = formatBeginnerError(
+            'python',
+            rawStderr,
+            code,
+            assessmentMode
+          );
           const evaluated = testCases.length
             ? evaluateTestCases({
                 testCases,
@@ -167,12 +176,18 @@ export async function executeStudentCode(params: {
                 stderr: cleanedStderr,
               })
             : null;
+          const codeSense =
+            diagCodeSense ??
+            (evaluated && !evaluated.passedAll
+              ? formatCodeSenseForTests('python', testCases, json.stdout ?? '', evaluated.results, assessmentMode)
+              : null);
 
           return {
             success: Boolean(json.success),
             stdout: json.stdout ?? '',
             stderr: cleanedStderr,
             friendlyHint,
+            codeSense,
             durationMs: json.durationMs ?? 0,
             runner: 'remote-api',
             testResults: evaluated?.results,
@@ -208,7 +223,12 @@ export async function executeStudentCode(params: {
       45000,
       signal
     );
-    const { cleanedStderr, friendlyHint } = formatBeginnerError('python', res.stderr);
+    const { cleanedStderr, friendlyHint, codeSense: diagCodeSense } = formatBeginnerError(
+      'python',
+      res.stderr,
+      code,
+      assessmentMode
+    );
     const evaluated = testCases.length
       ? evaluateTestCases({
           testCases,
@@ -218,6 +238,11 @@ export async function executeStudentCode(params: {
           assertResults: res.assertResults,
         })
       : null;
+    const codeSense =
+      diagCodeSense ??
+      (evaluated && !evaluated.passedAll
+        ? formatCodeSenseForTests('python', testCases, res.stdout, evaluated.results, assessmentMode)
+        : null);
 
     return {
       success: res.success,
@@ -225,6 +250,7 @@ export async function executeStudentCode(params: {
       stdout: res.stdout,
       stderr: cleanedStderr,
       friendlyHint,
+      codeSense,
       durationMs: res.durationMs,
       runner: 'pyodide-worker',
       testResults: evaluated?.results,
@@ -243,7 +269,12 @@ export async function executeStudentCode(params: {
       5000,
       signal
     );
-    const { cleanedStderr, friendlyHint } = formatBeginnerError('javascript', res.stderr);
+    const { cleanedStderr, friendlyHint, codeSense: diagCodeSense } = formatBeginnerError(
+      'javascript',
+      res.stderr,
+      code,
+      assessmentMode
+    );
     const evaluated = testCases.length
       ? evaluateTestCases({
           testCases,
@@ -253,6 +284,11 @@ export async function executeStudentCode(params: {
           assertResults: res.assertResults,
         })
       : null;
+    const codeSense =
+      diagCodeSense ??
+      (evaluated && !evaluated.passedAll
+        ? formatCodeSenseForTests('javascript', testCases, res.stdout, evaluated.results, assessmentMode)
+        : null);
 
     return {
       success: res.success,
@@ -260,6 +296,7 @@ export async function executeStudentCode(params: {
       stdout: res.stdout,
       stderr: cleanedStderr,
       friendlyHint,
+      codeSense,
       durationMs: res.durationMs,
       runner: 'js-worker',
       testResults: evaluated?.results,
@@ -269,7 +306,12 @@ export async function executeStudentCode(params: {
 
   if (language === 'sql') {
     const res = await runInWorker('/workers/sql-worker.js', { code }, 8000, signal);
-    const { cleanedStderr, friendlyHint } = formatBeginnerError('sql', res.stderr);
+    const { cleanedStderr, friendlyHint, codeSense: diagCodeSense } = formatBeginnerError(
+      'sql',
+      res.stderr,
+      code,
+      assessmentMode
+    );
     const evaluated = testCases.length
       ? evaluateTestCases({
           testCases,
@@ -279,12 +321,18 @@ export async function executeStudentCode(params: {
           sqlRows: res.sqlRows,
         })
       : null;
+    const codeSense =
+      diagCodeSense ??
+      (evaluated && !evaluated.passedAll
+        ? formatCodeSenseForTests('sql', testCases, res.stdout, evaluated.results, assessmentMode)
+        : null);
 
     return {
       success: res.success,
       stdout: res.stdout,
       stderr: cleanedStderr,
       friendlyHint,
+      codeSense,
       durationMs: res.durationMs,
       runner: 'sql-wasm-worker',
       sqlRows: res.sqlRows,
@@ -335,7 +383,12 @@ export async function executeStudentCode(params: {
     }
 
     const rawStderr = json.stderr ?? '';
-    const { cleanedStderr, friendlyHint } = formatBeginnerError(language, rawStderr);
+    const { cleanedStderr, friendlyHint, codeSense: diagCodeSense } = formatBeginnerError(
+      language,
+      rawStderr,
+      code,
+      assessmentMode
+    );
 
     const evaluated = testCases.length
       ? evaluateTestCases({
@@ -345,12 +398,18 @@ export async function executeStudentCode(params: {
           stderr: cleanedStderr,
         })
       : null;
+    const codeSense =
+      diagCodeSense ??
+      (evaluated && !evaluated.passedAll
+        ? formatCodeSenseForTests(language, testCases, json.stdout ?? '', evaluated.results, assessmentMode)
+        : null);
 
     return {
       success: Boolean(json.success),
       stdout: json.stdout ?? '',
       stderr: cleanedStderr,
       friendlyHint,
+      codeSense,
       durationMs: json.durationMs ?? 0,
       runner: 'remote-api',
       testResults: evaluated?.results,
@@ -359,14 +418,18 @@ export async function executeStudentCode(params: {
   } catch (err) {
     const aborted =
       Boolean(signal?.aborted) || (err instanceof DOMException && err.name === 'AbortError');
+    const errText = aborted
+      ? 'Execution stopped by user.'
+      : err instanceof Error
+        ? err.message
+        : 'Network error calling execution service.';
+    const { cleanedStderr, friendlyHint, codeSense } = formatBeginnerError(language, errText, code, assessmentMode);
     return {
       success: false,
       stdout: '',
-      stderr: aborted
-        ? 'Execution stopped by user.'
-        : err instanceof Error
-          ? err.message
-          : 'Network error calling execution service.',
+      stderr: cleanedStderr,
+      friendlyHint,
+      codeSense,
       durationMs: 0,
       runner: aborted ? 'remote-api' : 'unavailable',
     };

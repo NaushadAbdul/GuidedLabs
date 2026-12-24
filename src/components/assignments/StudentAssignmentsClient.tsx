@@ -12,7 +12,9 @@ import {
   Square,
 } from 'lucide-react';
 import { CodeEditor } from '@/components/coding/CodeEditor';
+import { CodeSensePanel } from '@/components/execution/CodeSensePanel';
 import { SpecularButton } from '@/components/ui/SpecularButton';
+import type { CodeSenseReport } from '@/lib/execution/codesense';
 import { executeStudentCode } from '@/lib/execution/runner';
 import { getClientAuthHeaders } from '@/lib/firebase/client-headers';
 import type { AdminAssignment, AssignmentSubmissionRecord } from '@/types/database';
@@ -40,7 +42,11 @@ export function StudentAssignmentsClient({
 
   const [running, setRunning] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [output, setOutput] = useState<{ stdout: string; stderr: string } | null>(null);
+  const [output, setOutput] = useState<{
+    stdout: string;
+    stderr: string;
+    codeSense?: CodeSenseReport | null;
+  } | null>(null);
   const [banner, setBanner] = useState<{ ok: boolean; text: string } | null>(null);
   const runAbortRef = useRef<AbortController | null>(null);
 
@@ -82,9 +88,10 @@ export function StudentAssignmentsClient({
       const res = await executeStudentCode({
         language: selected.language,
         code: currentCode,
+        assessmentMode: true,
         signal: controller.signal,
       });
-      setOutput({ stdout: res.stdout, stderr: res.stderr });
+      setOutput({ stdout: res.stdout, stderr: res.stderr, codeSense: res.codeSense });
     } finally {
       if (runAbortRef.current === controller) {
         runAbortRef.current = null;
@@ -106,8 +113,9 @@ export function StudentAssignmentsClient({
       const exec = await executeStudentCode({
         language: selected.language,
         code: currentCode,
+        assessmentMode: true,
       });
-      setOutput({ stdout: exec.stdout, stderr: exec.stderr });
+      setOutput({ stdout: exec.stdout, stderr: exec.stderr, codeSense: exec.codeSense });
 
       const headers = await getClientAuthHeaders();
       const res = await fetch('/api/assignments/submit', {
@@ -297,13 +305,20 @@ export function StudentAssignmentsClient({
           )}
 
           {output && (
-            <div className="rounded-xl border border-border-subtle bg-[#131C18] p-4 font-mono text-xs text-[#E2E8F0]">
-              <p className="mb-1 text-[10px] uppercase tracking-wider text-slate-400">
+            <div className="space-y-3 rounded-xl border border-border-subtle bg-[#131C18] p-4 font-mono text-xs text-[#E2E8F0]">
+              <p className="text-[10px] uppercase tracking-wider text-slate-400">
                 Execution Output
               </p>
-              <pre className="whitespace-pre-wrap">
-                {output.stderr ? `Error:\n${output.stderr}` : output.stdout || '(no output)'}
-              </pre>
+              {output.stdout && (
+                <pre className="whitespace-pre-wrap">{output.stdout}</pre>
+              )}
+              {output.codeSense ? (
+                <CodeSensePanel report={output.codeSense} />
+              ) : (
+                <pre className="whitespace-pre-wrap">
+                  {output.stderr ? `Error:\n${output.stderr}` : output.stdout ? '' : '(no output)'}
+                </pre>
+              )}
             </div>
           )}
         </div>

@@ -23,6 +23,7 @@ import type {
   PracticeStatus,
 } from '@/data/practice-types';
 import { executeStudentCode, type ExtendedExecutionResult } from '@/lib/execution/runner';
+import { buildLogicalErrorReport } from '@/lib/execution/codesense';
 import { useInteractiveRun } from '@/lib/execution/useInteractiveRun';
 import { getClientAuthHeaders } from '@/lib/firebase/client-headers';
 
@@ -46,8 +47,26 @@ function normalizeOut(str: string): string {
   return str.replace(/\r\n/g, '\n').trim();
 }
 
+type PracticeLang = 'python' | 'c' | 'java';
+
+function toPracticeLang(lang: string): PracticeLang {
+  if (lang === 'c' || lang === 'java') return lang;
+  return 'python';
+}
+
+function buildFallbackStarter(lang: PracticeLang, title: string): string {
+  if (lang === 'c') {
+    return `#include <stdio.h>\n\nint main(void) {\n    // ${title}\n    return 0;\n}\n`;
+  }
+  if (lang === 'java') {
+    return `import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        // ${title}\n    }\n}\n`;
+  }
+  return `# ${title}\n# Read input from stdin and print exact output\n`;
+}
+
 export function PracticeWorkspaceClient({
   problem,
+  languageVariants,
   prevProblem,
   nextProblem,
   initialCode,
@@ -59,6 +78,7 @@ export function PracticeWorkspaceClient({
   problemHrefPrefix = '/practice',
 }: {
   problem: PracticeProblem;
+  languageVariants?: Partial<Record<PracticeLang, PracticeProblem>>;
   prevProblem: { id: string; title: string } | null;
   nextProblem: { id: string; title: string } | null;
   initialCode?: string;
@@ -69,7 +89,11 @@ export function PracticeWorkspaceClient({
   backLabel?: string;
   problemHrefPrefix?: string;
 }) {
-  const [code, setCode] = useState(initialCode || problem.starterCode);
+  const initialLang = toPracticeLang(problem.language);
+  const [activeLanguage, setActiveLanguage] = useState<PracticeLang>(initialLang);
+  const [codeByLang, setCodeByLang] = useState<Partial<Record<PracticeLang, string>>>(() => ({
+    [initialLang]: initialCode || problem.starterCode,
+  }));
   const [status, setStatus] = useState<PracticeStatus>(initialStatus);
   const [starred, setStarred] = useState<boolean>(initialStarred);
   const [leftTab, setLeftTab] = useState<'description' | 'hints' | 'solution' | 'results'>(
@@ -80,10 +104,39 @@ export function PracticeWorkspaceClient({
   const [consoleHeight, setConsoleHeight] = useState(240);
   const [isDraggingSplit, setIsDraggingSplit] = useState(false);
 
+  const activeVariant =
+    languageVariants?.[activeLanguage] ??
+    (activeLanguage === problem.language ? problem : undefined);
+  const activeProblem = activeVariant ?? problem;
+
+  const starterForActiveLang =
+    activeVariant?.starterCode ?? buildFallbackStarter(activeLanguage, problem.title);
+  const code = codeByLang[activeLanguage] ?? starterForActiveLang;
+
+  const setCode = (next: string) => {
+    setCodeByLang((prev) => ({ ...prev, [activeLanguage]: next }));
+  };
+
   const interactiveRun = useInteractiveRun({
-    language: problem.language,
+    language: activeLanguage,
     code,
   });
+
+  const handleLanguageChange = (nextLang: PracticeLang) => {
+    if (nextLang === activeLanguage) return;
+    interactiveRun.resetTerminal();
+    setTestOutcomes(null);
+    setActiveLanguage(nextLang);
+    setCodeByLang((prev) => {
+      if (prev[nextLang] !== undefined) return prev;
+      const nextVar =
+        languageVariants?.[nextLang] ?? (nextLang === problem.language ? problem : undefined);
+      return {
+        ...prev,
+        [nextLang]: nextVar?.starterCode ?? buildFallbackStarter(nextLang, problem.title),
+      };
+    });
+  };
   const {
     running,
     waitingForInput,
@@ -143,7 +196,7 @@ export function PracticeWorkspaceClient({
     try {
       for (const tc of problem.testCases) {
         const res = await executeStudentCode({
-          language: problem.language,
+          language: activeLanguage,
           code,
           stdin: tc.input,
         });
@@ -162,9 +215,22 @@ export function PracticeWorkspaceClient({
         });
       }
       setTestOutcomes(outcomes);
-      if (lastExec) setExecResult(lastExec);
-
       const allPassed = outcomes.length > 0 && outcomes.every((o) => o.passed);
+      if (lastExec) {
+        if (!allPassed && !lastExec.stderr && !lastExec.codeSense) {
+          const failed = outcomes.filter((o) => !o.passed);
+          const logical = buildLogicalErrorReport({
+            language: activeLanguage,
+            failedTests: failed,
+            passedCount: outcomes.length - failed.length,
+            totalCount: outcomes.length,
+          });
+          setExecResult({ ...lastExec, codeSense: logical });
+        } else {
+          setExecResult(lastExec);
+        }
+      }
+
       const nextStatus: PracticeStatus = allPassed ? 'solved' : 'attempted';
       setStatus(nextStatus);
       await persistProgress({ status: nextStatus, code });
@@ -289,7 +355,7 @@ export function PracticeWorkspaceClient({
                     <ShieldAlert className="h-4 w-4 text-amber-600" />
                     Error-Handling Focus
                   </div>
-                  <p className="mt-1">{problem.errorHandlingFocus}</p>
+                  <p className="mt-1">{activeProblem.errorHandlingFocus}</p>
                 </div>
 
                 <div className="grid gap-3 sm:grid-cols-2">
@@ -361,7 +427,7 @@ export function PracticeWorkspaceClient({
                   <Lightbulb className="h-4 w-4 text-amber-500" />
                   Problem-Solving Hints
                 </h2>
-                {problem.hints.map((h, i) => (
+                {activeProblem.hints.map((h, i) => (
                   <div
                     key={i}
                     className="rounded-xl border border-[#DCE6F7] bg-[#F6F9FF] p-3.5 text-sm text-[#1A2D54]"
@@ -377,13 +443,13 @@ export function PracticeWorkspaceClient({
                 <h2 className="font-display text-base font-bold text-[#0D2558]">
                   Approach &amp; Verified Solution
                 </h2>
-                <p className="text-sm text-[#425475]">{problem.solutionExplanation}</p>
+                <p className="text-sm text-[#425475]">{activeProblem.solutionExplanation}</p>
                 <div className="overflow-hidden rounded-xl border border-[#24407A] bg-[#0D1F42]">
                   <div className="border-b border-white/10 bg-[#132957] px-3.5 py-2 font-mono text-[11px] uppercase text-[#E2E8F0]">
-                    {problem.language}
+                    {activeProblem.language}
                   </div>
                   <pre className="overflow-x-auto p-4 font-mono text-xs leading-6 text-[#E2E8F0]">
-                    <code>{problem.solutionCode}</code>
+                    <code>{activeProblem.solutionCode}</code>
                   </pre>
                 </div>
               </div>
@@ -464,13 +530,22 @@ export function PracticeWorkspaceClient({
           <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-[#9FB4C2] bg-[#FAF9F7] shadow-sm">
             {/* Action Toolbar */}
             <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[#B8CAD6] bg-[#EFF4F7] px-3.5 py-2">
-              <span className="rounded-t-md border border-b-0 border-[#B8CAD6] border-t-2 border-t-[#E8A09A] bg-[#FAF9F7] px-3 py-1 font-mono text-[11px] font-semibold uppercase text-[#243B4B]">
-                ● {problem.language}
-              </span>
+              <div className="flex items-center gap-2">
+                <select
+                  aria-label="Select programming language"
+                  value={activeLanguage}
+                  onChange={(e) => handleLanguageChange(e.target.value as PracticeLang)}
+                  className="rounded-lg border border-[#9FB4C2] bg-white px-3 py-1 font-mono text-xs font-semibold text-[#0D2558] focus:border-[#1D4ED8] focus:outline-none"
+                >
+                  <option value="python">Python</option>
+                  <option value="c">C</option>
+                  <option value="java">Java</option>
+                </select>
+              </div>
               <div className="flex items-center gap-2">
                 <button
                   type="button"
-                  onClick={() => setCode(problem.starterCode)}
+                  onClick={() => setCode(starterForActiveLang)}
                   className="inline-flex items-center gap-1.5 rounded-full border border-[#9FB4C2] bg-white px-3 py-1.5 text-xs font-semibold text-[#243B4B] transition hover:bg-[#E7EEF3]"
                 >
                   <RotateCcw className="h-3.5 w-3.5" />
@@ -500,7 +575,7 @@ export function PracticeWorkspaceClient({
             {/* Code Editor */}
             <div className="min-h-[200px] flex-1 bg-[#FAF9F7]">
               <CodeEditor
-                language={problem.language}
+                language={activeLanguage}
                 value={code}
                 onChange={setCode}
                 onRunShortcut={handleRun}

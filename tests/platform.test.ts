@@ -6,6 +6,11 @@ import {
 import { generatePersonalizedRoadmap } from '@/lib/roadmap/engine';
 import { evaluateTestCases } from '@/lib/execution/evaluator';
 import { formatBeginnerError } from '@/lib/execution/error-helper';
+import {
+  analyzeDiagnosticWithCodeSense,
+  buildLogicalErrorReport,
+  sanitizeDiagnosticText,
+} from '@/lib/execution/codesense';
 import { detectInputPrompts } from '@/lib/execution/input-prompts';
 import { calculateLevelFromXp, isCollegeEmail } from '@/lib/constants/academy';
 import { checkRateLimit } from '@/lib/security/rate-limit';
@@ -656,5 +661,74 @@ int main(void) {
     const adj = getAdjacentPracticeExercises('ex-c-1');
     expect(adj.prev).toBeNull();
     expect(adj.next?.id).toBe('ex-c-2');
+  });
+
+  it('produces structured CodeSense diagnostics across difficulty levels, prioritization, safety redaction, and logical evidence', () => {
+    // 1. Context-aware Python case-mismatch detection + beginner/intermediate/advanced levels
+    const pyCode = 'total = 10\nprint(Total)';
+    const pyReport = analyzeDiagnosticWithCodeSense({
+      language: 'python',
+      rawStderr: 'File "/tmp/run/main.py", line 2, in <module>\nNameError: name \'Total\' is not defined',
+      sourceCode: pyCode,
+    });
+    expect(pyReport?.errors[0].category).toBe('Runtime Errors');
+    expect(pyReport?.errors[0].location?.line).toBe(2);
+    expect(pyReport?.errors[0].title).toMatch(/Case Mismatch/i);
+    expect(pyReport?.errors[0].levels.beginner.whyItHappened).toContain('total');
+    expect(pyReport?.errors[0].levels.intermediate.whatHappened).toBeTruthy();
+    expect(pyReport?.errors[0].levels.advanced.howToFix).toBeTruthy();
+
+    // 2. Prioritizes critical errors before warnings & preserves missing semicolon fix unless in assessmentMode
+    const cCode = '#include <stdio.h>\nint main(void) {\n    int x = 5;\n    printf("%d", x)\n    return 0;\n}';
+    const cStderr = [
+      "main.c:3:9: warning: unused variable 'unusedVar' [-Wunused-variable]",
+      "main.c:4:20: error: expected ';' before 'return'",
+    ].join('\n');
+    const cReport = analyzeDiagnosticWithCodeSense({
+      language: 'c',
+      rawStderr: cStderr,
+      sourceCode: cCode,
+    });
+    expect(cReport?.errors.length).toBe(2);
+    expect(cReport?.errors[0].severity).toBe('error');
+    expect(cReport?.errors[0].category).toBe('Syntax Errors');
+    expect(cReport?.errors[0].suggestedCode).toContain(';');
+    expect(cReport?.errors[1].category).toBe('Warnings');
+
+    const cAssessReport = analyzeDiagnosticWithCodeSense({
+      language: 'c',
+      rawStderr: cStderr,
+      sourceCode: cCode,
+      assessmentMode: true,
+    });
+    expect(cAssessReport?.errors[0].suggestedCode).toBeUndefined();
+
+    // 3. Unknown error safely reports uncertainty & clamps fabricated out-of-range lines
+    const unknown = analyzeDiagnosticWithCodeSense({
+      language: 'python',
+      rawStderr: 'File "<exec>", line 999\nWeirdOpaqueFailure: internal state mismatch',
+      sourceCode: 'print(1)',
+    });
+    expect(unknown?.errors[0].category).toBe('Unknown Errors');
+    expect(unknown?.errors[0].location).toBeUndefined();
+    expect(unknown?.errors[0].uncertaintyNote).toMatch(/could not be determined/i);
+
+    // 4. Logical errors derived reliably from failed test evidence
+    const logical = buildLogicalErrorReport({
+      language: 'java',
+      failedTests: [{ label: 'Parity check', input: '4', expected: 'Even', actual: 'even' }],
+      passedCount: 1,
+      totalCount: 2,
+    });
+    expect(logical?.errors[0].category).toBe('Logical Errors');
+    expect(logical?.errors[0].title).toMatch(/Capitalization/i);
+
+    // 5. Privacy & security redaction of secrets and server paths
+    const sanitized = sanitizeDiagnosticText(
+      'C:\\Users\\admin\\AppData\\Local\\Temp\\runner\\main.c:1: GEMINI_API_KEY=AQ.dummyTestKey1234567890 Bearer dummy.jwt.token'
+    );
+    expect(sanitized).not.toContain('dummyTestKey');
+    expect(sanitized).not.toContain('dummy.jwt');
+    expect(sanitized).not.toContain('AppData');
   });
 });

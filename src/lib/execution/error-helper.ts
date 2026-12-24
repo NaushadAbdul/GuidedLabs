@@ -153,20 +153,41 @@ function getRulesForLanguage(language: SupportedLanguage): ErrorHintRule[] {
   }
 }
 
+import {
+  analyzeDiagnosticWithCodeSense,
+  sanitizeDiagnosticText,
+  type CodeSenseReport,
+} from './codesense';
+
 export function formatBeginnerError(
   language: SupportedLanguage,
-  rawStderr: string
-): { cleanedStderr: string; friendlyHint?: string } {
-  const trimmed = String(rawStderr || '').trim();
-  if (!trimmed) {
-    return { cleanedStderr: '' };
+  rawStderr: string,
+  sourceCode?: string,
+  assessmentMode?: boolean
+): { cleanedStderr: string; friendlyHint?: string; codeSense?: CodeSenseReport | null } {
+  const cleanedStderr = sanitizeDiagnosticText(rawStderr);
+  if (!cleanedStderr) {
+    return { cleanedStderr: '', codeSense: null };
   }
 
+  const codeSense = analyzeDiagnosticWithCodeSense({
+    language,
+    rawStderr: cleanedStderr,
+    sourceCode,
+    assessmentMode,
+  });
+
+  const primary = codeSense?.errors[0];
   const rules = getRulesForLanguage(language);
-  const matched = rules.find((r) => r.pattern.test(trimmed));
+  const matched = rules.find((r) => r.pattern.test(cleanedStderr));
+
+  const friendlyHint = primary
+    ? `${primary.title}: ${primary.levels.beginner.howToFix}`
+    : matched?.hint;
 
   return {
-    cleanedStderr: trimmed,
-    friendlyHint: matched?.hint,
+    cleanedStderr,
+    friendlyHint,
+    codeSense,
   };
 }

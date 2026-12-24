@@ -33,10 +33,15 @@ export function getAdjacentPracticeProblems(id: string): {
   prev: PracticeProblem | null;
   next: PracticeProblem | null;
 } {
-  const idx = ALL_PRACTICE_PROBLEMS.findIndex((p) => p.id === id);
+  const current = getPracticeProblemById(id);
+  if (!current) return { prev: null, next: null };
+
+  const sheet = PRACTICE_SHEETS.find((s) => s.courseSlug === current.courseSlug);
+  const pool = sheet ? sheet.topics.flatMap((t) => t.problems) : ALL_PRACTICE_PROBLEMS;
+  const idx = pool.findIndex((p) => p.id === id);
   if (idx === -1) return { prev: null, next: null };
   return {
-    prev: idx > 0 ? ALL_PRACTICE_PROBLEMS[idx - 1] : null,
-    next: idx + 1 < ALL_PRACTICE_PROBLEMS.length ? ALL_PRACTICE_PROBLEMS[idx + 1] : null,
+    prev: idx > 0 ? pool[idx - 1] : null,
+    next: idx + 1 < pool.length ? pool[idx + 1] : null,
   };
 }

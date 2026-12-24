@@ -3,6 +3,7 @@ import { PracticeWorkspaceClient } from '@/components/practice/PracticeWorkspace
 import {
   getAdjacentPracticeExercises,
   getPracticeExerciseById,
+  getPracticeExerciseVariants,
 } from '@/data/practice-exercises-bank';
 import type { PracticeStatus } from '@/data/practice-types';
 import { getAdminDb, getAuthenticatedUser } from '@/lib/firebase/admin';
@@ -19,6 +20,7 @@ export default async function PracticeExerciseSolverPage({
   if (!problem) notFound();
 
   const { prev, next } = getAdjacentPracticeExercises(problemId);
+  const languageVariants = getPracticeExerciseVariants(problemId);
   const user = await getAuthenticatedUser();
 
   let entry:
@@ -43,6 +45,7 @@ export default async function PracticeExerciseSolverPage({
   return (
     <PracticeWorkspaceClient
       problem={problem}
+      languageVariants={languageVariants}
       prevProblem={prev ? { id: prev.id, title: prev.title } : null}
       nextProblem={next ? { id: next.id, title: next.title } : null}
       initialCode={entry?.code}
