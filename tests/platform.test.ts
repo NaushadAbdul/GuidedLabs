@@ -33,7 +33,12 @@ import {
   EXERCISE_SHEETS,
   getAdjacentPracticeExercises,
   getPracticeExerciseById,
+  getPracticeExerciseVariants,
 } from '@/data/practice-exercises-bank';
+import {
+  getPracticeProblemVariants,
+  PRACTICE_SHEETS,
+} from '@/data/practice-bank';
 import {
   buildGrandTestQuestions,
   buildModuleExamQuestions,
@@ -616,20 +621,20 @@ int main(void) {
     expect(cHint.friendlyHint).toMatch(/semicolon/i);
   });
 
-  it('provides 60 PDF-derived Practice Exercises with identical questions and language-specific solutions across Python, C, and Java', () => {
+  it('provides 104 PDF-derived Practice Exercises (60 Python PDF + 44 DSA PDF) with identical questions and language-specific solutions across Python, C, and Java', () => {
     expect(EXERCISE_SHEETS.map((s) => s.language)).toEqual(['python', 'c', 'java']);
-    expect(ALL_PRACTICE_EXERCISES.length).toBe(180);
+    expect(ALL_PRACTICE_EXERCISES.length).toBe(312);
 
     const [pySheet, cSheet, javaSheet] = EXERCISE_SHEETS;
     const pyProblems = pySheet.topics.flatMap((t) => t.problems);
     const cProblems = cSheet.topics.flatMap((t) => t.problems);
     const javaProblems = javaSheet.topics.flatMap((t) => t.problems);
 
-    expect(pyProblems.length).toBe(60);
-    expect(cProblems.length).toBe(60);
-    expect(javaProblems.length).toBe(60);
+    expect(pyProblems.length).toBe(104);
+    expect(cProblems.length).toBe(104);
+    expect(javaProblems.length).toBe(104);
 
-    for (let i = 0; i < 60; i++) {
+    for (let i = 0; i < 104; i++) {
       const py = pyProblems[i];
       const c = cProblems[i];
       const j = javaProblems[i];
@@ -661,6 +666,18 @@ int main(void) {
     const adj = getAdjacentPracticeExercises('ex-c-1');
     expect(adj.prev).toBeNull();
     expect(adj.next?.id).toBe('ex-c-2');
+
+    // Verify DSA_Questions.pdf problems are present in both Practice Exercises and DSA Practice with all 3 language variants
+    expect(PRACTICE_SHEETS[0].topics.length).toBe(15);
+    const exDsaVars = getPracticeExerciseVariants('ex-dsa-python-dsa-1');
+    expect(exDsaVars.python?.title).toBe('Bitwise Even or Odd Check');
+    expect(exDsaVars.c?.language).toBe('c');
+    expect(exDsaVars.java?.language).toBe('java');
+
+    const dsaVars = getPracticeProblemVariants('dsa-python-dsa-44');
+    expect(dsaVars.python?.title).toBe('Longest Common Subsequence (LCS Length)');
+    expect(dsaVars.c?.language).toBe('c');
+    expect(dsaVars.java?.language).toBe('java');
   });
 
   it('produces structured CodeSense diagnostics across difficulty levels, prioritization, safety redaction, and logical evidence', () => {

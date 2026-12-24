@@ -3,6 +3,7 @@ import { PracticeWorkspaceClient } from '@/components/practice/PracticeWorkspace
 import {
   getAdjacentPracticeProblems,
   getPracticeProblemById,
+  getPracticeProblemVariants,
   type PracticeStatus,
 } from '@/data/practice-bank';
 import { getAdminDb, getAuthenticatedUser } from '@/lib/firebase/admin';
@@ -21,6 +22,7 @@ export default async function PracticeProblemPage({
   }
 
   const { prev, next } = getAdjacentPracticeProblems(problem.id);
+  const languageVariants = getPracticeProblemVariants(problem.id);
   const user = await getAuthenticatedUser();
 
   let initialStatus: PracticeStatus = 'not_started';
@@ -51,6 +53,7 @@ export default async function PracticeProblemPage({
   return (
     <PracticeWorkspaceClient
       problem={problem}
+      languageVariants={languageVariants}
       prevProblem={prev ? { id: prev.id, title: prev.title } : null}
       nextProblem={next ? { id: next.id, title: next.title } : null}
       initialCode={initialCode}
