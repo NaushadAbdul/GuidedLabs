@@ -18,7 +18,6 @@ import {
   Megaphone,
   Pin,
   Route,
-  Search,
   ShieldCheck,
   Terminal,
   Trophy,
@@ -375,20 +374,6 @@ export function AppShell({
               />
               <Link href={userSummary ? '/paths' : '/'} className="shrink-0 rounded-lg lg:hidden">
                 <AcademyLogo size={32} />
-              </Link>
-              <Link
-                href="/courses"
-                aria-label="Search courses"
-                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/85 bg-white/80 text-[#3583C6] shadow-sm transition hover:bg-white md:hidden"
-              >
-                <Search className="h-4 w-4" />
-              </Link>
-              <Link
-                href="/courses"
-                className="hidden w-full max-w-sm items-center gap-2 rounded-full border border-white/85 bg-white/80 px-4 py-2 text-sm text-[#6E859C] shadow-sm backdrop-blur-md transition hover:bg-white md:inline-flex"
-              >
-                <Search className="h-4 w-4 shrink-0 text-[#3583C6]" />
-                <span className="truncate">Search for courses, topics...</span>
               </Link>
             </div>
 

@@ -38,17 +38,11 @@ export async function AcademyPageFrame({
 
   let userSummary: AppShellUserSummary | null = null;
   if (data?.profile) {
-    const continueHref = !data.hasCompletedAssessment
-      ? '/assessment'
-      : data.hasStartedCourse && data.recommendedNextLesson
-        ? `/courses/${data.recommendedNextLesson.courseSlug}/lessons/${data.recommendedNextLesson.lessonSlug}`
-        : '/courses';
+    const continueHref = !data.hasCompletedAssessment ? '/assessment' : '/courses';
 
     const continueLabel = !data.hasCompletedAssessment
       ? 'Start Skill Assessment'
-      : data.hasStartedCourse
-        ? 'Continue Learning'
-        : 'Explore Courses';
+      : 'Explore Courses';
 
     userSummary = {
       id: data.profile.id,
