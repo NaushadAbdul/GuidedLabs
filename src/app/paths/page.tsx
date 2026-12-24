@@ -144,13 +144,14 @@ export default async function MyLearningPage() {
                   variant="blue"
                   size="custom"
                   href={
-                    data.recommendedNextLesson
+                    data.hasStartedCourse && data.recommendedNextLesson
                       ? `/courses/${data.recommendedNextLesson.courseSlug}/lessons/${data.recommendedNextLesson.lessonSlug}`
                       : '/courses'
                   }
                   className="px-5 py-2.5 text-sm font-semibold"
                 >
-                  Continue Learning <ArrowRight className="h-4 w-4" />
+                  {data.hasStartedCourse ? 'Continue Learning' : 'Explore Courses'}{' '}
+                  <ArrowRight className="h-4 w-4" />
                 </SpecularButton>
                 <Link
                   href="/assessment"
@@ -198,13 +199,13 @@ export default async function MyLearningPage() {
               variant="blue"
               size="custom"
               href={
-                data.recommendedNextLesson
+                data.hasStartedCourse && data.recommendedNextLesson
                   ? `/courses/${data.recommendedNextLesson.courseSlug}/lessons/${data.recommendedNextLesson.lessonSlug}`
                   : '/courses'
               }
               className="mt-5 w-full max-w-[220px] px-5 py-2.5 text-sm font-semibold"
             >
-              Start Learning →
+              {data.hasStartedCourse ? 'Continue Learning →' : 'Explore Courses →'}
             </SpecularButton>
           </div>
         </section>
@@ -266,7 +267,7 @@ export default async function MyLearningPage() {
         <div className="grid gap-6 lg:grid-cols-12">
           {/* Left Column */}
           <div className="min-w-0 space-y-6 lg:col-span-7">
-            {data.recommendedNextLesson && (
+            {data.hasStartedCourse && data.recommendedNextLesson ? (
               <div className="rounded-xl border border-border-strong bg-bg-secondary p-5">
                 <div className="flex items-center justify-between">
                   <span className="rounded bg-bg-elevated px-2 py-0.5 text-xs font-semibold uppercase tracking-wider text-text-heading">
@@ -288,6 +289,29 @@ export default async function MyLearningPage() {
                     className="inline-flex items-center gap-2 rounded-lg bg-[#2D6BA3] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#215382]"
                   >
                     Open Interactive Lesson <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                </div>
+              </div>
+            ) : (
+              <div className="rounded-xl border border-border-strong bg-bg-secondary p-5">
+                <div className="flex items-center justify-between">
+                  <span className="rounded bg-bg-elevated px-2 py-0.5 text-xs font-semibold uppercase tracking-wider text-text-heading">
+                    Explore Courses
+                  </span>
+                  <span className="text-xs text-text-muted">Getting Started</span>
+                </div>
+                <h2 className="mt-2.5 font-display text-[20px] font-semibold leading-snug text-text-primary">
+                  Choose Your First Course
+                </h2>
+                <p className="mt-1.5 text-sm font-normal text-text-secondary">
+                  Browse the catalog to pick Python, C, Java, SQL, or Web tracks and start coding interactively.
+                </p>
+                <div className="mt-4">
+                  <Link
+                    href="/courses"
+                    className="inline-flex items-center gap-2 rounded-lg bg-[#2D6BA3] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#215382]"
+                  >
+                    Explore Courses <ArrowRight className="h-3.5 w-3.5" />
                   </Link>
                 </div>
               </div>

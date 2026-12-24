@@ -40,13 +40,15 @@ export async function AcademyPageFrame({
   if (data?.profile) {
     const continueHref = !data.hasCompletedAssessment
       ? '/assessment'
-      : data.recommendedNextLesson
+      : data.hasStartedCourse && data.recommendedNextLesson
         ? `/courses/${data.recommendedNextLesson.courseSlug}/lessons/${data.recommendedNextLesson.lessonSlug}`
         : '/courses';
 
     const continueLabel = !data.hasCompletedAssessment
       ? 'Start Skill Assessment'
-      : 'Continue Learning';
+      : data.hasStartedCourse
+        ? 'Continue Learning'
+        : 'Explore Courses';
 
     userSummary = {
       id: data.profile.id,

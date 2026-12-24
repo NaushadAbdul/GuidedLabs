@@ -41,6 +41,7 @@ export interface StudentDashboardData {
     sort_order: number;
   }[];
   hasCompletedAssessment: boolean;
+  hasStartedCourse: boolean;
   latestAssessmentId: string | null;
   certificates: {
     certificate_code: string;
@@ -68,6 +69,7 @@ export const loadStudentDashboardData = cache(async (): Promise<StudentDashboard
     projectsSnap,
     attemptsSnap,
     certsSnap,
+    exploredSnap,
     publishedCourses,
   ] = await Promise.all([
     safe(db.collection('profiles').doc(user.uid).get()),
@@ -94,6 +96,7 @@ export const loadStudentDashboardData = cache(async (): Promise<StudentDashboard
         .get()
     ),
     safe(db.collection('certificates').where('user_id', '==', user.uid).get()),
+    safe(db.collection('saved_code').doc(`explored_course_${user.uid}`).get()),
     getPublishedCoursesLive(),
   ]);
 
@@ -166,6 +169,17 @@ export const loadStudentDashboardData = cache(async (): Promise<StudentDashboard
 
   const roadmapItems: StudentDashboardData['roadmapItems'] = [];
 
+  const exploredCourseSlug =
+    exploredSnap && exploredSnap.exists && typeof exploredSnap.data()?.course_slug === 'string'
+      ? (exploredSnap.data()!.course_slug as string)
+      : null;
+
+  const hasStartedCourse = Boolean(
+    exploredCourseSlug ||
+      progressRows.length > 0 ||
+      (certsSnap && !certsSnap.empty)
+  );
+
   let recommendedNextLesson: StudentDashboardData['recommendedNextLesson'] = null;
   if (coursesInProgress.length > 0) {
     const active = coursesInProgress[0];
@@ -176,6 +190,22 @@ export const loadStudentDashboardData = cache(async (): Promise<StudentDashboard
       lessonTitle: active.nextLessonTitle,
       reason: 'Continue your active course in progress',
     };
+  }
+
+  if (!recommendedNextLesson && exploredCourseSlug) {
+    const exploredCourse = publishedCourses.find((c) => c.slug === exploredCourseSlug);
+    if (exploredCourse?.lessons[0]) {
+      const nextLesson =
+        exploredCourse.lessons.find((l) => !completedMap.has(`${exploredCourse.slug}:${l.slug}`)) ??
+        exploredCourse.lessons[0];
+      recommendedNextLesson = {
+        courseSlug: exploredCourse.slug,
+        courseTitle: exploredCourse.title,
+        lessonSlug: nextLesson.slug,
+        lessonTitle: nextLesson.title,
+        reason: 'Continue the course you explored',
+      };
+    }
   }
 
   if (!recommendedNextLesson && publishedCourses[0]?.lessons[0]) {
@@ -240,6 +270,7 @@ export const loadStudentDashboardData = cache(async (): Promise<StudentDashboard
       : [],
     roadmapItems,
     hasCompletedAssessment: Boolean(attemptsSnap && !attemptsSnap.empty),
+    hasStartedCourse,
     latestAssessmentId: attemptsSnap && !attemptsSnap.empty ? attemptsSnap.docs[0].id : null,
     certificates: certsSnap
       ? certsSnap.docs.map((d) => ({

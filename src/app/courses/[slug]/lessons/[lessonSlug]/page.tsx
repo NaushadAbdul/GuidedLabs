@@ -51,6 +51,18 @@ export default async function LessonPage({
         .collection('exams')
         .where('course_slug', '==', slug)
         .get(),
+      db
+        .collection('saved_code')
+        .doc(`explored_course_${user.uid}`)
+        .set(
+          {
+            course_slug: slug,
+            lesson_slug: lessonSlug,
+            updated_at: new Date().toISOString(),
+          },
+          { merge: true }
+        )
+        .catch(() => {}),
     ]);
 
     const completedSet: string[] = [];

@@ -63,6 +63,14 @@ export default async function CourseDetailPage({
         .where('course_slug', '==', course.slug)
         .get(),
       db.collection('course_exams').doc(user.uid).collection('exams').doc(course.slug).get(),
+      db
+        .collection('saved_code')
+        .doc(`explored_course_${user.uid}`)
+        .set(
+          { course_slug: course.slug, updated_at: new Date().toISOString() },
+          { merge: true }
+        )
+        .catch(() => {}),
     ]);
 
     for (const d of progSnap.docs) completedSlugs.add(d.data().lesson_slug);
