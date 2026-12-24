@@ -562,7 +562,7 @@ export function LessonWorkspace({
         <section
           aria-label="Concept and task workspace"
           style={{ width: `${leftPanePct}%` }}
-          className="flex min-h-[500px] w-full shrink-0 flex-col border-b border-border-subtle bg-bg-secondary/35 max-lg:!w-full lg:min-h-0 lg:border-b-0"
+          className="flex w-full shrink-0 flex-col border-b border-border-subtle bg-bg-secondary/35 max-lg:!w-full lg:min-h-0 lg:border-b-0"
         >
           {/* Concept & Task Bar with Flip Mode Toggle */}
           <div className="flex shrink-0 items-center justify-between gap-2 border-b border-border-subtle bg-bg-elevated/90 px-4 py-2.5">
@@ -607,13 +607,13 @@ export function LessonWorkspace({
             </button>
           </div>
 
-          {/* 3D Flip Card Stage */}
+          {/* 3D Flip Card Stage (flows naturally on mobile/tablet; 3D flip inside fixed viewport on desktop) */}
           <div
-            className="relative min-h-0 flex-1 overflow-hidden"
+            className="relative lg:min-h-0 lg:flex-1 lg:overflow-hidden"
             style={{ perspective: '1400px' }}
           >
             <div
-              className="relative h-full w-full"
+              className="relative w-full max-lg:!transform-none lg:h-full"
               style={{
                 transformStyle: 'preserve-3d',
                 transition: 'transform 0.55s cubic-bezier(0.22, 1, 0.36, 1)',
@@ -623,8 +623,8 @@ export function LessonWorkspace({
               {/* FRONT FACE: 12-Part Rich Lesson Experience */}
               <div
                 aria-hidden={isFlipped}
-                className={`absolute inset-0 space-y-4 overflow-y-auto p-4 sm:p-5 ${
-                  isFlipped ? 'pointer-events-none' : 'pointer-events-auto'
+                className={`space-y-4 p-4 sm:p-5 lg:absolute lg:inset-0 lg:overflow-y-auto ${
+                  isFlipped ? 'hidden lg:block lg:pointer-events-none' : 'block lg:pointer-events-auto'
                 }`}
                 style={{ backfaceVisibility: 'hidden' }}
               >
@@ -882,12 +882,11 @@ export function LessonWorkspace({
               {/* BACK FACE (FLIPPED): Step-by-Step Hints & Solution Walkthrough */}
               <div
                 aria-hidden={!isFlipped}
-                className={`absolute inset-0 space-y-4 overflow-y-auto bg-bg-secondary/60 p-4 sm:p-5 ${
-                  isFlipped ? 'pointer-events-auto' : 'pointer-events-none'
+                className={`space-y-4 bg-bg-secondary/60 p-4 sm:p-5 lg:absolute lg:inset-0 lg:overflow-y-auto lg:[transform:rotateY(180deg)] ${
+                  isFlipped ? 'block lg:pointer-events-auto' : 'hidden lg:block lg:pointer-events-none'
                 }`}
                 style={{
                   backfaceVisibility: 'hidden',
-                  transform: 'rotateY(180deg)',
                 }}
               >
                 {/* Progressive Hints */}
@@ -1109,8 +1108,8 @@ export function LessonWorkspace({
 
           {/* Unified Editor + Adjustable Output Terminal Container */}
           <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-[#FAF9F7]">
-            {/* Interactive Code Editor (Full Remaining Height) */}
-            <div className="min-h-[160px] flex-1">
+            {/* Interactive Code Editor (Explicit height on mobile so Monaco never collapses; flex-1 on desktop) */}
+            <div className="h-[260px] shrink-0 sm:h-[300px] lg:h-auto lg:min-h-[160px] lg:flex-1 lg:shrink">
               <CodeEditor
                 language={lesson.exercise.language}
                 value={code}
