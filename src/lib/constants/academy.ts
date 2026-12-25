@@ -95,7 +95,7 @@ export interface MainNavSubItem {
 export interface MainNavItem {
   href: string;
   label: string;
-  icon: 'Route' | 'BookOpen' | 'ClipboardCheck' | 'Code2' | 'Terminal' | 'User';
+  icon: 'Route' | 'BookOpen' | 'ClipboardCheck' | 'Code2' | 'Terminal' | 'Wrench' | 'User';
   children?: readonly MainNavSubItem[];
 }
 
@@ -113,5 +113,6 @@ export const MAIN_NAV_ITEMS: readonly MainNavItem[] = [
     ],
   },
   { href: '/playground', label: 'Coding Playground', icon: 'Terminal' },
+  { href: '/lab-setup', label: 'Lab Setup', icon: 'Wrench' },
   { href: '/profile', label: 'My Profile', icon: 'User' },
 ];

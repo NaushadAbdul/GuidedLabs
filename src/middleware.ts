@@ -9,6 +9,7 @@ const PROTECTED_PREFIXES = [
   '/assignments',
   '/projects',
   '/achievements',
+  '/lab-setup',
   '/profile',
   '/ai-lab',
 ];

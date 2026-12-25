@@ -22,6 +22,7 @@ import {
   Terminal,
   Trophy,
   User,
+  Wrench,
 } from 'lucide-react';
 import { AcademyLogo } from '@/components/brand/AcademyLogo';
 import { PageTransition } from '@/components/layout/PageTransition';
@@ -49,6 +50,7 @@ const ICON_MAP = {
   ListChecks,
   Trophy,
   User,
+  Wrench,
 } as const;
 
 export interface AppShellUserSummary {

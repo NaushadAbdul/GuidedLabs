@@ -254,7 +254,7 @@ export default async function MyLearningPage() {
           </div>
         </section>
 
-        {/* Daily Coding Mission */}
+        {/* Asist Code of the Day */}
         <section className="min-w-0">
           <DailyChallengeCard challenge={dailyChallenge} />
         </section>

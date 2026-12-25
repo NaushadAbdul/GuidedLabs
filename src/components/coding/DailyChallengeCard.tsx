@@ -37,7 +37,7 @@ export function DailyChallengeCard({ challenge }: { challenge: DailyChallenge })
         setStatusMsg({
           ok: true,
           text: data.alreadyCompletedToday
-            ? 'Passed! You already claimed today’s Daily Mission XP.'
+            ? 'Passed! You already claimed today’s Asist Code of the Day XP.'
             : `Passed! +${data.xpAwarded} XP awarded to your account.`,
         });
       } else {
@@ -62,7 +62,7 @@ export function DailyChallengeCard({ challenge }: { challenge: DailyChallenge })
           </div>
           <div>
             <h3 className="font-display text-base font-semibold text-text-primary">
-              Daily Coding Mission: {challenge.title}
+              Asist Code of the Day: {challenge.title}
             </h3>
             <p className="text-xs text-text-muted">{challenge.dateKey}</p>
           </div>
@@ -75,7 +75,7 @@ export function DailyChallengeCard({ challenge }: { challenge: DailyChallenge })
       <p className="mt-3 text-sm text-text-secondary">{challenge.prompt}</p>
 
       <textarea
-        aria-label="Daily coding mission editor"
+        aria-label="Asist Code of the Day editor"
         value={code}
         onChange={(e) => setCode(e.target.value)}
         rows={4}
