@@ -26,19 +26,26 @@ jobs:
 
   post-deploy-smoke-and-rollback:
     needs: verify
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.PRODUCTION_URL != ''
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
-      - name: Probe /api/health
-        id: probe
-        continue-on-error: true
+      - name: Probe /api/health and trigger rollback if needed
+        env:
+          PRODUCTION_URL: ${{ vars.PRODUCTION_URL }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: |
+          if [ -z "$PRODUCTION_URL" ]; then
+            echo "PRODUCTION_URL variable not set; skipping remote smoke probe."
+            exit 0
+          fi
           sleep 15
-          curl --fail --silent --max-time 10 "${{ vars.PRODUCTION_URL }}/api/health" | grep -q '"ok":true'
-      - name: Automated Vercel Rollback on Health Failure
-        if: steps.probe.outcome == 'failure' && secrets.VERCEL_TOKEN != ''
-        run: |
-          npx --yes vercel@latest rollback --token="${{ secrets.VERCEL_TOKEN }}" --yes
+          if ! curl --fail --silent --max-time 10 "$PRODUCTION_URL/api/health" | grep -q '"ok":true'; then
+            echo "Health probe failed!"
+            if [ -n "$VERCEL_TOKEN" ]; then
+              npx --yes vercel@latest rollback --token="$VERCEL_TOKEN" --yes
+            fi
+            exit 1
+          fi
 
   nightly-database-backup:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
@@ -51,16 +58,20 @@ jobs:
           cache: 'npm'
       - run: npm ci --omit=dev
       - name: Export compressed Supabase snapshot
-        if: env.SUPABASE_URL != '' && env.SUPABASE_SERVICE_ROLE_KEY != ''
+        id: backup
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           BACKUP_DIR: backups
-        run: node scripts/backup-supabase.mjs
-      - name: Upload encrypted backup artifact
-        if: env.SUPABASE_URL != '' && env.SUPABASE_SERVICE_ROLE_KEY != ''
-        env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_SERVICE_ROLE_KEY" ]; then
+            echo "has_backup=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          node scripts/backup-supabase.mjs
+          echo "has_backup=true" >> "$GITHUB_OUTPUT"
+      - name: Upload compressed backup artifact
+        if: steps.backup.outputs.has_backup == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: supabase-backup-${{ github.run_id }}

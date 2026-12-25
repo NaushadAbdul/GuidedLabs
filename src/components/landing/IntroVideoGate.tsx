@@ -7,6 +7,7 @@ export function IntroVideoGate() {
   const [fading, setFading] = useState(false);
   const [dismissed, setDismissed] = useState(false);
   const [useCover, setUseCover] = useState(true);
+  const [needsManualTap, setNeedsManualTap] = useState(false);
 
   const dismissIntro = useCallback(() => {
     setFading(true);
@@ -38,18 +39,23 @@ export function IntroVideoGate() {
     updateResponsiveFit();
   }, [updateResponsiveFit]);
 
-  useEffect(() => {
-    if (dismissed) return;
+  const tryStartPlayback = useCallback(() => {
     const video = videoRef.current;
-    if (!video) return;
-
+    if (!video || dismissed) return;
     enforcePlaybackSettings();
     const playPromise = video.play();
-    if (playPromise && typeof playPromise.catch === 'function') {
-      playPromise.catch(() => {
-        // Autoplay fallback: user can still tap Skip Intro
-      });
+    if (playPromise && typeof playPromise.then === 'function') {
+      playPromise
+        .then(() => setNeedsManualTap(false))
+        .catch(() => {
+          setNeedsManualTap(true);
+        });
     }
+  }, [dismissed, enforcePlaybackSettings]);
+
+  useEffect(() => {
+    if (dismissed) return;
+    tryStartPlayback();
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -66,7 +72,7 @@ export function IntroVideoGate() {
       window.removeEventListener('resize', updateResponsiveFit);
       window.removeEventListener('orientationchange', updateResponsiveFit);
     };
-  }, [dismissed, dismissIntro, enforcePlaybackSettings, updateResponsiveFit]);
+  }, [dismissed, dismissIntro, tryStartPlayback, updateResponsiveFit]);
 
   if (dismissed) return null;
 
@@ -74,6 +80,7 @@ export function IntroVideoGate() {
     <div
       role="dialog"
       aria-label="Platform introduction video"
+      onClick={needsManualTap ? tryStartPlayback : undefined}
       className={`fixed inset-0 z-50 flex h-[100dvh] w-full items-center justify-center overflow-hidden bg-[radial-gradient(circle_at_center,#102B63_0%,#06132E_58%,#030814_100%)] transition-opacity duration-500 ${
         fading ? 'pointer-events-none opacity-0' : 'opacity-100'
       }`}
@@ -86,7 +93,7 @@ export function IntroVideoGate() {
         playsInline
         preload="auto"
         onLoadedMetadata={enforcePlaybackSettings}
-        onCanPlay={enforcePlaybackSettings}
+        onCanPlay={tryStartPlayback}
         onPlay={enforcePlaybackSettings}
         onEnded={dismissIntro}
         onError={dismissIntro}
@@ -97,9 +104,22 @@ export function IntroVideoGate() {
         }
       />
 
+      {needsManualTap && (
+        <button
+          type="button"
+          onClick={tryStartPlayback}
+          className="fixed left-1/2 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/40 bg-black/65 px-5 py-2.5 text-sm font-semibold text-white backdrop-blur-md transition hover:bg-black/80"
+        >
+          Tap to Play Intro (2x)
+        </button>
+      )}
+
       <button
         type="button"
-        onClick={dismissIntro}
+        onClick={(e) => {
+          e.stopPropagation();
+          dismissIntro();
+        }}
         style={{
           bottom: 'max(1.25rem, env(safe-area-inset-bottom))',
           right: 'max(1.25rem, env(safe-area-inset-right))',

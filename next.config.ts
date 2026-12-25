@@ -24,12 +24,12 @@ const nextConfig: NextConfig = {
           { key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains' },
         ],
       },
-      {
-        source: '/(badges|images|videos|wasm|workers)/:path*',
+      ...(['badges', 'images', 'videos', 'wasm', 'workers'] as const).map((dir) => ({
+        source: `/${dir}/:path*`,
         headers: [
           { key: 'Cache-Control', value: 'public, max-age=2592000, stale-while-revalidate=86400' },
         ],
-      },
+      })),
     ];
   },
   webpack: (config, { isServer }) => {
