@@ -24,6 +24,7 @@ import {
 } from 'lucide-react';
 import { AcademyLogo } from '@/components/brand/AcademyLogo';
 import { CodeEditor } from '@/components/coding/CodeEditor';
+import { CompilerFlipContainer } from '@/components/compiler-viz/CompilerFlipContainer';
 import { FlowchartVisualizerPane } from '@/components/playground/FlowchartVisualizerPane';
 import { InteractiveTerminal } from '@/components/playground/InteractiveTerminal';
 import { TerminalVisualizerPanel } from '@/components/playground/TerminalVisualizerPanel';
@@ -735,118 +736,125 @@ export function ProjectWorkspaceClient({
             </div>
           )}
 
-          {/* Full Remaining Height Editor */}
-          <div className="min-h-[180px] flex-1">
-            <CodeEditor
-              language={project.language}
-              value={code}
-              onChange={setCode}
-              onRunShortcut={handleRun}
-              highlightedLine={highlightedLine}
-              height="100%"
-              frameless
-            />
-          </div>
-
-          {/* Draggable Horizontal Splitter */}
-          <div
-            role="separator"
-            aria-orientation="horizontal"
-            aria-label="Resize project terminal panel"
-            onPointerDown={handleOutputResizeStart}
-            onDoubleClick={() => setOutputHeight(260)}
-            title="Drag to resize terminal (double-click to reset)"
-            className="group flex h-2 shrink-0 cursor-row-resize touch-none items-center justify-center border-y border-[#2C303A] bg-[#20232A] hover:bg-[#2A2F3A]"
+          {/* Full Remaining Height Editor + Terminal wrapped in 3D Compiler Flip */}
+          <CompilerFlipContainer
+            language={project.language}
+            code={code}
+            onHighlightLine={setHighlightedLine}
+            className="bg-[#FAF9F7]"
           >
-            <span
-              className={`h-0.5 w-12 rounded-full ${
-                isDraggingOutput ? 'bg-[#60A5FA]' : 'bg-[#4B5563] group-hover:bg-[#60A5FA]'
-              }`}
-            />
-          </div>
+            <div className="min-h-[180px] flex-1">
+              <CodeEditor
+                language={project.language}
+                value={code}
+                onChange={setCode}
+                onRunShortcut={handleRun}
+                highlightedLine={highlightedLine}
+                height="100%"
+                frameless
+              />
+            </div>
 
-          {/* Integrated Dark Terminal / Flowchart / Visualizer */}
-          <div
-            style={{ height: `${outputHeight}px` }}
-            className="flex shrink-0 flex-col bg-[#181A1F] text-[#E5E7EB]"
-          >
-            <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[#2C303A] bg-[#20232A] px-3 text-xs font-medium">
-              <div className="flex flex-wrap items-center">
-                <button
-                  type="button"
-                  onClick={() => setBottomTab('terminal')}
-                  className={`inline-flex items-center gap-1.5 border-r border-[#2C303A] px-4 py-2 transition ${
-                    bottomTab === 'terminal'
-                      ? 'bg-[#181A1F] font-semibold text-white'
-                      : 'text-[#9CA3AF] hover:bg-[#1B1E24] hover:text-white'
-                  }`}
-                >
-                  <Terminal className="h-3.5 w-3.5" /> Output
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setBottomTab('flowchart');
-                    setOutputHeight((h) => Math.max(h, 360));
-                  }}
-                  className={`inline-flex items-center gap-1.5 border-r border-[#2C303A] px-4 py-2 transition ${
-                    bottomTab === 'flowchart'
-                      ? 'bg-[#181A1F] font-semibold text-white'
-                      : 'text-[#9CA3AF] hover:bg-[#1B1E24] hover:text-white'
-                  }`}
-                >
-                  <GitBranch className="h-3.5 w-3.5" /> Flowchart
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setBottomTab('visualizer');
-                    setOutputHeight((h) => Math.max(h, 420));
-                  }}
-                  className={`inline-flex items-center gap-1.5 border-r border-[#2C303A] px-4 py-2 transition ${
-                    bottomTab === 'visualizer'
-                      ? 'bg-[#181A1F] font-semibold text-white'
-                      : 'text-[#9CA3AF] hover:bg-[#1B1E24] hover:text-white'
-                  }`}
-                >
-                  <Play className="h-3 w-3" /> Visualizer
-                </button>
+            {/* Draggable Horizontal Splitter */}
+            <div
+              role="separator"
+              aria-orientation="horizontal"
+              aria-label="Resize project terminal panel"
+              onPointerDown={handleOutputResizeStart}
+              onDoubleClick={() => setOutputHeight(260)}
+              title="Drag to resize terminal (double-click to reset)"
+              className="group flex h-2 shrink-0 cursor-row-resize touch-none items-center justify-center border-y border-[#2C303A] bg-[#20232A] hover:bg-[#2A2F3A]"
+            >
+              <span
+                className={`h-0.5 w-12 rounded-full ${
+                  isDraggingOutput ? 'bg-[#60A5FA]' : 'bg-[#4B5563] group-hover:bg-[#60A5FA]'
+                }`}
+              />
+            </div>
+
+            {/* Integrated Dark Terminal / Flowchart / Visualizer */}
+            <div
+              style={{ height: `${outputHeight}px` }}
+              className="flex shrink-0 flex-col bg-[#181A1F] text-[#E5E7EB]"
+            >
+              <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[#2C303A] bg-[#20232A] px-3 text-xs font-medium">
+                <div className="flex flex-wrap items-center">
+                  <button
+                    type="button"
+                    onClick={() => setBottomTab('terminal')}
+                    className={`inline-flex items-center gap-1.5 border-r border-[#2C303A] px-4 py-2 transition ${
+                      bottomTab === 'terminal'
+                        ? 'bg-[#181A1F] font-semibold text-white'
+                        : 'text-[#9CA3AF] hover:bg-[#1B1E24] hover:text-white'
+                    }`}
+                  >
+                    <Terminal className="h-3.5 w-3.5" /> Output
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setBottomTab('flowchart');
+                      setOutputHeight((h) => Math.max(h, 360));
+                    }}
+                    className={`inline-flex items-center gap-1.5 border-r border-[#2C303A] px-4 py-2 transition ${
+                      bottomTab === 'flowchart'
+                        ? 'bg-[#181A1F] font-semibold text-white'
+                        : 'text-[#9CA3AF] hover:bg-[#1B1E24] hover:text-white'
+                    }`}
+                  >
+                    <GitBranch className="h-3.5 w-3.5" /> Flowchart
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setBottomTab('visualizer');
+                      setOutputHeight((h) => Math.max(h, 420));
+                    }}
+                    className={`inline-flex items-center gap-1.5 border-r border-[#2C303A] px-4 py-2 transition ${
+                      bottomTab === 'visualizer'
+                        ? 'bg-[#181A1F] font-semibold text-white'
+                        : 'text-[#9CA3AF] hover:bg-[#1B1E24] hover:text-white'
+                    }`}
+                  >
+                    <Play className="h-3 w-3" /> Visualizer
+                  </button>
+                </div>
+              </div>
+
+              <div className="min-h-0 flex-1 overflow-auto">
+                {bottomTab === 'visualizer' ? (
+                  <div className="h-full min-h-[260px] p-2">
+                    <TerminalVisualizerPanel
+                      language={project.language}
+                      code={code}
+                      stdin={interactiveRun.stdinLines.join('\n')}
+                      onHighlightLine={setHighlightedLine}
+                      onClose={() => setBottomTab('terminal')}
+                    />
+                  </div>
+                ) : bottomTab === 'flowchart' ? (
+                  <div className="h-full min-h-[260px] p-2">
+                    <FlowchartVisualizerPane
+                      language={project.language}
+                      code={code}
+                      stdinLines={interactiveRun.stdinLines}
+                      execResult={execResult}
+                      onSelectLine={setHighlightedLine}
+                    />
+                  </div>
+                ) : (
+                  <InteractiveTerminal
+                    running={running}
+                    waitingForInput={waitingForInput}
+                    liveOutput={liveOutput}
+                    result={execResult}
+                    idleMessage="Click Run Code to execute your project program."
+                    onSubmitInput={(val) => void submitInput(val)}
+                  />
+                )}
               </div>
             </div>
-
-            <div className="min-h-0 flex-1 overflow-auto">
-              {bottomTab === 'visualizer' ? (
-                <div className="h-full min-h-[260px] p-2">
-                  <TerminalVisualizerPanel
-                    language={project.language}
-                    code={code}
-                    stdin={interactiveRun.stdinLines.join('\n')}
-                    onHighlightLine={setHighlightedLine}
-                    onClose={() => setBottomTab('terminal')}
-                  />
-                </div>
-              ) : bottomTab === 'flowchart' ? (
-                <div className="h-full min-h-[260px] p-2">
-                  <FlowchartVisualizerPane
-                    language={project.language}
-                    code={code}
-                    stdinLines={interactiveRun.stdinLines}
-                    execResult={execResult}
-                    onSelectLine={setHighlightedLine}
-                  />
-                </div>
-              ) : (
-                <InteractiveTerminal
-                  running={running}
-                  waitingForInput={waitingForInput}
-                  liveOutput={liveOutput}
-                  result={execResult}
-                  idleMessage="Click Run Code to execute your project program."
-                  onSubmitInput={(val) => void submitInput(val)}
-                />
-              )}
-            </div>
-          </div>
+          </CompilerFlipContainer>
         </section>
       </div>
     </div>

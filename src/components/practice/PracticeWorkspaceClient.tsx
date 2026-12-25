@@ -16,6 +16,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { CodeEditor } from '@/components/coding/CodeEditor';
+import { CompilerFlipContainer } from '@/components/compiler-viz/CompilerFlipContainer';
 import { InteractiveTerminal } from '@/components/playground/InteractiveTerminal';
 import type {
   PracticeDifficulty,
@@ -103,6 +104,7 @@ export function PracticeWorkspaceClient({
   const [testOutcomes, setTestOutcomes] = useState<TestRunOutcome[] | null>(null);
   const [consoleHeight, setConsoleHeight] = useState(240);
   const [isDraggingSplit, setIsDraggingSplit] = useState(false);
+  const [highlightedLine, setHighlightedLine] = useState<number | null>(null);
 
   const activeVariant =
     languageVariants?.[activeLanguage] ??
@@ -572,60 +574,68 @@ export function PracticeWorkspaceClient({
               </div>
             </div>
 
-            {/* Code Editor */}
-            <div className="min-h-[200px] flex-1 bg-[#FAF9F7]">
-              <CodeEditor
-                language={activeLanguage}
-                value={code}
-                onChange={setCode}
-                onRunShortcut={handleRun}
-                height="100%"
-                frameless
-              />
-            </div>
-
-            {/* Draggable Horizontal Splitter */}
-            <div
-              role="separator"
-              aria-orientation="horizontal"
-              aria-label="Resize terminal height"
-              onPointerDown={handleSplitterPointerDown}
-              className="group flex h-2 shrink-0 cursor-row-resize touch-none items-center justify-center border-y border-[#2C303A] bg-[#20232A] transition-colors hover:bg-[#2A2F3A]"
+            {/* Code Editor + Terminal wrapped in 3D Compiler Flip */}
+            <CompilerFlipContainer
+              language={activeLanguage}
+              code={code}
+              onHighlightLine={setHighlightedLine}
+              className="bg-[#FAF9F7]"
             >
-              <span
-                className={`h-0.5 w-12 rounded-full transition-colors ${
-                  isDraggingSplit
-                    ? 'bg-[#60A5FA]'
-                    : 'bg-[#4B5563] group-hover:bg-[#60A5FA]'
-                }`}
-              />
-            </div>
-
-            {/* Bottom Dark Terminal */}
-            <div
-              style={{ height: `${consoleHeight}px` }}
-              className="flex shrink-0 flex-col bg-[#181A1F] text-[#E5E7EB]"
-            >
-              <div className="flex shrink-0 items-center justify-between gap-2 border-b border-[#2C303A] bg-[#20232A] px-3 text-xs font-medium">
-                <div className="flex items-center">
-                  <span className="inline-flex items-center gap-1.5 border-r border-[#2C303A] bg-[#181A1F] px-4 py-2 font-semibold text-white">
-                    <Terminal className="h-3.5 w-3.5" />
-                    Output
-                  </span>
-                </div>
-              </div>
-
-              <div className="min-h-0 flex-1">
-                <InteractiveTerminal
-                  running={running}
-                  waitingForInput={waitingForInput}
-                  liveOutput={liveOutput}
-                  result={execResult}
-                  idleMessage="Click Run Code or Submit & Check to test your solution."
-                  onSubmitInput={(val) => void submitInput(val)}
+              <div className="min-h-[200px] flex-1 bg-[#FAF9F7]">
+                <CodeEditor
+                  language={activeLanguage}
+                  value={code}
+                  onChange={setCode}
+                  onRunShortcut={handleRun}
+                  highlightedLine={highlightedLine}
+                  height="100%"
+                  frameless
                 />
               </div>
-            </div>
+
+              {/* Draggable Horizontal Splitter */}
+              <div
+                role="separator"
+                aria-orientation="horizontal"
+                aria-label="Resize terminal height"
+                onPointerDown={handleSplitterPointerDown}
+                className="group flex h-2 shrink-0 cursor-row-resize touch-none items-center justify-center border-y border-[#2C303A] bg-[#20232A] transition-colors hover:bg-[#2A2F3A]"
+              >
+                <span
+                  className={`h-0.5 w-12 rounded-full transition-colors ${
+                    isDraggingSplit
+                      ? 'bg-[#60A5FA]'
+                      : 'bg-[#4B5563] group-hover:bg-[#60A5FA]'
+                  }`}
+                />
+              </div>
+
+              {/* Bottom Dark Terminal */}
+              <div
+                style={{ height: `${consoleHeight}px` }}
+                className="flex shrink-0 flex-col bg-[#181A1F] text-[#E5E7EB]"
+              >
+                <div className="flex shrink-0 items-center justify-between gap-2 border-b border-[#2C303A] bg-[#20232A] px-3 text-xs font-medium">
+                  <div className="flex items-center">
+                    <span className="inline-flex items-center gap-1.5 border-r border-[#2C303A] bg-[#181A1F] px-4 py-2 font-semibold text-white">
+                      <Terminal className="h-3.5 w-3.5" />
+                      Output
+                    </span>
+                  </div>
+                </div>
+
+                <div className="min-h-0 flex-1">
+                  <InteractiveTerminal
+                    running={running}
+                    waitingForInput={waitingForInput}
+                    liveOutput={liveOutput}
+                    result={execResult}
+                    idleMessage="Click Run Code or Submit & Check to test your solution."
+                    onSubmitInput={(val) => void submitInput(val)}
+                  />
+                </div>
+              </div>
+            </CompilerFlipContainer>
           </div>
         </section>
       </div>

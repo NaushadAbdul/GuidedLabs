@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { AcademyLogo } from '@/components/brand/AcademyLogo';
 import { CodeEditor } from '@/components/coding/CodeEditor';
+import { CompilerFlipContainer } from '@/components/compiler-viz/CompilerFlipContainer';
 import { FlowchartVisualizerPane } from '@/components/playground/FlowchartVisualizerPane';
 import { InteractiveTerminal } from '@/components/playground/InteractiveTerminal';
 import { TerminalVisualizerPanel } from '@/components/playground/TerminalVisualizerPanel';
@@ -437,7 +438,12 @@ export function PlaygroundClient({
             showFlowchart ? 'lg:col-span-7 lg:border-r' : 'h-[calc(100dvh-96px)] lg:col-span-12'
           }`}
         >
-          <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-[#9FB4C2] bg-[#FAF9F7] shadow-sm">
+          <CompilerFlipContainer
+            language={language}
+            code={code}
+            onHighlightLine={setHighlightedLine}
+            className="rounded-xl border border-[#9FB4C2] bg-[#FAF9F7] shadow-sm"
+          >
             <div className="min-h-[180px] flex-1">
               <CodeEditor
                 language={language}
@@ -591,7 +597,7 @@ export function PlaygroundClient({
                 </div>
               )}
             </div>
-          </div>
+          </CompilerFlipContainer>
         </section>
 
         {/* RIGHT: Optional Flowchart Visualization Pane */}

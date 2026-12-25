@@ -29,6 +29,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { CodeEditor } from '@/components/coding/CodeEditor';
+import { CompilerFlipContainer } from '@/components/compiler-viz/CompilerFlipContainer';
 import { SimpleMarkdown } from '@/components/common/SimpleMarkdown';
 import { CourseArtwork } from '@/components/courses/CourseArtwork';
 import { LessonVisualDiagrams } from '@/components/courses/LessonVisualDiagrams';
@@ -1106,8 +1107,13 @@ export function LessonWorkspace({
             </div>
           )}
 
-          {/* Unified Editor + Adjustable Output Terminal Container */}
-          <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-[#FAF9F7]">
+          {/* Unified Editor + Adjustable Output Terminal Container wrapped in 3D Compiler Flip */}
+          <CompilerFlipContainer
+            language={lesson.exercise.language}
+            code={code}
+            onHighlightLine={setHighlightedLine}
+            className="bg-[#FAF9F7]"
+          >
             {/* Interactive Code Editor (Explicit height on mobile so Monaco never collapses; flex-1 on desktop) */}
             <div className="h-[260px] shrink-0 sm:h-[300px] lg:h-auto lg:min-h-[160px] lg:flex-1 lg:shrink">
               <CodeEditor
@@ -1353,7 +1359,7 @@ export function LessonWorkspace({
               )}
             </div>
           </div>
-          </div>
+          </CompilerFlipContainer>
         </section>
       </div>
     </div>
