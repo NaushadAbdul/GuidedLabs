@@ -17,7 +17,7 @@ export function AcademyLogo({
   return (
     <div className="inline-flex items-center gap-3 select-none">
       <Image
-        src="/images/asist-crest.png"
+        src="/images/asist-crest.webp"
         alt="Amrita Sai logo"
         width={size}
         height={size}

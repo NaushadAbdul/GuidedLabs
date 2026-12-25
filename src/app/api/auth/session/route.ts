@@ -2,16 +2,17 @@ import { NextResponse } from 'next/server';
 import { isConfiguredAdminEmail, isPrivilegedRole } from '@/lib/admin/auth';
 import { COLLEGE_EMAIL_ERROR, isCollegeEmail } from '@/lib/constants/academy';
 import { getAdminAuth, getAdminDb, SESSION_COOKIE_NAME } from '@/lib/firebase/admin';
-import { checkRateLimit } from '@/lib/security/rate-limit';
+import { checkRateLimitAsync, rateLimitHeaders } from '@/lib/security/rate-limit';
+import { getClientIp, isHttpsRequest, verifySameOrigin } from '@/lib/security/request-guard';
 
 const FIVE_DAYS_MS = 5 * 24 * 60 * 60 * 1000;
 
 export async function POST(request: Request) {
-  const clientIp =
-    request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
-    request.headers.get('x-real-ip')?.trim() ||
-    'unknown';
-  const rate = checkRateLimit({
+  const originError = verifySameOrigin(request);
+  if (originError) return originError;
+
+  const clientIp = getClientIp(request);
+  const rate = await checkRateLimitAsync({
     key: `auth-session:${clientIp}`,
     limit: 25,
     windowMs: 60_000,
@@ -19,7 +20,7 @@ export async function POST(request: Request) {
   if (!rate.allowed) {
     return NextResponse.json(
       { error: `Too many sign-in attempts. Retry in ${rate.retryAfterSec}s.` },
-      { status: 429 }
+      { status: 429, headers: rateLimitHeaders(rate, 25) }
     );
   }
 
@@ -98,10 +99,7 @@ export async function POST(request: Request) {
 
     const hasProfile = Boolean(profileSnap?.exists);
 
-    const forwardedProto = request.headers.get('x-forwarded-proto');
-    const isHttps =
-      forwardedProto === 'https' ||
-      (forwardedProto == null && request.url.startsWith('https://'));
+    const isHttps = isHttpsRequest(request) || process.env.NODE_ENV === 'production';
 
     const response = NextResponse.json({
       ok: true,

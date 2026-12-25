@@ -1,7 +1,10 @@
 import { NextResponse } from 'next/server';
 import { getAdminDb, getAuthenticatedUser } from '@/lib/firebase/admin';
 import { isRemoteRunnerConfigured } from '@/lib/firebase/config';
-import { checkRateLimit } from '@/lib/security/rate-limit';
+import { observeApiRoute } from '@/lib/observability/observe-route';
+import { CircuitOpenError, withCircuitBreaker } from '@/lib/resilience/circuit-breaker';
+import { checkRateLimitAsync, rateLimitHeaders } from '@/lib/security/rate-limit';
+import { getClientIp, verifySameOrigin } from '@/lib/security/request-guard';
 import { remoteExecutionSchema } from '@/lib/validation/schemas';
 
 export const maxDuration = 20;
@@ -17,6 +20,10 @@ const ONLINECOMPILER_LANGUAGE_MAP = {
 } as const;
 
 export async function POST(request: Request) {
+  return observeApiRoute('/api/execute', request, async () => {
+  const originError = verifySameOrigin(request);
+  if (originError) return originError;
+
   if (!isRemoteRunnerConfigured()) {
     return NextResponse.json(
       {
@@ -29,17 +36,14 @@ export async function POST(request: Request) {
   }
 
   const user = await getAuthenticatedUser(request);
-  const clientIp =
-    request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
-    request.headers.get('x-real-ip')?.trim() ||
-    'unknown';
+  const clientIp = getClientIp(request);
   const rateKey = user ? `exec:${user.uid}` : `anon:${clientIp}`;
 
-  const rate = checkRateLimit({ key: rateKey, limit: 20, windowMs: 60_000 });
+  const rate = await checkRateLimitAsync({ key: rateKey, limit: 20, windowMs: 60_000 });
   if (!rate.allowed) {
     return NextResponse.json(
       { error: `Rate limit reached. Retry in ${rate.retryAfterSec}s.`, runner: 'onlinecompiler.io' },
-      { status: 429 }
+      { status: 429, headers: rateLimitHeaders(rate, 20) }
     );
   }
 
@@ -82,19 +86,29 @@ export async function POST(request: Request) {
   };
 
   try {
-    const res = await fetch(endpoint, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: apiKey,
+    const res = await withCircuitBreaker(
+      'onlinecompiler',
+      async () => {
+        const upstream = await fetch(endpoint, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: apiKey,
+          },
+          signal: AbortSignal.timeout(15_000),
+          body: JSON.stringify({
+            compiler,
+            code: sourceCode,
+            input: stdin,
+          }),
+        });
+        if (upstream.status >= 500) {
+          throw new Error(`OnlineCompiler HTTP ${upstream.status}`);
+        }
+        return upstream;
       },
-      signal: AbortSignal.timeout(15_000),
-      body: JSON.stringify({
-        compiler,
-        code: sourceCode,
-        input: stdin,
-      }),
-    });
+      { failureThreshold: 5, cooldownMs: 30_000 }
+    );
 
     const data = await res.json().catch(() => ({}));
     const durationMs =
@@ -141,6 +155,13 @@ export async function POST(request: Request) {
       runner: 'onlinecompiler.io',
     });
   } catch (err) {
+    if (err instanceof CircuitOpenError) {
+      await logExecution('circuit_open', Date.now() - started);
+      return NextResponse.json(
+        { error: err.message, runner: 'onlinecompiler.io' },
+        { status: 503, headers: { 'Retry-After': String(err.retryAfterSec) } }
+      );
+    }
     const isTimeout =
       err instanceof Error && (err.name === 'TimeoutError' || err.name === 'AbortError');
     if (isTimeout) {
@@ -164,4 +185,5 @@ export async function POST(request: Request) {
       { status: 502 }
     );
   }
+  });
 }

@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { recordAdminAuditLog } from '@/lib/admin/audit';
 import { requireAdminApi } from '@/lib/admin/auth';
+import { paginateArray, parsePaginationParams } from '@/lib/cache/redis-cache';
 import {
   getAllCoursesLive,
   getCourseBySlugLive,
@@ -98,7 +99,17 @@ export async function GET(request: Request) {
     };
   });
 
-  return NextResponse.json({ courses: enriched });
+  const { searchParams } = new URL(request.url);
+  const { page, pageSize } = parsePaginationParams(searchParams, {
+    pageSize: 50,
+    maxPageSize: 100,
+  });
+
+  const paged = paginateArray(enriched, page, pageSize);
+  return NextResponse.json({
+    courses: paged.items,
+    pagination: paged.pagination,
+  });
 }
 
 export async function POST(request: Request) {

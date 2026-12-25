@@ -6,9 +6,13 @@ import {
   syncStudentAchievementsAndCertificates,
   updateLearningStreak,
 } from '@/lib/gamification/service';
+import { verifySameOrigin } from '@/lib/security/request-guard';
 
 export async function POST(request: Request) {
-  const user = await getAuthenticatedUser();
+  const originError = verifySameOrigin(request);
+  if (originError) return originError;
+
+  const user = await getAuthenticatedUser(request);
   const db = getAdminDb();
 
   if (!db) {

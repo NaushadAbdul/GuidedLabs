@@ -83,6 +83,8 @@ function resolveTablesForCollectionGroup(groupName: string): string[] {
       return ['student_projects'];
     case 'modules':
       return ['course_modules'];
+    case 'course_lessons':
+      return ['course_lessons'];
     default:
       return KNOWN_TABLES.has(groupName) ? [groupName] : [];
   }
@@ -308,6 +310,8 @@ class SupabaseDocRef {
   }
 }
 
+const SAFE_JSON_FIELD_REGEX = /^[a-zA-Z0-9_]+$/;
+
 function applyJsonFilter(
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   query: any,
@@ -317,8 +321,8 @@ function applyJsonFilter(
   if (field === '__name__' && op === '==' && typeof value === 'string') {
     return { query: query.eq('doc_id', value), pushed: true };
   }
-  // Only push flat JSONB scalar equality/in filters; nested dot-paths or inequalities stay in JS filter
-  if (field.includes('.') || field === '__name__') {
+  // Only push flat, alphanumeric JSONB scalar equality/in filters; nested or non-identifier paths stay in JS filter
+  if (!SAFE_JSON_FIELD_REGEX.test(field) || field === '__name__') {
     return { query, pushed: false };
   }
   const col = `data->>${field}`;
@@ -420,12 +424,14 @@ class SupabaseQuery {
 
     if (this.isGroup) {
       const tables = resolveTablesForCollectionGroup(this.collectionPath);
+      const groupCollectionFilter =
+        this.collectionPath === 'course_lessons' ? 'lessons' : this.collectionPath;
       const results = await Promise.all(
         tables.map(async (table) => {
           let q = client
             .from(table)
             .select('id, collection_name, parent_path, doc_id, data')
-            .eq('collection_name', this.collectionPath);
+            .eq('collection_name', groupCollectionFilter);
           for (const f of this.filters) {
             q = applyJsonFilter(q, f).query;
           }

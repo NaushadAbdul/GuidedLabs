@@ -8,9 +8,14 @@ import {
   updateLearningStreak,
 } from '@/lib/gamification/service';
 import { generatePersonalizedRoadmap } from '@/lib/roadmap/engine';
+import { withIdempotency } from '@/lib/resilience/idempotency';
+import { verifySameOrigin } from '@/lib/security/request-guard';
 import { assessmentSubmitSchema } from '@/lib/validation/schemas';
 
 export async function POST(request: Request) {
+  const originError = verifySameOrigin(request);
+  if (originError) return originError;
+
   const user = await getAuthenticatedUser(request);
   const db = getAdminDb();
 
@@ -23,6 +28,8 @@ export async function POST(request: Request) {
       { status: 401 }
     );
   }
+
+  return withIdempotency(request, `assessment-submit:${user.uid}`, async () => {
 
   let body: unknown;
   try {
@@ -150,5 +157,6 @@ export async function POST(request: Request) {
     attemptId: attemptRef.id,
     evaluation,
     roadmap: roadmapPlan,
+  });
   });
 }

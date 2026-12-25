@@ -26,6 +26,7 @@ import {
   X,
 } from 'lucide-react';
 import { StudentPixelAvatar } from '@/components/brand/AcademyLogo';
+import { PageTransition } from '@/components/layout/PageTransition';
 import { SkyGlassBackdrop } from '@/components/layout/SkyGlassBackdrop';
 import { useKineticSidebar } from '@/components/ui/sterling-gate-kinetic-navigation';
 import { getFirebaseAuth } from '@/lib/firebase/client';
@@ -168,7 +169,7 @@ export function AdminShell({
         }`}
       >
         <Image
-          src="/images/asist-crest.png"
+          src="/images/asist-crest.webp"
           alt="Amrita Sai crest"
           fill
           sizes="64px"
@@ -194,10 +195,11 @@ export function AdminShell({
       <div className="relative overflow-hidden rounded-2xl border border-white/35 bg-[#1C63B0]/50 shadow-inner">
         <div className="relative h-24 w-full overflow-hidden">
           <Image
-            src="/images/campus-building.jpg"
+            src="/images/campus-building.webp"
             alt="Amrita Sai campus"
             fill
             sizes="220px"
+            loading="lazy"
             className="object-cover object-center"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-[#165196]/90 via-transparent to-transparent" />
@@ -473,7 +475,9 @@ export function AdminShell({
         </header>
 
         <main className="safe-px safe-pb min-w-0 flex-1 py-5 sm:px-6 sm:py-6 lg:px-8">
-          <div className="mx-auto max-w-7xl">{children}</div>
+          <div className="mx-auto max-w-7xl">
+            <PageTransition>{children}</PageTransition>
+          </div>
         </main>
       </div>
     </div>

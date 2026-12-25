@@ -208,10 +208,11 @@ export function OverviewClient({ initialData }: { initialData: OverviewData }) {
             }}
           >
             <Image
-              src="/images/campus-building.jpg"
+              src="/images/campus-building.webp"
               alt=""
               fill
               sizes="420px"
+              loading="lazy"
               className="object-cover object-center opacity-85"
             />
           </div>

@@ -1,10 +1,11 @@
 import { NextResponse } from 'next/server';
 import { getAdminDb, getAuthenticatedUser } from '@/lib/firebase/admin';
 import { syncLeaderboardSnapshot } from '@/lib/gamification/service';
+import { verifySameOrigin } from '@/lib/security/request-guard';
 import { profileUpdateSchema } from '@/lib/validation/schemas';
 
-export async function GET() {
-  const user = await getAuthenticatedUser();
+export async function GET(request: Request) {
+  const user = await getAuthenticatedUser(request);
   const db = getAdminDb();
   if (!db) {
     return NextResponse.json({ error: 'Firebase Admin not configured.' }, { status: 503 });
@@ -22,7 +23,10 @@ export async function GET() {
 }
 
 export async function PATCH(request: Request) {
-  const user = await getAuthenticatedUser();
+  const originError = verifySameOrigin(request);
+  if (originError) return originError;
+
+  const user = await getAuthenticatedUser(request);
   const db = getAdminDb();
   if (!db) {
     return NextResponse.json({ error: 'Firebase Admin not configured.' }, { status: 503 });

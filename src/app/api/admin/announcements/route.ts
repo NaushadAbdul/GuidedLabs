@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { invalidateAnnouncementsCache } from '@/lib/admin/announcements';
 import { recordAdminAuditLog } from '@/lib/admin/audit';
 import { requireAdminApi } from '@/lib/admin/auth';
+import { paginateArray, parsePaginationParams } from '@/lib/cache/redis-cache';
 import { getAdminDb } from '@/lib/firebase/admin';
 
 const announcementCreateSchema = z.object({
@@ -24,6 +25,12 @@ export async function GET(request: Request) {
   const { errorResponse } = await requireAdminApi(request);
   if (errorResponse) return errorResponse;
 
+  const { searchParams } = new URL(request.url);
+  const { page, pageSize } = parsePaginationParams(searchParams, {
+    pageSize: 50,
+    maxPageSize: 100,
+  });
+
   const db = getAdminDb()!;
   const snap = await db.collection('announcements').get();
   const announcements = snap.docs
@@ -32,7 +39,11 @@ export async function GET(request: Request) {
       String(b.created_at ?? '').localeCompare(String(a.created_at ?? ''))
     );
 
-  return NextResponse.json({ announcements });
+  const paged = paginateArray(announcements, page, pageSize);
+  return NextResponse.json({
+    announcements: paged.items,
+    pagination: paged.pagination,
+  });
 }
 
 export async function POST(request: Request) {

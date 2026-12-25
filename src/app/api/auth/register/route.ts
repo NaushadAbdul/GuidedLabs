@@ -8,6 +8,8 @@ import {
 } from '@/lib/constants/academy';
 import { getPlatformGeneralSettings } from '@/lib/admin/settings';
 import { getAdminAuth, getAdminDb } from '@/lib/firebase/admin';
+import { checkRateLimitAsync, rateLimitHeaders } from '@/lib/security/rate-limit';
+import { getClientIp, verifySameOrigin } from '@/lib/security/request-guard';
 import { rollNumberSchema } from '@/lib/validation/schemas';
 
 const precheckSchema = z.object({
@@ -25,6 +27,21 @@ const finalizeSchema = z.object({
 });
 
 export async function POST(request: Request) {
+  const originError = verifySameOrigin(request);
+  if (originError) return originError;
+
+  const rate = await checkRateLimitAsync({
+    key: `auth-register:${getClientIp(request)}`,
+    limit: 20,
+    windowMs: 60_000,
+  });
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { error: `Too many registration requests. Retry in ${rate.retryAfterSec}s.` },
+      { status: 429, headers: rateLimitHeaders(rate, 20) }
+    );
+  }
+
   const adminAuth = getAdminAuth();
   const db = getAdminDb();
 

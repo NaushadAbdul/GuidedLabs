@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
   BookOpen,
@@ -9,9 +9,12 @@ import {
   FolderGit2,
   Layers,
   Play,
+  Search,
 } from 'lucide-react';
 import { CourseArtwork } from '@/components/courses/CourseArtwork';
+import { EmptyState } from '@/components/ui/EmptyState';
 import { SpecularButton } from '@/components/ui/SpecularButton';
+import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import type { CourseDefinition } from '@/types/database';
 
 export function CourseCatalogClient({
@@ -21,6 +24,26 @@ export function CourseCatalogClient({
   courses: CourseDefinition[];
   completedSlugsByCourse?: Record<string, string[]>;
 }) {
+  const [searchQuery, setSearchQuery] = useState('');
+  const [langFilter, setLangFilter] = useState('all');
+  const debouncedSearch = useDebouncedValue(searchQuery, 200);
+
+  const filteredCourses = useMemo(() => {
+    const q = debouncedSearch.trim().toLowerCase();
+    return courses.filter((c) => {
+      if (langFilter !== 'all' && c.primary_language.toLowerCase() !== langFilter) {
+        return false;
+      }
+      if (!q) return true;
+      return (
+        c.title.toLowerCase().includes(q) ||
+        c.subtitle.toLowerCase().includes(q) ||
+        c.category.toLowerCase().includes(q) ||
+        c.primary_language.toLowerCase().includes(q)
+      );
+    });
+  }, [courses, debouncedSearch, langFilter]);
+
   return (
     <div className="space-y-6">
       <div className="template-hero-banner p-6 sm:p-7">
@@ -31,15 +54,58 @@ export function CourseCatalogClient({
           Structured programming and technology courses with concept guides, interactive exercises,
           automated checks, and guided projects.
         </p>
+
+        <div className="mt-4 flex flex-wrap items-center gap-2.5">
+          <div className="relative min-w-[220px] flex-1 sm:max-w-xs">
+            <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-text-muted" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search courses or topics..."
+              aria-label="Search courses or topics"
+              className="w-full rounded-xl border border-border-subtle bg-white/90 py-2 pl-9 pr-3 text-sm text-text-primary placeholder:text-text-muted focus:border-[#1D6EC4] focus:outline-none"
+            />
+          </div>
+          {(['all', 'python', 'c', 'cpp', 'java'] as const).map((lang) => (
+            <button
+              key={lang}
+              type="button"
+              onClick={() => setLangFilter(lang)}
+              className={`rounded-xl px-3 py-1.5 text-xs font-semibold uppercase transition ${
+                langFilter === lang
+                  ? 'bg-[#0D2558] text-white'
+                  : 'border border-border-subtle bg-white/85 text-text-secondary hover:bg-white'
+              }`}
+            >
+              {lang === 'cpp' ? 'C++' : lang}
+            </button>
+          ))}
+        </div>
       </div>
 
-      {courses.length === 0 ? (
-        <div className="template-card p-8 text-center text-sm text-text-muted">
-          No courses are currently available.
-        </div>
+      {filteredCourses.length === 0 ? (
+        <EmptyState
+          icon={<Search className="h-5 w-5" />}
+          title="No matching courses"
+          description={
+            courses.length === 0
+              ? 'No published courses are currently available.'
+              : 'No courses match your current search or language filter.'
+          }
+          actionLabel={courses.length > 0 ? 'Show All Courses' : undefined}
+          onAction={
+            courses.length > 0
+              ? () => {
+                  setSearchQuery('');
+                  setLangFilter('all');
+                }
+              : undefined
+          }
+        />
       ) : (
         <div className="grid gap-6 sm:grid-cols-2">
-          {courses.map((course) => {
+          {filteredCourses.map((course) => {
             const sortedLessons = [...course.lessons].sort((a, b) => a.sort_order - b.sort_order);
             const completedSlugs = new Set(completedSlugsByCourse[course.slug] ?? []);
             const totalLessons = sortedLessons.length;

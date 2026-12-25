@@ -3,13 +3,17 @@ import { askAiMentor } from '@/lib/ai/mentor';
 import { getPlatformAiSettings } from '@/lib/admin/settings';
 import { getAdminDb, getAuthenticatedUser } from '@/lib/firebase/admin';
 import { isFirebaseAdminConfigured } from '@/lib/firebase/config';
-import { checkRateLimit } from '@/lib/security/rate-limit';
+import { checkRateLimitAsync, rateLimitHeaders } from '@/lib/security/rate-limit';
+import { getClientIp, verifySameOrigin } from '@/lib/security/request-guard';
 import { mentorRequestSchema } from '@/lib/validation/schemas';
 
 export async function POST(request: Request) {
-  let userId = 'guest';
+  const originError = verifySameOrigin(request);
+  if (originError) return originError;
+
+  let userId = `ip:${getClientIp(request)}`;
   if (isFirebaseAdminConfigured()) {
-    const user = await getAuthenticatedUser();
+    const user = await getAuthenticatedUser(request);
     if (!user || !user.emailVerified) {
       return NextResponse.json(
         { error: 'Please log in with a verified account to use the AI Learning Mentor.' },
@@ -28,7 +32,7 @@ export async function POST(request: Request) {
   }
 
   const rateLimitCount = Math.max(1, aiSettings.rate_limit_per_10min || 15);
-  const rate = checkRateLimit({
+  const rate = await checkRateLimitAsync({
     key: `ai-mentor:${userId}`,
     limit: rateLimitCount,
     windowMs: 10 * 60_000,
@@ -39,7 +43,7 @@ export async function POST(request: Request) {
       {
         error: `AI Mentor rate limit reached (${rateLimitCount} requests per 10 minutes). Try again in ${rate.retryAfterSec}s.`,
       },
-      { status: 429 }
+      { status: 429, headers: rateLimitHeaders(rate, rateLimitCount) }
     );
   }
 

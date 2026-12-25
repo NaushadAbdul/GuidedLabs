@@ -19,7 +19,9 @@ import type {
   PracticeProblem,
   PracticeStatus,
 } from '@/data/practice-types';
+import { EmptyState } from '@/components/ui/EmptyState';
 import { SpecularButton } from '@/components/ui/SpecularButton';
+import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { getClientAuthHeaders } from '@/lib/firebase/client-headers';
 
 export interface PracticeEntryMap {
@@ -64,6 +66,8 @@ export function PracticeSheetView({
   const router = useRouter();
   const [entries, setEntries] = useState<PracticeEntryMap>(initialEntries);
   const [searchQuery, setSearchQuery] = useState('');
+  const debouncedSearchQuery = useDebouncedValue(searchQuery, 200);
+  const [optimisticError, setOptimisticError] = useState<string | null>(null);
   const [filterMode, setFilterMode] = useState<
     'all' | 'easy' | 'medium' | 'hard' | 'solved' | 'unsolved' | 'starred'
   >('all');
@@ -120,15 +124,25 @@ export function PracticeSheetView({
       starred: patch.starred ?? prev.starred,
       updatedAt: new Date().toISOString(),
     };
+    setOptimisticError(null);
     setEntries((cur) => ({ ...cur, [problemId]: next }));
 
     if (!isAuthenticated) return;
-    const authHeaders = await getClientAuthHeaders();
-    fetch('/api/practice', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', ...authHeaders },
-      body: JSON.stringify({ problemId, ...patch }),
-    }).catch(() => {});
+    try {
+      const authHeaders = await getClientAuthHeaders();
+      const res = await fetch('/api/practice', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...authHeaders },
+        body: JSON.stringify({ problemId, ...patch }),
+      });
+      if (!res.ok) {
+        throw new Error('Could not save change');
+      }
+    } catch {
+      // Optimistic UI rollback when the server rejects or network fails
+      setEntries((cur) => ({ ...cur, [problemId]: prev }));
+      setOptimisticError('Failed to save change — reverted to previous state.');
+    }
   };
 
   const toggleTopic = (topicId: string) => {
@@ -158,7 +172,7 @@ export function PracticeSheetView({
   };
 
   const filteredTopics = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
+    const q = debouncedSearchQuery.trim().toLowerCase();
     return activeSheet.topics.map((topic) => {
       const matching = topic.problems.filter((p) => {
         const entry = entries[p.id];
@@ -178,7 +192,11 @@ export function PracticeSheetView({
       });
       return { ...topic, matching };
     });
-  }, [activeSheet, searchQuery, filterMode, entries]);
+  }, [activeSheet, debouncedSearchQuery, filterMode, entries]);
+
+  const hasVisibleTopic = filteredTopics.some(
+    (t) => t.matching.length > 0 || (!debouncedSearchQuery.trim() && filterMode === 'all')
+  );
 
   return (
     <div className="space-y-6">
@@ -368,15 +386,35 @@ export function PracticeSheetView({
         </div>
 
         {/* Expandable Topic Accordions */}
+        {optimisticError && (
+          <div
+            role="alert"
+            className="mt-3 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700"
+          >
+            {optimisticError}
+          </div>
+        )}
         <div className="mt-5 space-y-3">
+          {!hasVisibleTopic && (
+            <EmptyState
+              icon={<Search className="h-5 w-5" />}
+              title="No matching problems found"
+              description="Try clearing your search text or switching back to all difficulties."
+              actionLabel="Reset Filters"
+              onAction={() => {
+                setSearchQuery('');
+                setFilterMode('all');
+              }}
+            />
+          )}
           {filteredTopics.map((topic) => {
-            const isOpen = expandedTopics.has(topic.id) || searchQuery.trim().length > 0;
+            const isOpen = expandedTopics.has(topic.id) || debouncedSearchQuery.trim().length > 0;
             const solvedCount = topic.problems.filter(
               (p) => (entries[p.id]?.status ?? 'not_started') === 'solved'
             ).length;
             const pct = Math.round((solvedCount / topic.problems.length) * 100);
 
-            if (topic.matching.length === 0 && (searchQuery.trim() || filterMode !== 'all')) {
+            if (topic.matching.length === 0 && (debouncedSearchQuery.trim() || filterMode !== 'all')) {
               return null;
             }
 

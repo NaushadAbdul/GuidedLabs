@@ -1,4 +1,5 @@
 import { ALL_COURSES, CATALOG_COURSE_SLUGS } from '@/data/courses';
+import { deleteCacheKey, getCachedJson, setCachedJson } from '@/lib/cache/redis-cache';
 import { getAdminDb } from '@/lib/firebase/admin';
 import type {
   CourseDefinition,
@@ -24,11 +25,13 @@ export function isAllowedCourseLanguage(course: Pick<CourseDefinition, 'primary_
   return ALLOWED_COURSE_LANGUAGES.has(String(course.primary_language ?? '').toLowerCase());
 }
 
-const COURSES_CACHE_TTL_MS = 60_000;
+const COURSES_CACHE_KEY = 'courses:all:v1';
+const COURSES_CACHE_TTL_SEC = 60;
 let coursesCache: { data: StoredCourseMeta[]; expiresAt: number } | null = null;
 
 export function invalidateCoursesCache(): void {
   coursesCache = null;
+  void deleteCacheKey(COURSES_CACHE_KEY);
 }
 
 function normalizeCourseDoc(
@@ -267,6 +270,12 @@ export async function getAllCoursesLive(): Promise<StoredCourseMeta[]> {
     return coursesCache.data;
   }
 
+  const distributedCached = await getCachedJson<StoredCourseMeta[]>(COURSES_CACHE_KEY);
+  if (distributedCached && distributedCached.length > 0) {
+    coursesCache = { data: distributedCached, expiresAt: Date.now() + COURSES_CACHE_TTL_SEC * 1000 };
+    return distributedCached;
+  }
+
   const staticBySlug = new Map<string, CourseDefinition>(
     ALL_COURSES.map((c) => [c.slug, c])
   );
@@ -307,22 +316,52 @@ export async function getAllCoursesLive(): Promise<StoredCourseMeta[]> {
     }
 
     if (subcollectionDocs.length > 0) {
-      const trees = await Promise.all(
-        subcollectionDocs.map(async (doc) => ({
-          doc,
-          tree: await loadSubcollectionCourseTree(doc.id),
-        }))
-      );
-      for (const { doc, tree } of trees) {
+      // Batch-fetch all course modules and subcollection lessons in 2 queries instead of N * (1 + M) queries.
+      const [allModulesSnap, allLessonsSnap] = await Promise.all([
+        db.collectionGroup('modules').get().catch(() => null),
+        db.collectionGroup('course_lessons').get().catch(() => null),
+      ]);
+
+      const modulesByCourse = new Map<string, CourseModuleDefinition[]>();
+      for (const mDoc of allModulesSnap?.docs ?? []) {
+        const segments = mDoc.ref.path.split('/');
+        if (segments[0] !== 'courses' || segments.length < 4) continue;
+        const cSlug = segments[1];
+        if (!modulesByCourse.has(cSlug)) modulesByCourse.set(cSlug, []);
+        modulesByCourse.get(cSlug)!.push({
+          slug: mDoc.id,
+          ...(mDoc.data() as Omit<CourseModuleDefinition, 'slug'>),
+        });
+      }
+
+      const lessonsByCourse = new Map<string, LessonDefinition[]>();
+      for (const lDoc of allLessonsSnap?.docs ?? []) {
+        const segments = lDoc.ref.path.split('/');
+        if (segments[0] !== 'courses' || segments.length < 6) continue;
+        const cSlug = segments[1];
+        if (!lessonsByCourse.has(cSlug)) lessonsByCourse.set(cSlug, []);
+        lessonsByCourse.get(cSlug)!.push({
+          slug: lDoc.id,
+          ...(lDoc.data() as Omit<LessonDefinition, 'slug'>),
+        });
+      }
+
+      for (const doc of subcollectionDocs) {
         const data = doc.data();
         const base = staticBySlug.get(doc.id);
-        const normalized = normalizeCourseDoc(
-          doc.id,
-          data,
-          base,
-          tree.modules,
-          tree.lessons
-        );
+        let modules = modulesByCourse.get(doc.id);
+        let lessons = lessonsByCourse.get(doc.id);
+
+        if (!modules || !lessons) {
+          const fallbackTree = await loadSubcollectionCourseTree(doc.id);
+          modules = fallbackTree.modules;
+          lessons = fallbackTree.lessons;
+        } else {
+          modules.sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
+          lessons.sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
+        }
+
+        const normalized = normalizeCourseDoc(doc.id, data, base, modules, lessons);
         result.set(doc.id, {
           ...normalized,
           source: base ? 'static' : 'firestore',
@@ -333,7 +372,8 @@ export async function getAllCoursesLive(): Promise<StoredCourseMeta[]> {
     }
 
     const list = Array.from(result.values()).filter(isAllowedCourseLanguage);
-    coursesCache = { data: list, expiresAt: Date.now() + COURSES_CACHE_TTL_MS };
+    coursesCache = { data: list, expiresAt: Date.now() + COURSES_CACHE_TTL_SEC * 1000 };
+    void setCachedJson(COURSES_CACHE_KEY, list, COURSES_CACHE_TTL_SEC);
     return list;
   } catch {
     if (coursesCache) return coursesCache.data;

@@ -24,6 +24,7 @@ import {
   User,
 } from 'lucide-react';
 import { AcademyLogo } from '@/components/brand/AcademyLogo';
+import { PageTransition } from '@/components/layout/PageTransition';
 import { SkyGlassBackdrop } from '@/components/layout/SkyGlassBackdrop';
 import { SpecularButton } from '@/components/ui/SpecularButton';
 import {
@@ -137,7 +138,7 @@ export function AppShell({
     <Link href={href} className="flex flex-col items-center border-b border-white/25 pb-4 text-center">
       <div className="relative h-14 w-14 shrink-0 rounded-full bg-white/20 p-1 ring-1 ring-white/55 shadow-md">
         <Image
-          src="/images/asist-crest.png"
+          src="/images/asist-crest.webp"
           alt="Amrita Sai crest"
           fill
           sizes="56px"
@@ -160,10 +161,11 @@ export function AppShell({
     <div className="relative overflow-hidden rounded-2xl border border-white/35 bg-[#1C63B0]/50 shadow-inner">
       <div className="relative h-24 w-full overflow-hidden">
         <Image
-          src="/images/campus-building.jpg"
+          src="/images/campus-building.webp"
           alt="Amrita Sai campus"
           fill
           sizes="220px"
+          loading="lazy"
           className="object-cover object-center"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-[#165196]/90 via-transparent to-transparent" />
@@ -489,7 +491,7 @@ export function AppShell({
                 </div>
               </div>
             )}
-            {children}
+            <PageTransition>{children}</PageTransition>
           </div>
         </main>
       </div>

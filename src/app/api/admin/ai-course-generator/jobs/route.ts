@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { recordAdminAuditLog } from '@/lib/admin/audit';
 import { requireAdminApi } from '@/lib/admin/auth';
 import { getAdminDb } from '@/lib/firebase/admin';
+import { enqueueBackgroundJob } from '@/lib/queue/job-queue';
 
 const jobUpsertSchema = z.object({
   jobId: z.string().trim().min(4).max(120),
@@ -86,6 +87,20 @@ export async function POST(request: Request) {
   }
 
   const body = await request.json().catch(() => null);
+  if (body && typeof body === 'object' && (body as { mode?: string }).mode === 'enqueue') {
+    const raw = body as { type?: string; payload?: Record<string, unknown> };
+    const jobType =
+      raw.type === 'analytics_rollup' || raw.type === 'nightly_backup'
+        ? raw.type
+        : 'pdf_course_generation';
+    const queued = await enqueueBackgroundJob({
+      type: jobType,
+      payload: raw.payload ?? {},
+      requestedBy: admin.email,
+    });
+    return NextResponse.json({ ok: true, ...queued }, { status: 202 });
+  }
+
   const parsed = jobUpsertSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(

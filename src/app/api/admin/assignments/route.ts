@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { recordAdminAuditLog } from '@/lib/admin/audit';
 import { requireAdminApi } from '@/lib/admin/auth';
+import { paginateArray, parsePaginationParams } from '@/lib/cache/redis-cache';
 import { getAdminDb } from '@/lib/firebase/admin';
 import { awardXpIdempotent } from '@/lib/gamification/service';
 
@@ -86,10 +87,18 @@ export async function GET(request: Request) {
     };
   });
 
+  const { searchParams } = new URL(request.url);
+  const { page, pageSize } = parsePaginationParams(searchParams, {
+    pageSize: 50,
+    maxPageSize: 100,
+  });
+
+  const pagedAssignments = paginateArray(assignments, page, pageSize);
   return NextResponse.json({
-    assignments,
-    assignmentSubmissions,
+    assignments: pagedAssignments.items,
+    assignmentSubmissions: assignmentSubmissions.slice(0, 100),
     exerciseSubmissions,
+    pagination: pagedAssignments.pagination,
   });
 }
 

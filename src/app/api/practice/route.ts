@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getAdminDb, getAuthenticatedUser } from '@/lib/firebase/admin';
+import { withIdempotency } from '@/lib/resilience/idempotency';
+import { verifySameOrigin } from '@/lib/security/request-guard';
 
 export interface PracticeEntry {
   status: 'not_started' | 'attempted' | 'solved';
@@ -38,15 +40,20 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
+  const originError = verifySameOrigin(request);
+  if (originError) return originError;
+
   const user = await getAuthenticatedUser(request);
+  const db = getAdminDb();
+
   if (!user) {
     return NextResponse.json({ error: 'Sign in to save practice progress.' }, { status: 401 });
   }
-
-  const db = getAdminDb();
   if (!db) {
     return NextResponse.json({ error: 'Database not configured.' }, { status: 503 });
   }
+
+  return withIdempotency(request, `practice:${user.uid}`, async () => {
 
   let body: unknown;
   try {
@@ -105,4 +112,5 @@ export async function POST(request: Request) {
       { status: 500 }
     );
   }
+  });
 }

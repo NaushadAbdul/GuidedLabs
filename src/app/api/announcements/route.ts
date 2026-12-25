@@ -1,12 +1,22 @@
 import { NextResponse } from 'next/server';
+import { getPublishedAnnouncementsLive } from '@/lib/admin/announcements';
+import { paginateArray, parsePaginationParams } from '@/lib/cache/redis-cache';
 import { getAdminDb, getAuthenticatedUser } from '@/lib/firebase/admin';
-import type { AdminAnnouncement } from '@/types/database';
 
 export async function GET(request: Request) {
   const db = getAdminDb();
   if (!db) {
-    return NextResponse.json({ announcements: [] });
+    return NextResponse.json({
+      announcements: [],
+      pagination: { page: 1, pageSize: 25, total: 0, totalPages: 1, hasMore: false },
+    });
   }
+
+  const { searchParams } = new URL(request.url);
+  const { page, pageSize } = parsePaginationParams(searchParams, {
+    pageSize: 25,
+    maxPageSize: 100,
+  });
 
   const user = await getAuthenticatedUser(request);
   let branch = '';
@@ -20,26 +30,24 @@ export async function GET(request: Request) {
     }
   }
 
-  const snap = await db
-    .collection('announcements')
-    .where('published', '==', true)
-    .get();
+  const published = await getPublishedAnnouncementsLive();
+  const items = published.filter((a) => {
+    if (a.audience === 'branch' && a.target_branch && branch) {
+      return a.target_branch === branch;
+    }
+    if (a.audience === 'year' && a.target_year && year) {
+      return a.target_year === year;
+    }
+    return true;
+  });
 
-  const items = snap.docs
-    .map((d) => ({ id: d.id, ...(d.data() as Omit<AdminAnnouncement, 'id'>) }))
-    .filter((a) => {
-      if (a.audience === 'branch' && a.target_branch && branch) {
-        return a.target_branch === branch;
-      }
-      if (a.audience === 'year' && a.target_year && year) {
-        return a.target_year === year;
-      }
-      return true;
-    })
-    .sort((a, b) => {
-      if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
-      return b.created_at.localeCompare(a.created_at);
-    });
-
-  return NextResponse.json({ announcements: items });
+  const paged = paginateArray(items, page, pageSize);
+  return NextResponse.json(
+    { announcements: paged.items, pagination: paged.pagination },
+    {
+      headers: {
+        'Cache-Control': 'private, max-age=15, stale-while-revalidate=30',
+      },
+    }
+  );
 }

@@ -10,6 +10,8 @@ import {
 } from '@/lib/exams/engine';
 import { getAdminDb, getAuthenticatedUser } from '@/lib/firebase/admin';
 import { awardXpIdempotent, updateLearningStreak } from '@/lib/gamification/service';
+import { withIdempotency } from '@/lib/resilience/idempotency';
+import { verifySameOrigin } from '@/lib/security/request-guard';
 
 const examSubmitSchema = z.object({
   courseSlug: z.string().min(1).max(120),
@@ -19,6 +21,9 @@ const examSubmitSchema = z.object({
 });
 
 export async function POST(request: Request) {
+  const originError = verifySameOrigin(request);
+  if (originError) return originError;
+
   const user = await getAuthenticatedUser(request);
   const db = getAdminDb();
 
@@ -31,6 +36,8 @@ export async function POST(request: Request) {
       { status: 401 }
     );
   }
+
+  return withIdempotency(request, `exam-submit:${user.uid}`, async () => {
 
   let body: unknown;
   try {
@@ -220,5 +227,6 @@ export async function POST(request: Request) {
   return NextResponse.json({
     ok: true,
     ...graded,
+  });
   });
 }

@@ -1,6 +1,7 @@
 import { GoogleGenAI } from '@google/genai';
 import type { z } from 'zod';
 import { isAiConfigured } from '@/lib/firebase/config';
+import { withCircuitBreaker } from '@/lib/resilience/circuit-breaker';
 
 export function getGeminiModel(): string {
   return process.env.GEMINI_MODEL?.trim() || 'gemini-3.5-flash-lite';
@@ -98,16 +99,33 @@ export async function generateStructuredJson<T>(params: {
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
     const model = candidateModels[Math.min(modelIdx, candidateModels.length - 1)];
     try {
-      const response = await ai.models.generateContent({
-        model,
-        contents: params.prompt,
-        config: {
-          systemInstruction: params.systemInstruction,
-          temperature,
-          maxOutputTokens: params.maxOutputTokens ?? 6000,
-          responseMimeType: 'application/json',
-        },
-      });
+      const response = await withCircuitBreaker(
+        'gemini',
+        () =>
+          Promise.race([
+            ai.models.generateContent({
+              model,
+              contents: params.prompt,
+              config: {
+                systemInstruction: params.systemInstruction,
+                temperature,
+                maxOutputTokens: params.maxOutputTokens ?? 6000,
+                responseMimeType: 'application/json',
+              },
+            }),
+            new Promise<never>((_, reject) =>
+              setTimeout(() => reject(new Error('Gemini API request timed out after 25s.')), 25_000)
+            ),
+          ]),
+        {
+          failureThreshold: 4,
+          cooldownMs: 30_000,
+          shouldCountFailure: (e) => {
+            const msg = e instanceof Error ? e.message : String(e);
+            return !/BILLING_DISABLED|API_KEY_INVALID|PERMISSION_DENIED/i.test(msg);
+          },
+        }
+      );
 
       const rawText = response.text || '';
       const jsonText = extractJsonText(rawText);

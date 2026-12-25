@@ -1,24 +1,37 @@
 import { NextResponse } from 'next/server';
+import { paginateArray, parsePaginationParams } from '@/lib/cache/redis-cache';
 import { getAdminDb, getAuthenticatedUser } from '@/lib/firebase/admin';
 
-export async function GET() {
-  const user = await getAuthenticatedUser();
+export async function GET(request: Request) {
+  const user = await getAuthenticatedUser(request);
   const db = getAdminDb();
-  if (!user || !db) return NextResponse.json({ snippets: [] });
+  if (!user || !db) {
+    return NextResponse.json({
+      snippets: [],
+      pagination: { page: 1, pageSize: 20, total: 0, totalPages: 1, hasMore: false },
+    });
+  }
+
+  const { searchParams } = new URL(request.url);
+  const { page, pageSize } = parsePaginationParams(searchParams, {
+    pageSize: 20,
+    maxPageSize: 50,
+  });
 
   const snap = await db
     .collection('saved_code')
     .where('user_id', '==', user.uid)
     .orderBy('updated_at', 'desc')
-    .limit(20)
+    .limit(100)
     .get();
 
   const snippets = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-  return NextResponse.json({ snippets });
+  const paged = paginateArray(snippets, page, pageSize);
+  return NextResponse.json({ snippets: paged.items, pagination: paged.pagination });
 }
 
 export async function POST(request: Request) {
-  const user = await getAuthenticatedUser();
+  const user = await getAuthenticatedUser(request);
   const db = getAdminDb();
   if (!db) {
     return NextResponse.json({ error: 'Firebase Admin not configured.' }, { status: 503 });
@@ -68,7 +81,7 @@ export async function POST(request: Request) {
 }
 
 export async function DELETE(request: Request) {
-  const user = await getAuthenticatedUser();
+  const user = await getAuthenticatedUser(request);
   const db = getAdminDb();
   if (!db) return NextResponse.json({ error: 'Firebase Admin not configured.' }, { status: 503 });
   if (!user) return NextResponse.json({ error: 'Unauthorized.' }, { status: 401 });

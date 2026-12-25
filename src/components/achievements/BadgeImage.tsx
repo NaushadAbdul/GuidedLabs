@@ -40,10 +40,11 @@ export function BadgeImage({
       }`}
     >
       <Image
-        src={`/badges/${slug}.jpg`}
+        src={`/badges/${slug}.webp`}
         alt={`${title} badge artwork`}
         fill
         sizes={sizes}
+        loading="lazy"
         onError={() => setFailed(true)}
         className="object-cover"
       />

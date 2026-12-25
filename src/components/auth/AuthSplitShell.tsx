@@ -60,10 +60,11 @@ export function AuthSplitShell({
         }}
       >
         <Image
-          src="/images/campus-building.jpg"
+          src="/images/campus-building.webp"
           alt=""
           fill
           sizes="100vw"
+          loading="lazy"
           className="scale-[1.03] select-none object-cover object-center blur-[2.5px]"
         />
         <div
@@ -174,7 +175,7 @@ export function AuthSplitShell({
             }}
           >
             <Image
-              src="/images/campus-building.jpg"
+              src="/images/campus-building.webp"
               alt="Amrita Sai Institute of Science and Technology campus"
               fill
               priority
@@ -197,7 +198,7 @@ export function AuthSplitShell({
             <Link href="/" className="inline-flex items-center gap-3.5 rounded-xl">
               <div className="relative h-16 w-16 shrink-0 rounded-full bg-white/15 p-1 ring-1 ring-white/55 shadow-md sm:h-[72px] sm:w-[72px]">
                 <Image
-                  src="/images/asist-crest.png"
+                  src="/images/asist-crest.webp"
                   alt="Amrita Sai logo"
                   fill
                   sizes="72px"

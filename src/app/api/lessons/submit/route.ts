@@ -7,9 +7,14 @@ import {
   syncStudentAchievementsAndCertificates,
   updateLearningStreak,
 } from '@/lib/gamification/service';
+import { withIdempotency } from '@/lib/resilience/idempotency';
+import { verifySameOrigin } from '@/lib/security/request-guard';
 import { lessonSubmissionSchema } from '@/lib/validation/schemas';
 
 export async function POST(request: Request) {
+  const originError = verifySameOrigin(request);
+  if (originError) return originError;
+
   const user = await getAuthenticatedUser(request);
   const db = getAdminDb();
 
@@ -22,6 +27,8 @@ export async function POST(request: Request) {
       { status: 401 }
     );
   }
+
+  return withIdempotency(request, `lesson-submit:${user.uid}`, async () => {
 
   let body: unknown;
   try {
@@ -161,5 +168,6 @@ export async function POST(request: Request) {
     xpAwarded,
     unlockedAchievements,
     issuedCertificateCode,
+  });
   });
 }

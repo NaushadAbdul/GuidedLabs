@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getAdminDb, getAuthenticatedUser } from '@/lib/firebase/admin';
+import { withIdempotency } from '@/lib/resilience/idempotency';
+import { verifySameOrigin } from '@/lib/security/request-guard';
 
 const submitSchema = z.object({
   assignmentId: z.string().min(1).max(120),
@@ -10,6 +12,9 @@ const submitSchema = z.object({
 });
 
 export async function POST(request: Request) {
+  const originError = verifySameOrigin(request);
+  if (originError) return originError;
+
   const user = await getAuthenticatedUser(request);
   const db = getAdminDb();
 
@@ -19,6 +24,8 @@ export async function POST(request: Request) {
   if (!user || !user.emailVerified) {
     return NextResponse.json({ error: 'Authentication and email verification required.' }, { status: 401 });
   }
+
+  return withIdempotency(request, `assign-submit:${user.uid}`, async () => {
 
   const body = await request.json().catch(() => null);
   const parsed = submitSchema.safeParse(body);
@@ -64,5 +71,6 @@ export async function POST(request: Request) {
   return NextResponse.json({
     ok: true,
     submission: { id: subDocId, ...submissionData },
+  });
   });
 }

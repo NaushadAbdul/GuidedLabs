@@ -26,6 +26,19 @@ interface SystemHealthPayload {
     remoteRunner: { configured: boolean; reachable: boolean | null; latencyMs: number | null };
     aiMentor: { configured: boolean; provider: string; model: string };
   };
+  reliability?: {
+    redisConfigured: boolean;
+    qstashConfigured: boolean;
+    otelConfigured: boolean;
+    circuits: { name: string; state: string; failureCount: number }[];
+    latency: {
+      totalRequests: number;
+      overallP50Ms: number;
+      overallP95Ms: number;
+      overallP99Ms: number;
+      routes: { route: string; count: number; errorCount: number; p95Ms: number; maxMs: number }[];
+    };
+  };
 }
 
 export default function AdminSystemHealthPage() {
@@ -147,6 +160,71 @@ export default function AdminSystemHealthPage() {
           </div>
         </div>
       </div>
+
+      {data.reliability && (
+        <div className="template-card space-y-4 p-6 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="font-display text-base font-bold text-text-heading">
+              Observability, Scalability &amp; p95 API Latency
+            </h2>
+            <div className="flex flex-wrap gap-2">
+              <span className="rounded-full border border-border-subtle bg-bg-primary px-2.5 py-0.5 font-mono text-[11px]">
+                Redis: {data.reliability.redisConfigured ? 'Connected' : 'In-Memory Fallback'}
+              </span>
+              <span className="rounded-full border border-border-subtle bg-bg-primary px-2.5 py-0.5 font-mono text-[11px]">
+                QStash: {data.reliability.qstashConfigured ? 'Active' : 'DB Queue'}
+              </span>
+              <span className="rounded-full border border-border-subtle bg-bg-primary px-2.5 py-0.5 font-mono text-[11px]">
+                OTel: {data.reliability.otelConfigured ? 'Exporting' : 'Trace Headers'}
+              </span>
+            </div>
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-4">
+            <div className="rounded-xl border border-border-subtle bg-bg-primary p-3">
+              <p className="text-text-muted">Sampled Requests</p>
+              <p className="mt-0.5 font-mono text-base font-semibold text-text-heading">
+                {data.reliability.latency.totalRequests}
+              </p>
+            </div>
+            <div className="rounded-xl border border-border-subtle bg-bg-primary p-3">
+              <p className="text-text-muted">p50 Latency</p>
+              <p className="mt-0.5 font-mono text-base font-semibold text-text-heading">
+                {data.reliability.latency.overallP50Ms} ms
+              </p>
+            </div>
+            <div className="rounded-xl border border-border-subtle bg-bg-primary p-3">
+              <p className="text-text-muted">p95 Latency</p>
+              <p className="mt-0.5 font-mono text-base font-semibold text-[#1D6EC4]">
+                {data.reliability.latency.overallP95Ms} ms
+              </p>
+            </div>
+            <div className="rounded-xl border border-border-subtle bg-bg-primary p-3">
+              <p className="text-text-muted">p99 Latency</p>
+              <p className="mt-0.5 font-mono text-base font-semibold text-text-heading">
+                {data.reliability.latency.overallP99Ms} ms
+              </p>
+            </div>
+          </div>
+
+          {data.reliability.circuits.length > 0 && (
+            <div className="flex flex-wrap gap-2">
+              {data.reliability.circuits.map((c) => (
+                <span
+                  key={c.name}
+                  className={`rounded-lg border px-2.5 py-1 font-mono text-[11px] font-semibold ${
+                    c.state === 'CLOSED'
+                      ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                      : 'border-amber-200 bg-amber-50 text-amber-800'
+                  }`}
+                >
+                  {c.name}: {c.state} (failures: {c.failureCount})
+                </span>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }
