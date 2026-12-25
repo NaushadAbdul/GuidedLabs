@@ -6,6 +6,7 @@ import {
   Play,
 } from 'lucide-react';
 import { AcademyLogo } from '@/components/brand/AcademyLogo';
+import { IntroVideoGate } from '@/components/landing/IntroVideoGate';
 import { getAuthenticatedUser } from '@/lib/firebase/admin';
 import { isFirebaseAdminConfigured } from '@/lib/firebase/config';
 
@@ -18,6 +19,7 @@ export default async function LandingPage() {
 
   return (
     <div className="relative min-h-screen overflow-x-clip bg-[#F2F6FE] text-[#0D2558]">
+      <IntroVideoGate />
       {/* FULL-VIEWPORT HERO WITH LAYERED NAVY / COBALT / SKY WAVES */}
       <section className="relative flex min-h-[100svh] flex-col overflow-hidden">
         {/* Background Canvas + Smooth Organic Waves */}
