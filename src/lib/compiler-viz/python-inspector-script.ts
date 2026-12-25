@@ -498,8 +498,9 @@ def analyze_python_source(source):
         },
     }
 
-if __name__ == "__main__":
-    raw_in = sys.stdin.read()
-    src = json.loads(raw_in).get("source", "")
-    print(json.dumps(analyze_python_source(src)))
+if __name__ == "__main__" and not globals().get("__cg_skip_main__"):
+    raw_in = sys.stdin.read().strip()
+    if raw_in:
+        src = json.loads(raw_in).get("source", "")
+        print(json.dumps(analyze_python_source(src)))
 `;

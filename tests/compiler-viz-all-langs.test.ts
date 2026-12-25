@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { POST as compilerVisualizePost } from '../src/app/api/compiler-visualize/route';
 import { analyzeJavaScriptSource } from '../src/lib/compiler-viz/javascript-analyzer';
 import { analyzeNativeCompiledSource } from '../src/lib/compiler-viz/native-compiled-analyzer';
+import { analyzePythonServerFallback } from '../src/lib/compiler-viz/python-fallback-analyzer';
 
 describe('Dynamic Multi-Language 6-Stage Compiler Visualization', () => {
   it('JavaScript: tokenizes, parses Acorn AST, builds scopes, folds constants, and catches syntax/semantic errors', () => {
@@ -132,5 +133,17 @@ describe('Dynamic Multi-Language 6-Stage Compiler Visualization', () => {
     });
     const bigRes = await compilerVisualizePost(bigReq);
     expect(bigRes.status).toBe(400);
+  });
+
+  it('Python serverless fallback handles valid loops and syntax errors without throwing 500', () => {
+    const ok = analyzePythonServerFallback('for i in range(1,10):\n    print(i)\n', 'py-fb-1');
+    expect(ok.overallStatus).toBe('completed');
+    expect(ok.stages.lexical_analysis.artifacts.tokens.length).toBeGreaterThan(0);
+    expect(JSON.stringify(ok.stages.syntax_analysis.artifacts.ast)).toContain('For');
+    expect(ok.stages.semantic_analysis.artifacts.symbols.some((s) => s.name === 'i')).toBe(true);
+
+    const err = analyzePythonServerFallback('for i in range(1,10)\n    print(i)\n', 'py-fb-2');
+    expect(err.overallStatus).toBe('error');
+    expect(err.failedStage).toBe('syntax_analysis');
   });
 });

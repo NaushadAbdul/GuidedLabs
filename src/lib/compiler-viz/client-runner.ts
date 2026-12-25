@@ -22,7 +22,7 @@ function getPyCompilerWorker(): Worker | null {
 function runPythonInBrowserWorker(
   code: string,
   executionId: string,
-  timeoutMs = 15_000
+  timeoutMs = 30_000
 ): Promise<CompilerPipelineResult> {
   return new Promise((resolve, reject) => {
     const worker = getPyCompilerWorker();
@@ -39,6 +39,7 @@ function runPythonInBrowserWorker(
       settled = true;
       worker.removeEventListener('message', onMsg);
       worker.removeEventListener('error', onErr);
+      workerInstance = null;
       reject(new Error('Python compiler worker timed out.'));
     }, timeoutMs);
 

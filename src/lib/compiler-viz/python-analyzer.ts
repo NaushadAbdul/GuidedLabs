@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import { spawn } from 'node:child_process';
 import { buildCompilerPipelineResult, type RawPipelineInput } from './pipeline-builder';
+import { analyzePythonServerFallback } from './python-fallback-analyzer';
 import { PYTHON_INSPECTOR_SCRIPT } from './python-inspector-script';
 import type { CompilerPipelineResult } from './types';
 
@@ -80,21 +81,18 @@ export async function analyzePythonServer(
   const candidates = process.platform === 'win32' ? ['python', 'python3', 'py'] : ['python3', 'python'];
 
   let raw: Omit<RawPipelineInput, 'executionId' | 'language' | 'sourceCode'> | null = null;
-  let lastError: unknown = null;
 
   for (const bin of candidates) {
     try {
       raw = await runPythonBinary(bin, sourceCode, 5000);
       break;
-    } catch (err) {
-      lastError = err;
+    } catch {
+      // Try next Python executable candidate
     }
   }
 
   if (!raw) {
-    throw lastError instanceof Error
-      ? lastError
-      : new Error('Python interpreter is unavailable on server.');
+    return analyzePythonServerFallback(sourceCode, id);
   }
 
   return buildCompilerPipelineResult({

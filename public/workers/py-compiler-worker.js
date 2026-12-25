@@ -20,6 +20,7 @@ self.onmessage = async (event) => {
   try {
     const pyodide = await getPyodide();
     if (!inspectorLoaded && typeof inspectorScript === 'string') {
+      pyodide.globals.set('__cg_skip_main__', true);
       await pyodide.runPythonAsync(inspectorScript);
       inspectorLoaded = true;
     }
@@ -34,6 +35,7 @@ self.onmessage = async (event) => {
       raw: JSON.parse(String(rawJson)),
     });
   } catch (err) {
+    inspectorLoaded = false;
     self.postMessage({
       id,
       ok: false,
