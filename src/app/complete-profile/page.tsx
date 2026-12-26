@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { onAuthStateChanged, signOut, updateProfile } from 'firebase/auth';
 import { AlertCircle, CheckCircle2, Info, Loader2, LogOut, UserCheck } from 'lucide-react';
-import { AcademyLogo } from '@/components/brand/AcademyLogo';
+import { AcademyLogo } from '@/components/shared/brand/AcademyLogo';
 import {
   ALLOWED_EMAIL_DOMAIN,
   COLLEGE_BRANCHES,

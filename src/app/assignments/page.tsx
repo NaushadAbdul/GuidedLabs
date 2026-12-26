@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation';
-import { AcademyPageFrame } from '@/components/layout/AcademyPageFrame';
-import { StudentAssignmentsClient } from '@/components/assignments/StudentAssignmentsClient';
+import { AcademyPageFrame } from '@/components/shared/layout/AcademyPageFrame';
+import { StudentAssignmentsClient } from '@/app/assignments/StudentAssignmentsClient';
 import { getAdminDb, getAuthenticatedUser } from '@/lib/firebase/admin';
 import type { AdminAssignment, AssignmentSubmissionRecord } from '@/types/database';
 

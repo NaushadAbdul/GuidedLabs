@@ -10,9 +10,9 @@ import {
   Sparkles,
   Zap,
 } from 'lucide-react';
-import { AcademyPageFrame } from '@/components/layout/AcademyPageFrame';
-import { DailyChallengeCard } from '@/components/coding/DailyChallengeCard';
-import { SpecularButton } from '@/components/ui/SpecularButton';
+import { AcademyPageFrame } from '@/components/shared/layout/AcademyPageFrame';
+import { DailyChallengeCard } from '@/app/paths/DailyChallengeCard';
+import { SpecularButton } from '@/components/shared/ui/SpecularButton';
 import { getTodaysDailyChallenge } from '@/data/achievements';
 import { loadStudentDashboardData } from '@/lib/dashboard/loader';
 import { isFirebaseAdminConfigured, isFirebaseConfigured } from '@/lib/firebase/config';

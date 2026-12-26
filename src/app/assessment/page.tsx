@@ -1,5 +1,5 @@
-import { AcademyPageFrame } from '@/components/layout/AcademyPageFrame';
-import { AssessmentRunner } from '@/components/assessment/AssessmentRunner';
+import { AcademyPageFrame } from '@/components/shared/layout/AcademyPageFrame';
+import { AssessmentRunner } from '@/app/assessment/AssessmentRunner';
 import { selectDiagnosticQuestions } from '@/lib/assessment/engine';
 import { loadStudentDashboardData } from '@/lib/dashboard/loader';
 

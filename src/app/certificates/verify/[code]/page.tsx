@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { Award, CheckCircle2, Download, ShieldAlert } from 'lucide-react';
-import { AcademyLogo } from '@/components/brand/AcademyLogo';
+import { AcademyLogo } from '@/components/shared/brand/AcademyLogo';
 import { getAdminDb } from '@/lib/firebase/admin';
 
 export const dynamic = 'force-dynamic';

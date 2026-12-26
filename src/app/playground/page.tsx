@@ -1,4 +1,4 @@
-import { PlaygroundClient } from '@/components/playground/PlaygroundClient';
+import { PlaygroundClient } from '@/app/playground/PlaygroundClient';
 import { getAuthenticatedUser } from '@/lib/firebase/admin';
 import { isFirebaseAdminConfigured, isRemoteRunnerConfigured } from '@/lib/firebase/config';
 

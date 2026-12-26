@@ -9,7 +9,7 @@ import {
   RefreshCw,
   XCircle,
 } from 'lucide-react';
-import { AcademyPageFrame } from '@/components/layout/AcademyPageFrame';
+import { AcademyPageFrame } from '@/components/shared/layout/AcademyPageFrame';
 import { ASSESSMENT_QUESTION_BANK } from '@/data/assessments';
 import { getAdminDb, getAuthenticatedUser } from '@/lib/firebase/admin';
 import type { AssessmentTopicScore } from '@/types/database';

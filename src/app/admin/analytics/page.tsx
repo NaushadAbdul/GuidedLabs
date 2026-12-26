@@ -2,9 +2,9 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import { BarChart3, Download, Loader2 } from 'lucide-react';
-import { AreaLineChart } from '@/components/admin/AdminCharts';
-import { IndividualStudentBoard } from '@/components/admin/IndividualStudentBoard';
-import { SpecularButton } from '@/components/ui/SpecularButton';
+import { AreaLineChart } from '@/app/admin/analytics/AdminCharts';
+import { IndividualStudentBoard } from '@/app/admin/analytics/IndividualStudentBoard';
+import { SpecularButton } from '@/components/shared/ui/SpecularButton';
 import type {
   BlockedDomainAccount,
   IndividualStudentAnalysis,

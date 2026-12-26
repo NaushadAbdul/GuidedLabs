@@ -1,4 +1,4 @@
-import { CatalogSkeleton } from '@/components/ui/Skeleton';
+import { CatalogSkeleton } from '@/components/shared/ui/Skeleton';
 
 export default function CoursesLoading() {
   return <CatalogSkeleton />;

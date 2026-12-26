@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import { Loader2, Megaphone, Pin, Plus, Trash2 } from 'lucide-react';
-import { SpecularButton } from '@/components/ui/SpecularButton';
+import { SpecularButton } from '@/components/shared/ui/SpecularButton';
 import { COLLEGE_BRANCHES } from '@/lib/constants/academy';
 import type { AdminAnnouncement } from '@/types/database';
 

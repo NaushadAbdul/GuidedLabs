@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { applyActionCode } from 'firebase/auth';
 import { AlertCircle, CheckCircle2, Loader2 } from 'lucide-react';
-import { AcademyLogo } from '@/components/brand/AcademyLogo';
+import { AcademyLogo } from '@/components/shared/brand/AcademyLogo';
 import { getFirebaseAuth } from '@/lib/firebase/client';
 
 function AuthActionInner() {

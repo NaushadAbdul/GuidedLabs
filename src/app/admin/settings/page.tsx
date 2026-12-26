@@ -2,8 +2,8 @@
 
 import React, { useEffect, useState } from 'react';
 import { Loader2, Save, Settings } from 'lucide-react';
-import { SpecularButton } from '@/components/ui/SpecularButton';
-import { useTheme } from '@/components/theme/ThemeProvider';
+import { SpecularButton } from '@/components/shared/ui/SpecularButton';
+import { useTheme } from '@/components/shared/theme/ThemeProvider';
 import type { PlatformGeneralSettings } from '@/types/database';
 
 export default function AdminSettingsPage() {

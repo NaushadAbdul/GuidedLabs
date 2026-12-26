@@ -1,8 +1,8 @@
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { Lock } from 'lucide-react';
-import { AcademyPageFrame } from '@/components/layout/AcademyPageFrame';
-import { LessonWorkspace } from '@/components/courses/LessonWorkspace';
+import { AcademyPageFrame } from '@/components/shared/layout/AcademyPageFrame';
+import { LessonWorkspace } from '@/app/courses/[slug]/lessons/[lessonSlug]/LessonWorkspace';
 import { getLessonFromCourseLive } from '@/lib/courses/repository';
 import { computeCourseExamProgress, PASSING_SCORE_PERCENT } from '@/lib/exams/engine';
 import { getAdminDb, getAuthenticatedUser } from '@/lib/firebase/admin';

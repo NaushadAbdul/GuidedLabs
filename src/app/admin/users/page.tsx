@@ -13,7 +13,7 @@ import {
   Users,
   X,
 } from 'lucide-react';
-import { SpecularButton } from '@/components/ui/SpecularButton';
+import { SpecularButton } from '@/components/shared/ui/SpecularButton';
 import { COLLEGE_BRANCHES, STUDY_YEARS } from '@/lib/constants/academy';
 
 interface AdminUserRow {

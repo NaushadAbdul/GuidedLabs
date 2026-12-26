@@ -12,8 +12,8 @@ import {
   Play,
   ShieldCheck,
 } from 'lucide-react';
-import { AcademyPageFrame } from '@/components/layout/AcademyPageFrame';
-import { CourseArtwork } from '@/components/courses/CourseArtwork';
+import { AcademyPageFrame } from '@/components/shared/layout/AcademyPageFrame';
+import { CourseArtwork } from '@/app/courses/CourseArtwork';
 import { getCourseBySlugLive } from '@/lib/courses/repository';
 import { getProjectBySlug } from '@/data/projects';
 import {

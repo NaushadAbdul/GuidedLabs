@@ -1,4 +1,4 @@
-import { OverviewClient } from '@/components/admin/OverviewClient';
+import { OverviewClient } from '@/app/admin/OverviewClient';
 import { getAdminPlatformMetrics } from '@/lib/admin/analytics';
 
 export const dynamic = 'force-dynamic';

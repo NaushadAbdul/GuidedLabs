@@ -5,8 +5,8 @@ import {
   GraduationCap,
   Play,
 } from 'lucide-react';
-import { AcademyLogo } from '@/components/brand/AcademyLogo';
-import { IntroVideoGate } from '@/components/landing/IntroVideoGate';
+import { AcademyLogo } from '@/components/shared/brand/AcademyLogo';
+import { IntroVideoGate } from '@/app/IntroVideoGate';
 import { getAuthenticatedUser } from '@/lib/firebase/admin';
 import { isFirebaseAdminConfigured } from '@/lib/firebase/config';
 

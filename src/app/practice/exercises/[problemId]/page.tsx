@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation';
-import { PracticeWorkspaceClient } from '@/components/practice/PracticeWorkspaceClient';
+import { PracticeWorkspaceClient } from '@/app/practice/PracticeWorkspaceClient';
 import {
   getAdjacentPracticeExercises,
   getPracticeExerciseById,

@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation';
-import { ProjectWorkspaceClient } from '@/components/projects/ProjectWorkspaceClient';
+import { ProjectWorkspaceClient } from '@/app/projects/[slug]/ProjectWorkspaceClient';
 import { getProjectBySlug } from '@/data/projects';
 import { getAdminDb, getAuthenticatedUser } from '@/lib/firebase/admin';
 

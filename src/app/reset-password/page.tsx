@@ -17,7 +17,7 @@ import {
   Loader2,
   ShieldAlert,
 } from 'lucide-react';
-import { AcademyLogo } from '@/components/brand/AcademyLogo';
+import { AcademyLogo } from '@/components/shared/brand/AcademyLogo';
 import { COLLEGE_EMAIL_ERROR, isCollegeEmail } from '@/lib/constants/academy';
 import { getFirebaseAuth } from '@/lib/firebase/client';
 import { evaluatePasswordStrength, passwordSchema } from '@/lib/validation/schemas';

@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import { Bot, Loader2, ShieldCheck } from 'lucide-react';
-import { PdfCourseGeneratorPanel } from '@/components/admin/PdfCourseGeneratorPanel';
+import { PdfCourseGeneratorPanel } from '@/app/admin/ai-control/PdfCourseGeneratorPanel';
 
 interface AiControlPayload {
   providerConfigured: boolean;

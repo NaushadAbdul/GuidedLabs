@@ -14,8 +14,8 @@ import {
   Lock,
   Mail,
 } from 'lucide-react';
-import { AuthSplitShell } from '@/components/auth/AuthSplitShell';
-import { GoogleAuthButton } from '@/components/auth/GoogleAuthButton';
+import { AuthSplitShell } from '@/components/shared/auth/AuthSplitShell';
+import { GoogleAuthButton } from '@/components/shared/auth/GoogleAuthButton';
 import { ALLOWED_EMAIL_DOMAIN, isCollegeEmail } from '@/lib/constants/academy';
 import { getFirebaseAuth } from '@/lib/firebase/client';
 

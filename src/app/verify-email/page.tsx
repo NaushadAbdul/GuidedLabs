@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { sendEmailVerification } from 'firebase/auth';
 import { CheckCircle2, Loader2, Mail, RefreshCw } from 'lucide-react';
-import { AcademyLogo } from '@/components/brand/AcademyLogo';
+import { AcademyLogo } from '@/components/shared/brand/AcademyLogo';
 import { getFirebaseAuth } from '@/lib/firebase/client';
 
 function VerifyEmailInner() {

@@ -1,9 +1,9 @@
 import React from 'react';
 import { notFound, redirect } from 'next/navigation';
 import { ArrowLeft, Lock, ShieldAlert, Terminal } from 'lucide-react';
-import { SpecularButton } from '@/components/ui/SpecularButton';
-import { AcademyLogo } from '@/components/brand/AcademyLogo';
-import { AdminShell } from '@/components/admin/AdminShell';
+import { SpecularButton } from '@/components/shared/ui/SpecularButton';
+import { AcademyLogo } from '@/components/shared/brand/AcademyLogo';
+import { AdminShell } from '@/app/admin/AdminShell';
 import { checkAdminOrReason, hasAnyConfiguredAdmin } from '@/lib/admin/auth';
 import { getAuthenticatedUser } from '@/lib/firebase/admin';
 

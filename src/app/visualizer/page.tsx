@@ -1,5 +1,5 @@
-import { AcademyPageFrame } from '@/components/layout/AcademyPageFrame';
-import { CodeVisualizerClient } from '@/components/visualizer/CodeVisualizerClient';
+import { AcademyPageFrame } from '@/components/shared/layout/AcademyPageFrame';
+import { CodeVisualizerClient } from '@/app/visualizer/CodeVisualizerClient';
 import type { VisualizerLanguage } from '@/lib/visualizer/types';
 
 export const dynamic = 'force-dynamic';

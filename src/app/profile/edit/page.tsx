@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation';
-import { AcademyPageFrame } from '@/components/layout/AcademyPageFrame';
-import { ProfileEditorClient } from '@/components/profile/ProfileEditorClient';
+import { AcademyPageFrame } from '@/components/shared/layout/AcademyPageFrame';
+import { ProfileEditorClient } from '@/app/profile/edit/ProfileEditorClient';
 import { getAdminDb, getAuthenticatedUser } from '@/lib/firebase/admin';
 import type { StudentProfile } from '@/types/database';
 

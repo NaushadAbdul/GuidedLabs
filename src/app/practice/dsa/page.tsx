@@ -1,5 +1,5 @@
-import { AcademyPageFrame } from '@/components/layout/AcademyPageFrame';
-import { PracticeClient, type PracticeEntryMap } from '@/components/practice/PracticeClient';
+import { AcademyPageFrame } from '@/components/shared/layout/AcademyPageFrame';
+import { PracticeClient, type PracticeEntryMap } from '@/app/practice/dsa/PracticeClient';
 import { getAdminDb, getAuthenticatedUser } from '@/lib/firebase/admin';
 
 export const dynamic = 'force-dynamic';

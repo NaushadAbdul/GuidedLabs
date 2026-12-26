@@ -1,4 +1,4 @@
-import { PracticeSkeleton } from '@/components/ui/Skeleton';
+import { PracticeSkeleton } from '@/components/shared/ui/Skeleton';
 
 export default function PracticeLoading() {
   return <PracticeSkeleton />;

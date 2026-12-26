@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { SpecularButton } from '@/components/ui/SpecularButton';
+import { SpecularButton } from '@/components/shared/ui/SpecularButton';
 import {
   BookOpen,
   ExternalLink,

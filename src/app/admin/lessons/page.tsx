@@ -4,7 +4,7 @@ import React, { Suspense, useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { ExternalLink, FileCode2, Loader2, Plus, Trash2 } from 'lucide-react';
-import { SpecularButton } from '@/components/ui/SpecularButton';
+import { SpecularButton } from '@/components/shared/ui/SpecularButton';
 import type { LessonDefinition } from '@/types/database';
 
 interface CourseSummary {

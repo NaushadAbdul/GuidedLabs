@@ -1,5 +1,5 @@
-import { AcademyPageFrame } from '@/components/layout/AcademyPageFrame';
-import { CourseCatalogClient } from '@/components/courses/CourseCatalogClient';
+import { AcademyPageFrame } from '@/components/shared/layout/AcademyPageFrame';
+import { CourseCatalogClient } from '@/app/courses/CourseCatalogClient';
 import { getCatalogCoursesLive } from '@/lib/courses/repository';
 import { getAdminDb, getAuthenticatedUser } from '@/lib/firebase/admin';
 

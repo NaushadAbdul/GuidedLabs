@@ -1,8 +1,8 @@
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { Lock } from 'lucide-react';
-import { AcademyPageFrame } from '@/components/layout/AcademyPageFrame';
-import { CourseExamRunner } from '@/components/exams/CourseExamRunner';
+import { AcademyPageFrame } from '@/components/shared/layout/AcademyPageFrame';
+import { CourseExamRunner } from '@/app/courses/[slug]/exams/[examId]/CourseExamRunner';
 import { getCourseBySlugLive } from '@/lib/courses/repository';
 import {
   buildGrandTestQuestions,

@@ -1,5 +1,5 @@
-import { AcademyPageFrame } from '@/components/layout/AcademyPageFrame';
-import { AiLabClient } from '@/components/ai-lab/AiLabClient';
+import { AcademyPageFrame } from '@/components/shared/layout/AcademyPageFrame';
+import { AiLabClient } from '@/app/ai-lab/AiLabClient';
 import { isAiConfigured } from '@/lib/firebase/config';
 
 export const dynamic = 'force-dynamic';

@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import { CheckCircle2, ClipboardCheck, Eye, Loader2, Plus, Trash2, X } from 'lucide-react';
-import { SpecularButton } from '@/components/ui/SpecularButton';
+import { SpecularButton } from '@/components/shared/ui/SpecularButton';
 import type { AdminAssignment, AssignmentSubmissionRecord } from '@/types/database';
 
 interface ExerciseSubRow {

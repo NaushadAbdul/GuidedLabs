@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import { Award, Flame, Loader2, Trash2, Trophy, Zap } from 'lucide-react';
-import { SpecularButton } from '@/components/ui/SpecularButton';
+import { SpecularButton } from '@/components/shared/ui/SpecularButton';
 
 interface GamificationPayload {
   badges: { slug: string; title: string; category: string; xp_bonus: number; unlockedCount: number }[];

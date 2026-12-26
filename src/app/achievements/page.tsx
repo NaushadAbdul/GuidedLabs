@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { Award, CheckCircle2, Download, ExternalLink, Flame, Lock, Trophy, Users, Zap } from 'lucide-react';
-import { BadgeImage } from '@/components/achievements/BadgeImage';
-import { AcademyPageFrame } from '@/components/layout/AcademyPageFrame';
+import { BadgeImage } from '@/app/achievements/BadgeImage';
+import { AcademyPageFrame } from '@/components/shared/layout/AcademyPageFrame';
 import { ACHIEVEMENTS_CATALOG } from '@/data/achievements';
 import { loadStudentDashboardData } from '@/lib/dashboard/loader';
 import { getAdminDb } from '@/lib/firebase/admin';

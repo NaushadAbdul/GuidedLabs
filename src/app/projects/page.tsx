@@ -1,5 +1,5 @@
-import { AcademyPageFrame } from '@/components/layout/AcademyPageFrame';
-import { ProjectsCatalogClient } from '@/components/projects/ProjectsCatalogClient';
+import { AcademyPageFrame } from '@/components/shared/layout/AcademyPageFrame';
+import { ProjectsCatalogClient } from '@/app/projects/ProjectsCatalogClient';
 import { STUDIO_PROJECTS } from '@/data/projects';
 import { getAdminDb, getAuthenticatedUser } from '@/lib/firebase/admin';
 
