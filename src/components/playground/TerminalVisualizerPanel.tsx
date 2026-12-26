@@ -65,6 +65,7 @@ export function TerminalVisualizerPanel({
   const bodyContainerRef = useRef<HTMLDivElement | null>(null);
   const activeRowRef = useRef<HTMLTableRowElement | null>(null);
   const initialRunDoneRef = useRef<boolean>(false);
+  const prevLangRef = useRef<SupportedLanguage>(language);
 
   const currentKey = `${language}\n${code}`;
   const isStale = tracedKey !== null && tracedKey !== currentKey;
@@ -120,6 +121,14 @@ export function TerminalVisualizerPanel({
     initialRunDoneRef.current = true;
     void runTrace();
   }, [runTrace]);
+
+  // Re-trace automatically when switching language (e.g. C -> C++ -> Java)
+  useEffect(() => {
+    if (prevLangRef.current === language) return;
+    prevLangRef.current = language;
+    traceStdinLinesRef.current = [];
+    void runTrace([]);
+  }, [language, runTrace]);
 
   const steps = useMemo(() => trace?.steps ?? [], [trace]);
   const totalSteps = steps.length;

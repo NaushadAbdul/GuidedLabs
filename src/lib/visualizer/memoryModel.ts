@@ -73,13 +73,17 @@ function inferCondition(
   step: ExecutionStep,
   nextStep: ExecutionStep | undefined
 ): 'True' | 'False' | null {
+  if (step.conditionResult) {
+    return step.conditionResult;
+  }
+
   const raw = lines[step.line - 1] ?? '';
   const trimmed = raw.trim();
   if (!trimmed) return null;
 
   const isLoopOrCond =
     /^(for|while|if|elif)\b/.test(trimmed) ||
-    /^(for|while|if|else\s+if)\s*\(/.test(trimmed);
+    /^(\}\s*)?(for|while|if|else\s+if)\s*\(/.test(trimmed);
 
   if (!isLoopOrCond) return null;
 
@@ -179,7 +183,7 @@ export function buildTraceTableModel(
 function classifyVariableKind(v: VariableSnapshot): BasicMemoryCard['kindLabel'] {
   const t = v.type.toLowerCase();
   if (t.includes('ptr') || t.includes('pointer') || v.type.includes('*')) return 'pointer';
-  if (t.includes('list') || t.includes('tuple') || t.includes('set') || t.includes('dict')) {
+  if (t.includes('list') || t.includes('tuple') || t.includes('set') || t.includes('dict') || t.includes('vector')) {
     return 'collection';
   }
   if (t.includes('array') || t.includes('[')) return 'array';
@@ -199,7 +203,11 @@ function classifyVariableKind(v: VariableSnapshot): BasicMemoryCard['kindLabel']
 
 function parseCollectionItems(v: VariableSnapshot): { key: string; value: string }[] | undefined {
   const trimmed = v.value.trim();
-  if ((trimmed.startsWith('[') && trimmed.endsWith(']')) || (trimmed.startsWith('(') && trimmed.endsWith(')'))) {
+  if (
+    (trimmed.startsWith('[') && trimmed.endsWith(']')) ||
+    (trimmed.startsWith('(') && trimmed.endsWith(')')) ||
+    (trimmed.startsWith('{') && trimmed.endsWith('}') && !trimmed.includes(':'))
+  ) {
     const inner = trimmed.slice(1, -1).trim();
     if (!inner) return [];
     const parts = inner.split(',').map((s) => s.trim()).slice(0, 12);
@@ -276,7 +284,11 @@ export function buildAdvancedMemoryModel(
           ? 'CPython model: every name is an 8-byte PyObject*, and each object carries a refcount + type-pointer header. Addresses are a representative 64-bit layout.'
           : language === 'c'
             ? 'C memory model: local variables live directly on the stack frame, while pointers store 8-byte addresses. Addresses are a representative 64-bit layout.'
-            : 'Conceptual memory model: stack slots hold local bindings and pointers to heap objects. Addresses are a representative 64-bit layout.',
+            : language === 'cpp'
+              ? 'C++ memory model: automatic locals live on the stack frame, while pointers/vectors reference heap storage. Addresses are a representative 64-bit layout.'
+              : language === 'java'
+                ? 'JVM memory model: primitive variables live in stack frame slots, while object/array references point to the managed heap. Addresses are a representative 64-bit layout.'
+                : 'Conceptual memory model: stack slots hold local bindings and pointers to heap objects. Addresses are a representative 64-bit layout.',
       stack: [],
       heap: [],
     };
@@ -488,7 +500,11 @@ export function buildAdvancedMemoryModel(
     modelNote:
       language === 'c'
         ? 'C memory model: local variables are stored directly in the stack frame by value (e.g., int = 4 bytes, double = 8 bytes). Pointers hold 8-byte addresses pointing at another variable or heap block. Addresses are a representative 64-bit illustrative layout.'
-        : 'Conceptual memory model: stack slots display local variables and references. Addresses are a representative 64-bit illustrative layout (not physical RAM).',
+        : language === 'cpp'
+          ? 'C++ memory model: local stack variables hold direct values (4-byte int, 8-byte double), while pointers and dynamic containers reference heap addresses. Addresses are a representative 64-bit illustrative layout.'
+          : language === 'java'
+            ? 'JVM memory model: method stack frame slots store primitive values and references to String/array objects. Addresses are a representative 64-bit illustrative layout.'
+            : 'Conceptual memory model: stack slots display local variables and references. Addresses are a representative 64-bit illustrative layout (not physical RAM).',
     stack,
     heap,
   };

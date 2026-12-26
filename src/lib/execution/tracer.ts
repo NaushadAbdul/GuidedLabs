@@ -1,4 +1,4 @@
-import { traceCProgram } from '@/lib/visualizer/cTracer';
+import { traceCLikeProgram } from '@/lib/visualizer/clikeTracer';
 import type { ExecutionStep } from '@/lib/visualizer/types';
 import type { SupportedLanguage } from '@/types/database';
 
@@ -103,16 +103,25 @@ export async function traceStudentCode({
     });
   }
 
-  if (language === 'c') {
-    const res = traceCProgram(code);
+  if (language === 'c' || language === 'cpp' || language === 'java') {
+    const res = traceCLikeProgram(language, code, { stdin, stdinLines });
+    const runnerLabel =
+      language === 'cpp'
+        ? 'C++ Trace Engine'
+        : language === 'java'
+          ? 'Java Trace Engine'
+          : 'C Trace Engine';
     return {
       ok: !res.stderr,
+      needsInput: Boolean(res.needsInput),
+      inputPrompt: res.inputPrompt,
       steps: res.steps,
       stdout: res.stdout,
       stderr: res.stderr,
       errorKind: res.errorKind,
+      truncated: Boolean(res.truncated),
       notice: res.notice,
-      runner: 'C Trace Engine',
+      runner: runnerLabel,
       durationMs: Math.round(performance.now() - started),
     };
   }

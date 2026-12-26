@@ -30,6 +30,7 @@ export interface ExecutionStep {
   label: string;
   line: number; // 1-based line number highlighted in editor
   explanation: string;
+  conditionResult?: 'True' | 'False';
   variables: VariableSnapshot[];
   output: string;
   callStack?: CallStackFrame[];

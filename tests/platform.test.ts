@@ -17,6 +17,7 @@ import { checkRateLimit } from '@/lib/security/rate-limit';
 import { generateCertificatePdf } from '@/lib/certificates/pdf';
 import { analyzeCodeForVisualization } from '@/lib/visualizer/codeAnalyzer';
 import { buildFlowchartGraph, buildTraceWalkSteps } from '@/lib/visualizer/flowchartGraph';
+import { traceCLikeProgram } from '@/lib/visualizer/clikeTracer';
 import { traceCProgram } from '@/lib/visualizer/cTracer';
 import { getProgramById, VISUALIZER_PROGRAMS } from '@/lib/visualizer/samples';
 import {
@@ -569,9 +570,86 @@ int main(void) {
     expect(ptrTrace.steps.some((s) => s.memory && s.memory.length > 0)).toBe(true);
     expect(ptrTrace.steps.some((s) => s.variables.some((v) => v.name === 'x' && v.value === '42'))).toBe(true);
 
-    const scanfTrace = traceCProgram(`#include <stdio.h>\nint main() { int a; scanf("%d", &a); return 0; }`);
-    expect(scanfTrace.errorKind).toBe('unsupported');
-    expect(scanfTrace.stderr).toMatch(/scanf/i);
+    const scanfPaused = traceCProgram(`#include <stdio.h>\nint main() { int a; scanf("%d", &a); return 0; }`);
+    expect(scanfPaused.stderr).toBe('');
+    expect(scanfPaused.needsInput).toBe(true);
+    expect(scanfPaused.inputPrompt).toMatch(/a|scanf/i);
+
+    const cGradingCode = `#include <stdio.h>
+int main() {
+    int marks;
+    printf("Enter marks: ");
+    scanf("%d", &marks);
+    if (marks >= 80) {
+        printf("Grade: A\\n");
+    } else if (marks >= 70) {
+        printf("Grade: B\\n");
+    } else if (marks >= 60) {
+        printf("Grade: C\\n");
+    } else if (marks >= 40) {
+        printf("Grade: D\\n");
+    } else if (marks >= 0) {
+        printf("Result: Fail\\n");
+    } else {
+        printf("Invalid Marks!\\n");
+    }
+    return 0;
+}`;
+    const cWait = traceCProgram(cGradingCode);
+    expect(cWait.needsInput).toBe(true);
+    expect(cWait.inputPrompt).toBe('Enter marks:');
+
+    const cDone = traceCProgram(cGradingCode, { stdin: '55' });
+    expect(cDone.stderr).toBe('');
+    expect(cDone.stdout).toBe('Enter marks: Grade: D\n');
+    expect(cDone.steps.some((s) => s.conditionResult === 'True')).toBe(true);
+    expect(cDone.steps.some((s) => s.conditionResult === 'False')).toBe(true);
+
+    const cppGrading = `#include <iostream>
+using namespace std;
+int main() {
+    int marks;
+    cin >> marks;
+    if (marks >= 80 && marks <= 100) {
+        cout << "Grade: A" << endl;
+    } else if (marks >= 40 && marks < 60) {
+        cout << "Grade: D" << endl;
+    } else if (marks >= 0 && marks < 40) {
+        cout << "Result: Fail" << endl;
+    } else {
+        cout << "Invalid Marks!" << endl;
+    }
+    return 0;
+}`;
+    const cppWait = traceCLikeProgram('cpp', cppGrading);
+    expect(cppWait.needsInput).toBe(true);
+    const cppDone = traceCLikeProgram('cpp', cppGrading, { stdin: '45' });
+    expect(cppDone.stderr).toBe('');
+    expect(cppDone.stdout).toBe('Grade: D\n');
+
+    const javaCode = `import java.util.Scanner;
+public class Main {
+    static int square(int n) {
+        return n * n;
+    }
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        int marks = sc.nextInt();
+        if (marks >= 80) {
+            System.out.println("Grade: A");
+        } else if (marks >= 60) {
+            System.out.println("Grade: C");
+        } else {
+            System.out.println("Square: " + square(marks));
+        }
+    }
+}`;
+    const javaWait = traceCLikeProgram('java', javaCode);
+    expect(javaWait.needsInput).toBe(true);
+    const javaDone = traceCLikeProgram('java', javaCode, { stdin: '5' });
+    expect(javaDone.stderr).toBe('');
+    expect(javaDone.stdout).toBe('Square: 25\n');
+    expect(javaDone.steps.some((s) => (s.callStack?.length ?? 0) > 1)).toBe(true);
 
     const emptyTrace = traceCProgram('   ');
     expect(emptyTrace.errorKind).toBe('syntax');
